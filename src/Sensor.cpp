@@ -220,9 +220,9 @@ void Sensor::serialize(SensorProtobuf* sensorProtobuf) const {
   }
   sensorProtobuf->set_sensor_type(this->sensorType);
   if (this->hasTimestamps<DifferentialTimestampsContainer>()) {
-    DifferentialTimestampContainerProtobuf differentialTimestampContainerProtobuf;
-    this->getTimestamps<DifferentialTimestampsContainer>()->serialize(&differentialTimestampContainerProtobuf);
-    sensorProtobuf->mutable_differential_timestamps_container()->CopyFrom(differentialTimestampContainerProtobuf);
+    DifferentialTimestampContainerProtobuf * differentialTimestampContainerProtobuf = new DifferentialTimestampContainerProtobuf();
+    this->getTimestamps<DifferentialTimestampsContainer>()->serialize(differentialTimestampContainerProtobuf);
+    sensorProtobuf->set_allocated_differential_timestamps_container(differentialTimestampContainerProtobuf);
   }
 }
 

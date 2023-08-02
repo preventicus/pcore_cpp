@@ -114,9 +114,9 @@ void Header::serialize(HeaderProtobuf* headerProtobuf) const {
     return;
   }
   headerProtobuf->set_time_zone_offset_min(this->timeZoneOffsetInMin);
-  VersionProtobuf versionProtobuf;
-  this->pcoreVersion.serialize(&versionProtobuf);
-  headerProtobuf->mutable_pcore_version()->CopyFrom(versionProtobuf);
+  VersionProtobuf *versionProtobuf = new VersionProtobuf();
+  this->pcoreVersion.serialize(versionProtobuf);
+  headerProtobuf->set_allocated_pcore_version(versionProtobuf);
 }
 
 void Header::switchDataForm() noexcept {

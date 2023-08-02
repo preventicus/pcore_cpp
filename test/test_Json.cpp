@@ -36,8 +36,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <fstream>
 #include "Data.h"
 
+#include "utils.h"
+
 TEST(JsonTest, TestToJsonAbsoluteForm) {
-  std::ifstream file("./../../test/JsonTestData/absolute_pcore.json");
+  std::ifstream file(getAbsolutePath(__FILE__, "./JsonTestData/absolute_pcore.json"));
+
   Json::Value inputJson;
   file >> inputJson;
 
@@ -54,7 +57,7 @@ TEST(JsonTest, TestToJsonAbsoluteForm) {
 }
 
 TEST(JsonTest, TestToJsonDifferentialForm) {
-  std::ifstream file("./../../test/JsonTestData/differential_pcore.json");
+  std::ifstream file(getAbsolutePath(__FILE__, "./JsonTestData/differential_pcore.json"));
   Json::Value inputJson;
   file >> inputJson;
   DataProtobuf dataProtobuf;
@@ -107,7 +110,7 @@ Json::Value calcCain(Json::Value inputJson) {
 }
 
 TEST(JsonTest, TestToJsonRealisticData) {
-  std::string folderPath = "./../../test/JsonTestData/realisticData";
+  std::string folderPath = getAbsolutePath(__FILE__, "./JsonTestData/realisticData");
 
   for (const auto& entry : std::filesystem::directory_iterator(folderPath)) {
     if (entry.path().extension() == ".json") {
@@ -124,7 +127,7 @@ TEST(JsonTest, TestToJsonRealisticData) {
 }
 
 TEST(JsonTest, TestToJsonPessimalData) {
-  std::string folderPath = "./../../test/JsonTestData/pessimalData";
+  std::string folderPath = getAbsolutePath(__FILE__, "./JsonTestData/pessimalData");
 
   for (const auto& entry : std::filesystem::directory_iterator(folderPath)) {
     if (entry.path().extension() == ".json") {
@@ -141,7 +144,7 @@ TEST(JsonTest, TestToJsonPessimalData) {
 }
 
 TEST(JsonTest, TestToJsonOptimalData) {
-  std::string folderPath = "./../../test/JsonTestData/optimalData";
+  std::string folderPath = getAbsolutePath(__FILE__, "./JsonTestData/optimalData");
 
   for (const auto& entry : std::filesystem::directory_iterator(folderPath)) {
     if (entry.path().extension() == ".json") {

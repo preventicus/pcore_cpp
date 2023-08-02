@@ -1,4 +1,6 @@
 #!/bin/bash
+set +x
+
 FILE=$2/include/google/protobuf/map.h
 if test -f "$FILE"; then
     echo "$FILE exists."
@@ -8,7 +10,7 @@ mkdir -p ../include/protobuf/
 cd $1
 mkdir build
 cd build/
-cmake -DCMAKE_CXX_STANDARD=17 -Dprotobuf_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=$2 ..
+$CMAKE_EXECUTALBE -DCMAKE_CXX_STANDARD=17 -Dprotobuf_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=$2 ..
 make -j8
 make install
 cd ..
