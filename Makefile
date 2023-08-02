@@ -37,4 +37,7 @@ unit:
 		cd build && cmake .. && make && ctest 
 
 build:
-		cd build && cmake .. && make 
+		cd build && cmake .. && make
+
+doxygen:
+		doxygen doxyConfig
