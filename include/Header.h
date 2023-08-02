@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "IPCore.h"
 #include "PcoreJson.h"
 #include "Version.h"
-#include "protobuf/pcore.pb.h"
+#include "pcore.pb.h"
 
 using namespace PCore;
 

@@ -32,9 +32,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #pragma once
+#include <optional>
+#include <variant>
+
 #include "IPCore.h"
 #include "PcoreProtobuf.h"
-#include "json/json.h"
 
 /**
  * @typedef AccMetaDataProtobuf
@@ -61,7 +63,7 @@ using AccMetaDataJson = Json::Value;
  * The Type type is an alias for the std::optional containing a std::variant of CoordinateProtobuf and NormProtobuf.
  * It represents the optional data type for Accelerometer Metadata in the application, allowing flexibility in data handling.
  */
-using Type = std::optional<std::variant<CoordinateProtobuf, NormProtobuf>>;
+using Type = std::optional<std::variant<CoordinateProtobuf, NormProtobuf> >;
 
 namespace PCore {
 /**

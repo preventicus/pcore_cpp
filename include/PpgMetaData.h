@@ -32,6 +32,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #pragma once
+
+#include <optional>
+#include <variant>
+
 #include "IPCore.h"
 #include "PcoreProtobuf.h"
 
@@ -60,7 +64,7 @@ using PpgMetaDataJson = Json::Value;
  * a `ColorProtobuf` value. It is used to represent the different types of light data that can be
  * present in PPG metadata.
  */
-using Light = std::optional<std::variant<Wavelength, ColorProtobuf>>;
+using Light = std::optional<std::variant<Wavelength, ColorProtobuf> >;
 
 namespace PCore {
 /**

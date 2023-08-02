@@ -88,10 +88,10 @@ void Data::serialize(DataProtobuf* dataProtobuf) const {
   if (this->getHeader().getDataForm() != DataForm::DATA_FORM_DIFFERENTIAL) {
     throw WrongDataFormException("Data::serialize", "only for differential data form");
   }
-  HeaderProtobuf *headerProtobuf = new HeaderProtobuf();
+  HeaderProtobuf* headerProtobuf = new HeaderProtobuf();
   this->header.serialize(headerProtobuf);
   dataProtobuf->set_allocated_header(headerProtobuf);
-  RawProtobuf *rawProtobuf = new RawProtobuf();
+  RawProtobuf* rawProtobuf = new RawProtobuf();
   this->raw.serialize(rawProtobuf);
   dataProtobuf->set_allocated_raw(rawProtobuf);
 }

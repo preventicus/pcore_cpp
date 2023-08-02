@@ -114,7 +114,7 @@ void Header::serialize(HeaderProtobuf* headerProtobuf) const {
     return;
   }
   headerProtobuf->set_time_zone_offset_min(this->timeZoneOffsetInMin);
-  VersionProtobuf *versionProtobuf = new VersionProtobuf();
+  VersionProtobuf* versionProtobuf = new VersionProtobuf();
   this->pcoreVersion.serialize(versionProtobuf);
   headerProtobuf->set_allocated_pcore_version(versionProtobuf);
 }

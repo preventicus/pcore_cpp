@@ -127,7 +127,7 @@ UnixTimestamp Sensor::getFirstUnixTimestampInMs() const noexcept {
     case DataForm::DATA_FORM_DIFFERENTIAL: {
       return this->getTimestamps<DifferentialTimestampsContainer>()->getFirstUnixTimestampInMs();
     }
-    case DataForm::DATA_FORM_NONE: {
+    default: {
       return 0;
     }
   }
@@ -154,7 +154,7 @@ UnixTimestamp Sensor::getLastUnixTimestampInMs() const noexcept {
       return this->getTimestamps<DifferentialTimestampsContainer>()->getLastUnixTimestampInMs(firstUnixTimestampInLastBlock,
                                                                                               numberOfElementsInLastBlock);
     }
-    case DataForm::DATA_FORM_NONE: {
+    default: {
       return 0;
     }
   }
@@ -220,7 +220,7 @@ void Sensor::serialize(SensorProtobuf* sensorProtobuf) const {
   }
   sensorProtobuf->set_sensor_type(this->sensorType);
   if (this->hasTimestamps<DifferentialTimestampsContainer>()) {
-    DifferentialTimestampContainerProtobuf * differentialTimestampContainerProtobuf = new DifferentialTimestampContainerProtobuf();
+    DifferentialTimestampContainerProtobuf* differentialTimestampContainerProtobuf = new DifferentialTimestampContainerProtobuf();
     this->getTimestamps<DifferentialTimestampsContainer>()->serialize(differentialTimestampContainerProtobuf);
     sensorProtobuf->set_allocated_differential_timestamps_container(differentialTimestampContainerProtobuf);
   }
