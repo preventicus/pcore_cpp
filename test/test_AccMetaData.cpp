@@ -31,7 +31,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include <gTest/gTest.h>
+#include <gtest/gtest.h>
 #include "AccMetaDataExampleFactory.h"
 #include "Exceptions.h"
 

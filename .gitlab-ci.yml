@@ -1,4 +1,6 @@
 image: registry.preventicus.com/research/protobuf/build:1.0
+variables:
+    GIT_SUBMODULE_STRATEGY: recursive
 style-job:
   stage: .pre
   script:
@@ -14,19 +16,15 @@ style-job:
     - ...
 
 test-job:
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
   stage: build
   script:
     - make unittest
 
 doxygen-job:
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
   stage: build
   script:
     - make doxygen
-   artifacts:
+  artifacts:
     when: always
     paths:
     - html
