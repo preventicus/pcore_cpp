@@ -40,7 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DifferentialBlock.h"
 #include "IPCore.h"
 #include "PpgMetaData.h"
-#include "protobuf/pcore_raw.pb.h"
+#include "pcore_raw.pb.h"
 
 using namespace PCore;
 

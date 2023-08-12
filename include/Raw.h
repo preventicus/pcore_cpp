@@ -34,7 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #pragma once
 #include "IPCore.h"
 #include "Sensor.h"
-#include "protobuf/pcore.pb.h"
+#include "pcore.pb.h"
 
 using namespace PCore;
 

@@ -33,6 +33,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #pragma once
 
+#include <cstddef>
+
 /**
  * @typedef BlockIdx
  * @brief Type alias for block index, represented as size_t.

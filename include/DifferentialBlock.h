@@ -36,7 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "AbsoluteBlock.h"
 #include "IPCore.h"
-#include "protobuf/pcore_raw.pb.h"
+#include "pcore_raw.pb.h"
 
 using namespace PCore;
 

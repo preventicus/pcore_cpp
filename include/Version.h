@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <json/json.h>
 #include "IPCore.h"
-#include "protobuf/pcore_version.pb.h"
+#include "pcore_version.pb.h"
 
 using VersionProtobuf = com::preventicus::pcore::Version;
 using Major = uint32_t;

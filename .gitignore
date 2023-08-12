@@ -8,3 +8,4 @@ cmake-build-release
 cmake-build-debug-coverage
 cmake-build-default
 .vscode/
+html*

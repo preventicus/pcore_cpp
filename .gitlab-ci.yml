@@ -1,8 +1,8 @@
 image: registry.preventicus.com/research/protobuf/build:1.0
 variables:
-  GIT_SUBMODULE_STRATEGY: recursive
+    GIT_SUBMODULE_STRATEGY: recursive
 style-job:
-  stage: test
+  stage: .pre
   script:
     - make format
     - git diff > git.diff
@@ -14,3 +14,17 @@ style-job:
         exit 0
       fi
     - ...
+
+test-job:
+  stage: build
+  script:
+    - make unittest
+
+doxygen-job:
+  stage: build
+  script:
+    - make doxygen
+  artifacts:
+    when: always
+    paths:
+    - html

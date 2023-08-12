@@ -357,15 +357,15 @@ void Channel::serializeValues(ChannelProtobuf* channelProtobuf) const noexcept {
 void Channel::serializeMetaData(ChannelProtobuf* channelProtobuf) const noexcept {
   switch (this->getSensorType()) {
     case SensorTypeProtobuf::SENSOR_TYPE_PPG: {
-      PpgMetaDataProtobuf ppgMetaDataProtobuf;
-      this->getMetaData<PpgMetaData>()->serialize(&ppgMetaDataProtobuf);
-      channelProtobuf->mutable_ppg_metadata()->CopyFrom(ppgMetaDataProtobuf);
+      PpgMetaDataProtobuf* ppgMetaDataProtobuf = new PpgMetaDataProtobuf();
+      this->getMetaData<PpgMetaData>()->serialize(ppgMetaDataProtobuf);
+      channelProtobuf->set_allocated_ppg_metadata(ppgMetaDataProtobuf);
       break;
     }
     case SensorTypeProtobuf::SENSOR_TYPE_ACC: {
-      AccMetaDataProtobuf accMetaDataProtobuf;
-      this->getMetaData<AccMetaData>()->serialize(&accMetaDataProtobuf);
-      channelProtobuf->mutable_acc_metadata()->CopyFrom(accMetaDataProtobuf);
+      AccMetaDataProtobuf* accMetaDataProtobuf = new AccMetaDataProtobuf();
+      this->getMetaData<AccMetaData>()->serialize(accMetaDataProtobuf);
+      channelProtobuf->set_allocated_acc_metadata(accMetaDataProtobuf);
       break;
     }
     default: {

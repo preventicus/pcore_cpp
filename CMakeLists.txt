@@ -57,8 +57,6 @@ CONFIGURE_FILE(configure/pcoreConfig.h.in include/pcoreConfig.h)
 
 SET(CMAKE_CXX_FLAGS "-g -Wall")
 SET(CMAKE_CXX_STANDARD 17)
-SET(COMMON_INCLUDES ${PROJECT_SOURCE_DIR}/include)
-LIST(APPEND COMMON_INCLUDES ${PROJECT_SOURCE_DIR}/build/google/protobuf/include)
 
 INCLUDE_DIRECTORIES(${COMMON_INCLUDES})
 
@@ -73,9 +71,11 @@ FETCHCONTENT_MAKEAVAILABLE(jsoncpp)
 
 #Build Protobuf
 SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
+SET(PROTOBUF_ROOT_BUILD ${PROJECT_BINARY_DIR}/google/protobuf_build)
+set(ENV{CMAKE_EXECUTALBE} ${CMAKE_COMMAND})
 EXECUTE_PROCESS(
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
-    COMMAND ./INSTALL_PROTOBUF.sh  ${PROJECT_SOURCE_DIR}/external/google-protobuf ${PROTOBUF_ROOT})
+    COMMAND ./INSTALL_PROTOBUF.sh  ${PROJECT_SOURCE_DIR}/external/google-protobuf/ ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD})
 #Include Protobuf
 LIST(APPEND CMAKE_PREFIX_PATH ${PROTOBUF_ROOT}) 
 INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-config.cmake)
@@ -84,7 +84,7 @@ INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-options.cmake)
 INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-targets.cmake)
 
 INCLUDE(FindProtobuf)
-FIND_PACKAGE( Protobuf REQUIRED PATHS ${PROTOBUF_ROOT}/bin/lib/cmake/protobuf )
+FIND_PACKAGE(Protobuf REQUIRED PATHS ${PROTOBUF_ROOT}/bin/lib/cmake/protobuf )
 if ( Protobuf_FOUND )
     MESSAGE( STATUS "Protobuf version : ${Protobuf_VERSION}" )
     MESSAGE( STATUS "Protobuf include path : ${Protobuf_INCLUDE_DIRS}" )
@@ -95,6 +95,7 @@ else()
     MESSAGE( WARNING "Protobuf package not found -> specify search path via PROTOBUF_ROOT variable")
 endif()
 
+#Load Pcore-Definition-Files
 FETCHCONTENT_DECLARE(
         pcore
         GIT_REPOSITORY https://github.com/preventicus/pcore.git
@@ -102,41 +103,25 @@ FETCHCONTENT_DECLARE(
 )
 FETCHCONTENT_MAKEAVAILABLE(pcore)
 
+#Generate Protopuf Files
 FILE(TO_NATIVE_PATH ${CMAKE_CURRENT_BINARY_DIR}/_deps/pcore-src/protobuf_definitions/ PROTOMODEL_PATH)
-FILE(TO_NATIVE_PATH ${PROJECT_SOURCE_DIR}/include/protobuf PROTOBINDING_PATH)
+FILE(TO_NATIVE_PATH ${PROJECT_BINARY_DIR}/include PROTOBINDING_PATH)
 
-FILE(GLOB DATAMODEL_PROTOS ${CMAKE_CURRENT_BINARY_DIR}/_deps/pcore-src/protobuf_definitions/*.proto)
+FILE(GLOB DATAMODEL_PROTOS ${PROTOMODEL_PATH}*.proto)
 
-
-FOREACH(proto ${DATAMODEL_PROTOS})
-   FILE(TO_NATIVE_PATH ${proto} proto_native)
-   EXECUTE_PROCESS(COMMAND ${PROTOBUF_PROTOC_EXECUTABLE} --proto_path=${PROTOMODEL_PATH} --cpp_out=${PROTOBINDING_PATH} ${proto_native}
-   RESULT_VARIABLE rv)
-   IF(${rv})
-        MESSAGE("Generation of data model returned ${rv} for proto ${proto_native}")
+FOREACH(PROTO_FILE ${DATAMODEL_PROTOS})
+   FILE(TO_NATIVE_PATH ${PROTO_FILE} PROTO_FILE_NATIVE)
+   EXECUTE_PROCESS(COMMAND ${PROTOBUF_PROTOC_EXECUTABLE} --proto_path=${PROTOMODEL_PATH} --cpp_out=${PROTOBINDING_PATH} ${PROTO_FILE_NATIVE}
+   RESULT_VARIABLE RV)
+   IF(${RV})
+        MESSAGE("Generation of data model returned ${RV} for proto ${PROTO_FILE_NATIVE}")
    ENDIF()
-ENDFOREACH(proto)
-
-
-FILE(GLOB PROTO_SRC ${PROJECT_SOURCE_DIR}/include/protobuf/*.cc)
-FILE(GLOB PROTO_H ${PROJECT_SOURCE_DIR}/include/protobuf/*.h)
-
-
-INCLUDE_DIRECTORIES(${PROJECT_BINARY_DIR})
+ENDFOREACH(PROTO_FILE)
 
 LIST(APPEND CMAKE_PREFIX_PATH ${PROTO_ROOT})
 
-INCLUDE_DIRECTORIES(${Jsoncpp_INCLUDE_DIR})
-INCLUDE_DIRECTORIES(${Protobuf_INCLUDE_DIRS})
-INCLUDE_DIRECTORIES(${Pcore_INCLUDE_DIR})
-
-# Add source directory
-
 ADD_SUBDIRECTORY(src)
 
-# Do some unit testing
 
 ENABLE_TESTING()
-
-
 ADD_SUBDIRECTORY(test)

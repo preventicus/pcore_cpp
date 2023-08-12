@@ -33,8 +33,11 @@ format:
 		find test/ | grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
 		find include -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
 		
-unit:
-		cd build && cmake .. && make && ctest 
+unittest:
+		mkdir -p build && cd build && cmake .. && make -j 8 && ctest 
 
-build:
-		cd build && cmake .. && make 
+debug:
+		mkdir -p build && cd build && cmake .. && make -j 8
+
+doxygen:
+		doxygen doxyConfig
