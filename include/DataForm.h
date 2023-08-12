@@ -1,6 +1,6 @@
 /*
 
-Created by Jakob Glueck, Steve Merschel 2023
+Created by Steve Merschel 2023
 
 Copyright © 2023 PREVENTICUS GmbH
 
@@ -30,18 +30,9 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
-#pragma once
+#ifndef PCORE_CPP_DATAFORM_H
+#define PCORE_CPP_DATAFORM_H
 
-/**
- * @enum DataForm
- * @brief Enumerates the different data forms.
- *
- * The DataForm enumeration defines three constants that represent the different data forms:
- * - DATA_FORM_NONE: Indicates that no specific data form is set.
- * - DATA_FORM_DIFFERENTIAL: Indicates that the data form is differential.
- * - DATA_FORM_ABSOLUTE: Indicates that the data form is absolute.
- *
- * The DataForm enumeration provides a way to categorize the data form, allowing clients to handle and process data
- * differently based on its form.
- */
-enum DataForm { DATA_FORM_NONE, DATA_FORM_DIFFERENTIAL, DATA_FORM_ABSOLUTE };
+enum DataForm { DATA_FORM_UNCOMPRESSED, DATA_FORM_COMPRESSED };
+
+#endif // PCORE_CPP_DATAFORM_H

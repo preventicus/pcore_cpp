@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include <pcore_extern.h>
+#include "pcore_extern.h"
 
 TEST(PcoreTest, HasVersionStructTheRightValues) {
   Pcore_Version version = coreLibraryVersion();

@@ -31,7 +31,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#pragma once
+#ifndef PCORE_CPP_EXCEPTIONS_H
+#define PCORE_CPP_EXCEPTIONS_H
 
 #include <exception>
 #include <utility>
@@ -61,49 +62,16 @@ class PcoreException : public std::exception {
   std::string message;
 };
 
-/**
- * @class PCore::NullPointerException
- * @brief Exception thrown when a null pointer is encountered in a function.
- *
- * The `NullPointerException` class is used to indicate a situation where a null pointer is encountered
- * in a function. It includes the name of the function and the name of the null pointer in the error message.
- */
-class NullPointerException : public PcoreException {
+class InvalidCastException : public PcoreException {
  public:
-  /**
-   * @brief Construct a NullPointerException with the given function name and pointer name.
-   * @param functionName The name of the function where the null pointer was encountered.
-   * @param pointerName The name of the null pointer that caused the exception.
-   */
-  explicit NullPointerException(const std::string& functionName, const std::string& pointerName) noexcept
-      : PcoreException(functionName), pointerName(pointerName) {
-    message = "NullPointerException: In " + functionName + " pointer " + pointerName + " is null.\n";
+
+  explicit InvalidCastException(const std::string& functionName, const std::string& variableName) noexcept
+      : PcoreException(functionName), variableName(variableName) {
+    message = "InvalidCastException: In " + functionName + " variable " + variableName + ".\n";
   }
 
  private:
-  const std::string pointerName;
-};
-
-/**
- * @class PCore::WrongDataFormException
- * @brief Exception thrown when the DataForm value is unexpected in a function.
- *
- * The `WrongDataFormException` class is used to indicate a situation where the `DataForm` value is unexpected
- * in a function. It includes a custom text message to provide additional details.
- */
-class WrongDataFormException : public PcoreException {
- public:
-  /**
-   * @brief Construct a WrongDataFormException with the given function name and custom text message.
-   * @param functionName The name of the function where the exception occurred.
-   * @param text The custom text message describing the unexpected data form.
-   */
-  explicit WrongDataFormException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
-    message = "Wrong DataForm: In " + functionName + ": " + text + "\n";
-  }
-
- private:
-  const std::string text;
+  const std::string variableName;
 };
 
 /**
@@ -128,21 +96,5 @@ class WrongValueException : public PcoreException {
   const std::string text;
 };
 
-/**
- * @class PCore::ShouldNotBeCalledException
- * @brief Exception thrown when a function should not be called.
- *
- * The `ShouldNotBeCalledException` class is used to indicate a situation where a function should not be called,
- * but it is called unexpectedly. It includes the name of the function in the error message.
- */
-class ShouldNotBeCalledException : public PcoreException {
- public:
-  /**
-   * @brief Construct a ShouldNotBeCalledException with the given function name.
-   * @param functionName The name of the function that should not be called.
-   */
-  explicit ShouldNotBeCalledException(const std::string& functionName) noexcept : PcoreException(functionName) {
-    message = functionName + " should not be called\n";
-  }
-};
 }  // namespace PCore
+#endif // PCORE_CPP_EXCEPTIONS_H
