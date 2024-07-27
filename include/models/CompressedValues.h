@@ -39,7 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //using namespace PCore;
 
 namespace PCore {
-using compressedValue = int32_t;
-using compressedValues = std::vector<compressedValue>;
+  using compressedValue = int32_t;
+  using compressedValues = std::vector<compressedValue>;
 }  // namespace PCore
 #endif  // PCORE_CPP_COMPRESSEDVALUES_H

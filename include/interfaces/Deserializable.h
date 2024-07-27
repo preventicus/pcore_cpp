@@ -31,16 +31,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_PCORE_DESERIALIZER_H
-#define PCORE_CPP_PCORE_DESERIALIZER_H
+#ifndef PCORE_CPP_DESERIALIZABLE_H
+#define PCORE_CPP_DESERIALIZABLE_H
 #include "models/Data.h"
 #include "ProtoBufDefinitions.h"
 #include "DataForm.h"
 
 namespace PCore {
-class Deserializable {
- public:
-  [[nodiscard]] virtual Data deserialize(const DataPb& dataPb, DataForm dataForm) const = 0;
-};
+  class Deserializable {
+   public:
+    [[nodiscard]] virtual Data deserialize(const DataPb& dataPb, DataForm dataForm) const = 0;
+  };
 }  // namespace PCore
-#endif  // PCORE_CPP_PCORE_DESERIALIZER_H
+#endif  // PCORE_CPP_DESERIALIZABLE_H

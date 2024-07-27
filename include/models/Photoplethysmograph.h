@@ -37,6 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "Values.h"
 #include "pcore.pb.h"
+#include "MultipleOptionalVariants.h"
 
 using namespace PCore;
 
@@ -44,24 +45,18 @@ namespace PCore {
   using Color = com::preventicus::pcore::Body_Sensor_Photoplethysmograph_Color;
   using wavelength = uint32_t;
   using light = std::optional<std::variant<wavelength, Color> >;
-  struct Photoplethysmograph {
+  struct Photoplethysmograph : public MultipleOptionalVariants{
     light light = std::nullopt;
     values values = std::nullopt;
 
     template <typename T>
     [[nodiscard]] bool lightHolds() const noexcept {
-      if (!light.has_value()) {
-        return false;
-      }
-      return std::holds_alternative<T>(*light);
+      return holds<T>(light);
     }
 
     template <typename T>
     [[nodiscard]] bool valuesHolds() const noexcept {
-      if (!values.has_value()) {
-        return false;
-      }
-      return std::holds_alternative<T>(*values);
+      return holds<T>(values);
     }
 
   };

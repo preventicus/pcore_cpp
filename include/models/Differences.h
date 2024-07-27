@@ -38,7 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using difference = uint32_t;
-using differences = std::vector<difference>;
+  using difference = uint32_t;
+  using differences = std::vector<difference>;
 }  // namespace PCore
 #endif  // PCORE_CPP_DIFFERENCES_H

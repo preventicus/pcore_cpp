@@ -43,6 +43,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using values = std::optional<std::variant<uncompressedValues, compressedValues> >;
+  using values = std::optional<std::variant<uncompressedValues, compressedValues> >;
 }
 #endif  // PCORE_CPP_VALUES_VARIANT_H

@@ -40,15 +40,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using sectionSize = size_t;
-using sectionsSizes = std::vector<sectionSize>;
+  using sectionSize = size_t;
+  using sectionsSizes = std::vector<sectionSize>;
 
-struct CompressedTimestamps {
-  unixTimestamp firstUnixTimestampInMs = 0;
-  differences outerSectionsDifferencesInMs = {};
-  differences innerSectionsDifferencesInMs = {};
-  sectionsSizes sectionsSizes = {};
-};
+  struct CompressedTimestamps {
+    unixTimestamp firstUnixTimestampInMs = 0;
+    differences outerSectionsDifferencesInMs = {};
+    differences innerSectionsDifferencesInMs = {};
+    sectionsSizes sectionsSizes = {};
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_COMPRESSED_TIMESTAMPS_H

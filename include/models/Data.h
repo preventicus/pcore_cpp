@@ -40,9 +40,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-struct Data {
-  Header header = {};
-  Body body = {};
-};
+  struct Data {
+    Header header = {};
+    Body body = {};
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_DATA_H

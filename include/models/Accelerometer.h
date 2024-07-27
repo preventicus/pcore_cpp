@@ -36,23 +36,21 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Values.h"
 #include "pcore_body.pb.h"
+#include "MultipleOptionalVariants.h"
 
 using namespace PCore;
 
 namespace PCore {
-using AccelerometerType = com::preventicus::pcore::Body_Sensor_Accelerometer_Type;
-struct Accelerometer {
-  AccelerometerType type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
-  values values = std::nullopt;
+  using AccelerometerType = com::preventicus::pcore::Body_Sensor_Accelerometer_Type;
+  struct Accelerometer : public MultipleOptionalVariants {
+    AccelerometerType type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
+    values values = std::nullopt;
 
-  template <typename T>
-  [[nodiscard]] bool valuesHolds() const noexcept {
-    if (!values.has_value()) {
-      return false;
+    template <typename T> //TODO add documentation
+    [[nodiscard]] bool valuesHolds() const noexcept {
+      return holds<T>(values);
     }
-    return std::holds_alternative<T>(*values);
-  }
 
-};
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_ACCELEROMETER_H

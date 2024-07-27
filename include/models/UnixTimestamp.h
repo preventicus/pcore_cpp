@@ -39,15 +39,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-/**
- * @typedef unixTimestamp
- * @brief Alias for the data type uint64_t used to represent timestamps in milliseconds in the Unix time format.
- *
- * The `UnixTimestamp` type is an unsigned 64-bit integer that represents timestamps in the Unix time format.
- * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
- */
-using unixTimestamp = uint64_t;
+  /**
+   * @typedef unixTimestamp
+   * @brief Alias for the data type uint64_t used to represent timestamps in milliseconds in the Unix time format.
+   *
+   * The `UnixTimestamp` type is an unsigned 64-bit integer that represents timestamps in the Unix time format.
+   * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
+   */
+  using unixTimestamp = uint64_t;
 
-using unixTimestamps = std::vector<unixTimestamp>;
+  using unixTimestamps = std::vector<unixTimestamp>;
 }  // namespace PCore
 #endif  // PCORE_CPP_UNIXTIMESTAMP_H

@@ -39,8 +39,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-struct Body {
-  sensors sensors = {};
-};
+  struct Body {
+    sensors sensors = {};
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_BODY_H

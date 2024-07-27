@@ -40,10 +40,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-struct Header {
-  timezoneOffset timezoneOffsetInMin = 0;
-  Version version = {};
-};
+  struct Header {
+    timezoneOffset timezoneOffsetInMin = 0;
+    Version version = {};
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_HEADER_H

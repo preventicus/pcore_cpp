@@ -31,13 +31,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_TIMEZONE_OFFSET_H
-#define PCORE_CPP_TIMEZONE_OFFSET_H
+#ifndef PCORE_CPP_TIMEZONEOFFSET_H
+#define PCORE_CPP_TIMEZONEOFFSET_H
 #include <cstdint>
 
 using namespace PCore;
 
 namespace PCore {
-using timezoneOffset = int32_t;
+  using timezoneOffset = int32_t;
 }
-#endif  // PCORE_CPP_TIMEZONE_OFFSET_H
+#endif  // PCORE_CPP_TIMEZONEOFFSET_H

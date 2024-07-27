@@ -41,38 +41,33 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "CompressedTimestamps.h"
 #include "Photoplethysmograph.h"
 #include "UnixTimestamp.h"
+#include "MultipleOptionalVariants.h"
 
 using namespace PCore;
 
 namespace PCore {
-using timestamps = std::optional<std::variant<unixTimestamps, CompressedTimestamps> >;
-using photoplethysmographs = std::vector<Photoplethysmograph>;
-using accelerometers = std::vector<Accelerometer>;
-using channels = std::optional<std::variant<accelerometers, photoplethysmographs> >;
-using significantDigits = uint32_t;
+  using timestamps = std::optional<std::variant<unixTimestamps, CompressedTimestamps> >;
+  using photoplethysmographs = std::vector<Photoplethysmograph>;
+  using accelerometers = std::vector<Accelerometer>;
+  using channels = std::optional<std::variant<accelerometers, photoplethysmographs> >;
+  using significantDigits = uint32_t;
 
-struct Sensor {
-  timestamps timestamps = std::nullopt;
-  channels channels = std::nullopt;
-  significantDigits significantDigits = 0;
+  struct Sensor: public MultipleOptionalVariants{
+    timestamps timestamps = std::nullopt;
+    channels channels = std::nullopt;
+    significantDigits significantDigits = 0;
 
-  template <typename T>
-  [[nodiscard]] bool timestampsHolds() const noexcept {
-    if (!timestamps.has_value()) {
-      return false;
+    template <typename T>
+    [[nodiscard]] bool timestampsHolds() const noexcept {
+      return holds<T>(timestamps);
     }
-    return std::holds_alternative<T>(*timestamps);
-  }
 
-  template <typename T>
-  [[nodiscard]] bool channelsHolds() const noexcept {
-    if (!channels.has_value()) {
-      return false;
+    template <typename T>
+    [[nodiscard]] bool channelsHolds() const noexcept {
+      return holds<T>(channels);
     }
-    return std::holds_alternative<T>(*channels);
-  }
 
-};
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_SENSOR_H

@@ -39,15 +39,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using major = uint32_t;
-using minor = uint32_t;
-using patch = uint32_t;
+  using major = uint32_t;
+  using minor = uint32_t;
+  using patch = uint32_t;
 
-struct Version {
-  major major = 0;
-  minor minor = 0;
-  patch patch = 0;
-};
+  struct Version {
+    major major = 0;
+    minor minor = 0;
+    patch patch = 0;
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_VERSION_H

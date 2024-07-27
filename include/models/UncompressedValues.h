@@ -36,7 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 
 namespace PCore {
-using uncompressedValue = uint32_t;
-using uncompressedValues = std::vector<uncompressedValue>;
+  using uncompressedValue = uint32_t;
+  using uncompressedValues = std::vector<uncompressedValue>;
 }  // namespace PCore
 #endif  // PCORE_CPP_UNCOMPRESSEDVALUES_H
