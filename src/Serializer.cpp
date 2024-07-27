@@ -33,6 +33,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Serializer.h"
 #include "Exceptions.h"
+#include "pcoreConfig.h"
 
 using namespace PCore;
 
@@ -60,10 +61,9 @@ void Serializer::serialize(HeaderPb* headerPb, timezoneOffset timezoneOffsetInMi
 }
 
 void Serializer::serialize(VersionPb* versionPb) {
-  // TODO set version automatically from git tag
-  versionPb->set_major(2);
-  versionPb->set_minor(0);
-  versionPb->set_patch(0);
+  versionPb->set_major(PCORE_VERSION_MAJOR);
+  versionPb->set_minor(PCORE_VERSION_MINOR);
+  versionPb->set_patch(PCORE_VERSION_PATCH);
 }
 
 void Serializer::serialize(BodyPb* bodyPb, const sensors& sensors, DataForm dataForm) {
