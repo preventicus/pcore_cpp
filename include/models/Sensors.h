@@ -40,6 +40,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
+
   using sensors = std::vector<Sensor>;
 }
 #endif  // PCORE_CPP_SENSORS_H

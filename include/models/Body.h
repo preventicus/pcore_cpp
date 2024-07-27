@@ -39,6 +39,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
+/**
+ * @struct Body
+ * @brief Represents a body with sensors.
+ *
+ * The Body struct represents a body with a collection of sensors. It contains a vector of Sensor objects.
+ */
   struct Body {
     sensors sensors = {};
   };

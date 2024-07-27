@@ -52,16 +52,45 @@ namespace PCore {
   using channels = std::optional<std::variant<accelerometers, photoplethysmographs> >;
   using significantDigits = uint32_t;
 
+  /**
+   * @class Sensor
+   * @brief The Sensor class represents a sensor with optional timestamps, channels, and significant digits.
+   * @inherit MultipleOptionalVariants
+   *
+   * This holds all channels from all sensors with the same timestamp basis.
+   * The significantDigits are used to represent the values as integers.
+   *
+   */
   struct Sensor: public MultipleOptionalVariants{
     timestamps timestamps = std::nullopt;
     channels channels = std::nullopt;
     significantDigits significantDigits = 0;
 
+    /**
+     * @brief Check if the timestamps field holds a value of type T.
+     *
+     * This function checks if the timestamps field of the Sensor struct holds a value
+     * and that value is of type T. If the timestamps field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for.
+     * @return true if the timestamps field holds a value of type T, false otherwise.
+     */
     template <typename T>
     [[nodiscard]] bool timestampsHolds() const noexcept {
       return holds<T>(timestamps);
     }
 
+    /**
+     * @brief Check if the channels field holds a value of type T.
+     *
+     * This function checks if the channels field of the Sensor struct holds a value
+     * and that value is of type T. If the channels field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for. Variants: accelerometers or photoplethysmographs.
+     * @return true if the channels field holds a value of type T, false otherwise.
+     */
     template <typename T>
     [[nodiscard]] bool channelsHolds() const noexcept {
       return holds<T>(channels);

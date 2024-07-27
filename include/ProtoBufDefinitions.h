@@ -36,21 +36,100 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pcore.pb.h"
 
 namespace PCore {
-using DataPb = com::preventicus::pcore::Data;
-using HeaderPb = com::preventicus::pcore::Header;
-using VersionPb = com::preventicus::pcore::Version;
-using BodyPb = com::preventicus::pcore::Body;
-using SensorPb = com::preventicus::pcore::Body_Sensor;
-using CompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_CompressedTimestampsContainer;
-using UncompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedTimestampsContainer;
-using PhotoplethysmographPb = com::preventicus::pcore::Body_Sensor_Photoplethysmograph;
-using PhotoplethysmographContainerPb = com::preventicus::pcore::Body_Sensor_PhotoplethysmographContainer;
-using AccelerometerPb = com::preventicus::pcore::Body_Sensor_Accelerometer;
-using AccelerometerContainerPb = com::preventicus::pcore::Body_Sensor_AccelerometerContainer;
-using UncompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedValuesContainer;
-using CompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_CompressedValuesContainer;
-using UnixTimestampsPb = google::protobuf::RepeatedField<uint64_t>;
-using CompressedValuesPb = google::protobuf::RepeatedField<int32_t>;
-using UncompressedValuesPb = google::protobuf::RepeatedField<uint32_t>;
+ /**
+  * @typedef DataPb
+  * @brief Short for com::preventicus::pcore::Data
+  */
+  using DataPb = com::preventicus::pcore::Data;
+
+ /**
+  * @typedef HeaderPb
+  * @brief Short for com::preventicus::pcore::Header
+  */
+  using HeaderPb = com::preventicus::pcore::Header;
+
+ /**
+  * @typedef VersionPb
+  * @brief Short for com::preventicus::pcore::Version
+  */
+  using VersionPb = com::preventicus::pcore::Version;
+
+ /**
+  * @typedef BodyPb
+  * @brief Short for com::preventicus::pcore::Body
+  */
+  using BodyPb = com::preventicus::pcore::Body;
+
+ /**
+  * @typedef SensorPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor
+  */
+  using SensorPb = com::preventicus::pcore::Body_Sensor;
+
+ /**
+  * @typedef CompressedTimestampsContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_CompressedTimestampsContainer
+  */
+  using CompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_CompressedTimestampsContainer;
+
+ /**
+  * @typedef UncompressedTimestampsContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_UncompressedTimestampsContainer
+  */
+  using UncompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedTimestampsContainer;
+
+ /**
+  * @typedef PhotoplethysmographPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_Photoplethysmograph
+  */
+  using PhotoplethysmographPb = com::preventicus::pcore::Body_Sensor_Photoplethysmograph;
+
+ /**
+  * @typedef PhotoplethysmographContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_PhotoplethysmographContainer
+  */
+  using PhotoplethysmographContainerPb = com::preventicus::pcore::Body_Sensor_PhotoplethysmographContainer;
+
+ /**
+  * @typedef AccelerometerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_Accelerometer
+  */
+  using AccelerometerPb = com::preventicus::pcore::Body_Sensor_Accelerometer;
+
+ /**
+  * @typedef AccelerometerContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_AccelerometerContainer
+  */
+  using AccelerometerContainerPb = com::preventicus::pcore::Body_Sensor_AccelerometerContainer;
+
+ /**
+  * @typedef UncompressedValuesContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_UncompressedValuesContainer
+  */
+  using UncompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedValuesContainer;
+
+ /**
+  * @typedef CompressedValuesContainerPb
+  * @brief Short for com::preventicus::pcore::Body_Sensor_CompressedValuesContainer
+  */
+  using CompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_CompressedValuesContainer;
+
+ /**
+  * @typedef UnixTimestampsPb
+  * @brief Short for google::protobuf::RepeatedField<uint64_t>
+  */
+  using UnixTimestampsPb = google::protobuf::RepeatedField<uint64_t>;
+
+ /**
+  * @typedef CompressedValuesPb
+  * @brief Short for google::protobuf::RepeatedField<int32_t>
+  */
+  using CompressedValuesPb = google::protobuf::RepeatedField<int32_t>;
+
+ /**
+  * @typedef UncompressedValuesPb
+  * @brief Short for google::protobuf::RepeatedField<uint32_t>
+  */
+  using UncompressedValuesPb = google::protobuf::RepeatedField<uint32_t>;
 }
 #endif  // PCORE_CPP_PROTOBUFDEFINITIONS_H

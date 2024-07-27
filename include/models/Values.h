@@ -43,6 +43,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
+  /**
+   * @typedef values
+   * @brief Alias for the optional variant of an uncompressedValues or compressedValues.
+   *
+   * The `values` type is an std::optional<std::variant<uncompressedValues, compressedValues> >
+   * that represents a either uncompressed values or compressed values.
+   */
   using values = std::optional<std::variant<uncompressedValues, compressedValues> >;
 }
 #endif  // PCORE_CPP_VALUES_VARIANT_H

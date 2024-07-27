@@ -33,6 +33,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DATAFORM_H
 #define PCORE_CPP_DATAFORM_H
 
+/**
+ * @enum DataForm
+ * @brief Enumeration representing the form of data.
+ *
+ * This enumeration represents the different forms of data that can be used.
+ */
 enum DataForm { DATA_FORM_UNCOMPRESSED, DATA_FORM_COMPRESSED };
 
 #endif // PCORE_CPP_DATAFORM_H

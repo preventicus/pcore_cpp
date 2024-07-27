@@ -43,6 +43,17 @@ namespace PCore {
   using minor = uint32_t;
   using patch = uint32_t;
 
+  /**
+   * @struct Version
+   * @brief Represents a software version with major, minor, and patch components.
+   *
+   * The Version struct is used to store and manipulate software versions. It has three components:
+   * - major: Represents the major version number of the software.
+   * - minor: Represents the minor version number of the software.
+   * - patch: Represents the patch version number of the software.
+   *
+   * The major, minor, and patch components are represented as unsigned 32-bit integers.
+   */
   struct Version {
     major major = 0;
     minor minor = 0;

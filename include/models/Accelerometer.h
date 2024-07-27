@@ -46,7 +46,17 @@ namespace PCore {
     AccelerometerType type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
     values values = std::nullopt;
 
-    template <typename T> //TODO add documentation
+    /**
+     * @brief Check if the timestamps field holds a value of type T.
+     *
+     * This function checks if the timestamps field of the Sensor struct holds a value
+     * and that value is of type T. If the timestamps field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for. Variants: uncompressedValues or compressedValues
+     * @return true if the timestamps field holds a value of type T, false otherwise.
+     */
+    template <typename T>
     [[nodiscard]] bool valuesHolds() const noexcept {
       return holds<T>(values);
     }

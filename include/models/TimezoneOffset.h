@@ -38,6 +38,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
+  /**
+   * @typedef timezoneOffset
+   * @brief Alias for the data type int32_t used to represent the timezone offset in minutes.
+   *
+   * The `timezoneOffset` type is an 32-bit integer that represents the timezone offset in minutes.
+   * The value can only between -720 and 840.
+   */
   using timezoneOffset = int32_t;
 }
 #endif  // PCORE_CPP_TIMEZONEOFFSET_H
