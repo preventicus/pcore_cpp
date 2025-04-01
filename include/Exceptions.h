@@ -35,8 +35,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_EXCEPTIONS_H
 
 #include <exception>
+#include <string>
 #include <utility>
-#include "string"
 
 namespace PCore {
 /**
@@ -108,4 +108,4 @@ class WrongValueException : public PcoreException {
 };
 
 }  // namespace PCore
-#endif // PCORE_CPP_EXCEPTIONS_H
+#endif  // PCORE_CPP_EXCEPTIONS_H

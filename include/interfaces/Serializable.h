@@ -33,16 +33,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifndef PCORE_CPP_SERIALIZABLE_H
 #define PCORE_CPP_SERIALIZABLE_H
+#include "DataForm.h"
+#include "ProtoBufDefinitions.h"
 #include "models/Sensors.h"
 #include "models/TimezoneOffset.h"
-#include "ProtoBufDefinitions.h"
-#include "DataForm.h"
 
 namespace PCore {
-  class Serializable {
-   public:
-    [[nodiscard]] virtual DataPb serialize(sensors sensors, timezoneOffset timezoneOffset, DataForm dataForm) const = 0;
-  };
+class Serializable {
+ public:
+  [[nodiscard]] virtual DataPb serialize(sensors sensors, timezoneOffset timezoneOffset, DataForm dataForm) const = 0;
+};
 }  // namespace PCore
 
 #endif  // PCORE_CPP_SERIALIZABLE_H

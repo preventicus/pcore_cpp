@@ -41,6 +41,6 @@ using namespace PCore;
 
 namespace PCore {
 
-  using sensors = std::vector<Sensor>;
+using sensors = std::vector<Sensor>;
 }
 #endif  // PCORE_CPP_SENSORS_H

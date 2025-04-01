@@ -67,7 +67,7 @@ void Serializer::serialize(VersionPb* versionPb) {
 }
 
 void Serializer::serialize(BodyPb* bodyPb, const sensors& sensors, DataForm dataForm) {
-  for (const auto& sensor: sensors) {
+  for (const auto& sensor : sensors) {
     auto* sensorPb = bodyPb->add_sensors();
     Serializer::serialize(sensorPb, sensor, dataForm);
   }
@@ -121,7 +121,6 @@ void Serializer::serialize(SensorPb* sensorPb, const Sensor& sensor, DataForm da
   }
 
   sensorPb->set_significant_digits(sensor.significantDigits);
-
 }
 
 void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const CompressedTimestamps& compressedTimestamps) {
@@ -135,14 +134,13 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
     compressedTimestampsContainerPb->add_inner_sections_differences_ms(innerSectionDifferenceInMs);
   }
 
-  for (const auto sectionSize: compressedTimestamps.sectionsSizes) {
+  for (const auto sectionSize : compressedTimestamps.sectionsSizes) {
     compressedTimestampsContainerPb->add_sections_sizes(sectionSize);
   }
-
 }
 
 void Serializer::serialize(UncompressedTimestampsContainerPb* uncompressedTimestampsContainerPb, const unixTimestamps& unixTimestamps) {
-  for (const auto unixTimestamp: unixTimestamps) {
+  for (const auto unixTimestamp : unixTimestamps) {
     uncompressedTimestampsContainerPb->add_unix_timestamps_ms(unixTimestamp);
   }
 }
@@ -166,7 +164,6 @@ void Serializer::serialize(UncompressedTimestampsContainerPb* uncompressedTimest
 }
 
 void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const unixTimestamps& unixTimestamps) {
-
   const auto sectionIdxs = Serializer::findSectionIdxs(unixTimestamps);
   const auto numberOfBlocks = sectionIdxs.size();
 
@@ -176,7 +173,8 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
    * sectionIdxs.size = 1 -> case 1 : just one section with one timestamps
                                return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs = {0}
    *                         case 2 : one section with certain amount of timestamps with same time differences
-                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs with one value (BestCase)
+                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs with one value
+   (BestCase)
    * sectionIdxs.size > 1 -> case 1: normal condition (Last section hold at least 2 timestamps)
                                return calculated compressed Timestamps
    *                         case 2: the last section hold just one timestamp
@@ -187,9 +185,9 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
   }
 
   unixTimestamp firstUnixTimestampInMs = unixTimestamps[0];
+  compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
 
   if (numberOfBlocks == 1) {
-    compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
     compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps.size() == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
     compressedTimestampsContainerPb->add_outer_sections_differences_ms(0);
     compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size());
@@ -199,17 +197,18 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
   compressedTimestampsContainerPb->add_outer_sections_differences_ms(0);
   compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps[1] - firstUnixTimestampInMs);
   const auto numberOfDifferences = sectionIdxs.size() - 1;
-  for (size_t i = 1; i < numberOfDifferences; i++) {
-    const sectionIdx previousSectionIdx = sectionIdxs[i - 1];
-    const sectionIdx currentSectionIdx = sectionIdxs[i];
+  for (size_t i = 1; i <= numberOfDifferences; i++) {
+    const sectionIdx currentSectionIdx = sectionIdxs[i - 1];
+    const sectionIdx nextSectionIdx = sectionIdxs[i];
     compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps[currentSectionIdx + 1] - unixTimestamps[currentSectionIdx]);
-    compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[currentSectionIdx] - unixTimestamps[previousSectionIdx]);
-    compressedTimestampsContainerPb->add_sections_sizes(currentSectionIdx - previousSectionIdx + 1); // TODO überlegen ob das richtig ist
+    compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[nextSectionIdx] - unixTimestamps[currentSectionIdx]);
+    compressedTimestampsContainerPb->add_sections_sizes(nextSectionIdx - currentSectionIdx);
   }
   const auto lastBlockIdx = sectionIdxs.back();
   compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[lastBlockIdx] - unixTimestamps[sectionIdxs[numberOfBlocks - 2]]);
   compressedTimestampsContainerPb->add_inner_sections_differences_ms(
       unixTimestamps.size() - 1 == lastBlockIdx ? 0 : unixTimestamps[lastBlockIdx + 1] - unixTimestamps[lastBlockIdx]);
+  compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size() - lastBlockIdx);
 }
 
 sectionIdxs Serializer::findSectionIdxs(const unixTimestamps& unixTimestampsInMs) noexcept {
@@ -218,7 +217,7 @@ sectionIdxs Serializer::findSectionIdxs(const unixTimestamps& unixTimestampsInMs
   bool isNewBlock = true;
   sectionIdxs.push_back(0);
   const auto numberOfElements = unixTimestampsInMs.size();
-  for (int i = 1; i < numberOfElements; i++) { // int i, since protobuf works internally with int
+  for (int i = 1; i < numberOfElements; i++) {  // int i, since protobuf works internally with int
     const auto timeDifferenceInMs = unixTimestampsInMs[i] - unixTimestampsInMs[i - 1];
     if (isNewBlock) {
       referenceTimeDifferenceInMs = timeDifferenceInMs;
@@ -232,30 +231,32 @@ sectionIdxs Serializer::findSectionIdxs(const unixTimestamps& unixTimestampsInMs
   return sectionIdxs;
 }
 
-void Serializer::serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb, const photoplethysmographs& photoplethysmographs, DataForm dataForm) {
-  for (const auto& photoplethysmograph : photoplethysmographs ) {
+void Serializer::serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb,
+                           const photoplethysmographs& photoplethysmographs,
+                           DataForm dataForm) {
+  for (const auto& photoplethysmograph : photoplethysmographs) {
     auto* photoplethysmographPb = photoplethysmographContainerPb->add_photoplethysmographs();
     Serializer::serialize(photoplethysmographPb, photoplethysmograph, dataForm);
   }
 }
 
 void Serializer::serialize(AccelerometerContainerPb* accelerometerContainerPb, const accelerometers& accelerometers, DataForm dataForm) {
-  for ( const auto& accelerometer: accelerometers ) {
+  for (const auto& accelerometer : accelerometers) {
     auto* accelerometerPb = accelerometerContainerPb->add_accelerometers();
     Serializer::serialize(accelerometerPb, accelerometer, dataForm);
   }
 }
 
 void Serializer::serialize(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph, DataForm dataForm) {
-  if ( photoplethysmograph.lightHolds<wavelength>() ) {
+  if (photoplethysmograph.lightHolds<wavelength>()) {
     photoplethysmographPb->set_wavelength_nm(std::get<wavelength>(*photoplethysmograph.light));
   }
 
-  if ( photoplethysmograph.lightHolds<Color>() ) {
+  if (photoplethysmograph.lightHolds<Color>()) {
     photoplethysmographPb->set_color(std::get<Color>(*photoplethysmograph.light));
   }
 
-  if ( photoplethysmograph.valuesHolds<uncompressedValues>() ) {
+  if (photoplethysmograph.valuesHolds<uncompressedValues>()) {
     switch (dataForm) {
       case DATA_FORM_UNCOMPRESSED: {
         auto* uncompressedValuesContainerPb = new UncompressedValuesContainerPb();
@@ -272,7 +273,7 @@ void Serializer::serialize(PhotoplethysmographPb* photoplethysmographPb, const P
     }
   }
 
-  if ( photoplethysmograph.valuesHolds<compressedValues>() ) {
+  if (photoplethysmograph.valuesHolds<compressedValues>()) {
     switch (dataForm) {
       case DATA_FORM_UNCOMPRESSED: {
         auto* uncompressedValuesContainerPb = new UncompressedValuesContainerPb();
@@ -288,7 +289,6 @@ void Serializer::serialize(PhotoplethysmographPb* photoplethysmographPb, const P
       }
     }
   }
-
 }
 
 void Serializer::serialize(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer, DataForm dataForm) {
@@ -306,12 +306,10 @@ void Serializer::serialize(AccelerometerPb* accelerometerPb, const Accelerometer
         accelerometerPb->set_allocated_compressed_values_container(compressedValuesContainerPb);
         break;
       }
-
     }
-
   }
 
-  if ( accelerometer.valuesHolds<compressedValues>() ) {
+  if (accelerometer.valuesHolds<compressedValues>()) {
     switch (dataForm) {
       case DATA_FORM_UNCOMPRESSED: {
         auto* uncompressedValuesContainerPb = new UncompressedValuesContainerPb();
@@ -330,13 +328,13 @@ void Serializer::serialize(AccelerometerPb* accelerometerPb, const Accelerometer
 }
 
 void Serializer::serialize(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const uncompressedValues& uncompressedValues) {
-  for (const auto uncompressedValue: uncompressedValues) {
+  for (const auto uncompressedValue : uncompressedValues) {
     uncompressedValuesContainerPb->add_values(uncompressedValue);
   }
 }
 
 void Serializer::serialize(CompressedValuesContainerPb* compressedValuesContainerPb, const compressedValues& compressedValues) {
-  for (const auto compressedValue: compressedValues) {
+  for (const auto compressedValue : compressedValues) {
     compressedValuesContainerPb->add_values(compressedValue);
   }
 }
@@ -346,15 +344,16 @@ void Serializer::serializeToCompressedValues(CompressedValuesContainerPb* compre
     return;
   }
   const auto sizeUncompressedValues = uncompressedValues.size();
-  if (uncompressedValues[0] <= static_cast<unsigned int>(std::numeric_limits<compressedValue>::max())) {
+  auto maxValue = static_cast<compressedValue>(std::numeric_limits<compressedValue>::max());
+  if (uncompressedValues[0] <= maxValue) {
     compressedValuesContainerPb->add_values(static_cast<compressedValue>(uncompressedValues[0]));
   } else {
     throw InvalidCastException("Serializer::serializeToCompressedValues", "uncompressedValues[0]");
   }
 
-  for (int i = 1; i < sizeUncompressedValues; i++) { // int i, since protobuf works internally with int
-    const auto difference = uncompressedValues[i] - uncompressedValues[i-1];
-    if (difference <= static_cast<unsigned int>(std::numeric_limits<compressedValue>::max())) {
+  for (int i = 1; i < sizeUncompressedValues; i++) {  // int i, since protobuf works internally with int
+    const auto difference = static_cast<int64_t>(uncompressedValues[i]) - static_cast<int64_t>(uncompressedValues[i - 1]);
+    if (difference <= maxValue) {
       compressedValuesContainerPb->add_values(static_cast<compressedValue>(difference));
     } else {
       throw InvalidCastException("Serializer::serializeToCompressedValues", "difference");
@@ -362,9 +361,10 @@ void Serializer::serializeToCompressedValues(CompressedValuesContainerPb* compre
   }
 }
 
-void Serializer::serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const compressedValues& compressedValues) {
+void Serializer::serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb,
+                                               const compressedValues& compressedValues) {
   uncompressedValue uncompressedValue = 0;
-  for ( const auto compressedValue : compressedValues) {
+  for (const auto compressedValue : compressedValues) {
     uncompressedValue += compressedValue;
     uncompressedValuesContainerPb->add_values(uncompressedValue);
   }

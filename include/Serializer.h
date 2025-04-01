@@ -147,7 +147,9 @@ class Serializer final : public Serializable {
    * @param photoplethysmographs The photoplethysmographs to be serialized.
    * @param dataForm The desired data form.
    */
-  static void serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb, const photoplethysmographs& photoplethysmographs, DataForm dataForm);
+  static void serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb,
+                        const photoplethysmographs& photoplethysmographs,
+                        DataForm dataForm);
 
   /**
    * @brief Serialize to the accelerometerContainerPb pointer.

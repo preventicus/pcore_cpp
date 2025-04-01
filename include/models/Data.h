@@ -51,8 +51,8 @@ namespace PCore {
  * The header component provides timezone offset and software version information, while the body component contains sensor data.
  */
 struct Data {
-    Header header = {};
-    Body body = {};
-  };
+  Header header = {};
+  Body body = {};
+};
 }  // namespace PCore
 #endif  // PCORE_CPP_DATA_H

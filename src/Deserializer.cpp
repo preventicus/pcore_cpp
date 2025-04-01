@@ -31,10 +31,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include <numeric>
 #include "Deserializer.h"
-#include "models/Differences.h"
+#include <numeric>
 #include "Exceptions.h"
+#include "models/Differences.h"
 
 using namespace PCore;
 
@@ -120,11 +120,14 @@ Sensor Deserializer::deserialize(const SensorPb& sensorPb, DataForm dataForm) {
   return sensor;
 }
 
-CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
+CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(
+    const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
   CompressedTimestamps compressedTimestamps;
   compressedTimestamps.firstUnixTimestampInMs = compressedTimestampsContainerPb.first_unix_timestamp_ms();
-  compressedTimestamps.innerSectionsDifferencesInMs = Deserializer::protobufToVector<difference>(compressedTimestampsContainerPb.inner_sections_differences_ms());
-  compressedTimestamps.outerSectionsDifferencesInMs = Deserializer::protobufToVector<difference>(compressedTimestampsContainerPb.outer_sections_differences_ms());
+  compressedTimestamps.innerSectionsDifferencesInMs =
+      Deserializer::protobufToVector<difference>(compressedTimestampsContainerPb.inner_sections_differences_ms());
+  compressedTimestamps.outerSectionsDifferencesInMs =
+      Deserializer::protobufToVector<difference>(compressedTimestampsContainerPb.outer_sections_differences_ms());
   compressedTimestamps.sectionsSizes = Deserializer::protobufToVector<sectionSize>(compressedTimestampsContainerPb.sections_sizes());
   return compressedTimestamps;
 }
@@ -141,7 +144,8 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
    * sectionIdxs.size = 1 -> case 1 : just one section with one timestamps
                                return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs = {0}
    *                         case 2 : one section with certain amount of timestamps with same time differences
-                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs with one value (BestCase)
+                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs with one value
+   (BestCase)
    * sectionIdxs.size > 1 -> case 1: normal condition (Last section hold at least 2 timestamps)
                                return calculated compressed Timestamps
    *                         case 2: the last section hold just one timestamp
@@ -152,12 +156,13 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
   }
 
   unixTimestamp firstUnixTimestampInMs = unixTimestampsInMsPb[0];
+  compressedTimestamps.firstUnixTimestampInMs = firstUnixTimestampInMs;
 
   if (numberOfBlocks == 1) {
-    compressedTimestamps.firstUnixTimestampInMs = firstUnixTimestampInMs;
-    compressedTimestamps.innerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb.size() == 1 ? 0 : unixTimestampsInMsPb[1] - firstUnixTimestampInMs);
+    compressedTimestamps.innerSectionsDifferencesInMs.emplace_back(
+        unixTimestampsInMsPb.size() == 1 ? 0 : unixTimestampsInMsPb[1] - firstUnixTimestampInMs);
     compressedTimestamps.outerSectionsDifferencesInMs.push_back(0);
-    compressedTimestamps.sectionsSizes.push_back(unixTimestampsInMsPb.size()); // TODO überlegen ob das richtig ist
+    compressedTimestamps.sectionsSizes.push_back(unixTimestampsInMsPb.size());  // TODO überlegen ob das richtig ist
     return compressedTimestamps;
   }
 
@@ -168,19 +173,18 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
   outerSectionsDifferencesInMs.push_back(0);
   innerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb[1] - firstUnixTimestampInMs);
   const auto numberOfDifferences = sectionIdxs.size() - 1;
-  for (size_t i = 1; i < numberOfDifferences; i++) {
+  for (size_t i = 1; i <= numberOfDifferences; i++) {
     const sectionIdxPB previousSectionIdx = sectionIdxs[i - 1];
     const sectionIdxPB currentSectionIdx = sectionIdxs[i];
     innerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb[currentSectionIdx + 1] - unixTimestampsInMsPb[currentSectionIdx]);
     outerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb[currentSectionIdx] - unixTimestampsInMsPb[previousSectionIdx]);
-    sectionsSizes.emplace_back(currentSectionIdx - previousSectionIdx + 1); // TODO überlegen ob das richtig ist
+    sectionsSizes.emplace_back(currentSectionIdx - previousSectionIdx + 1);  // TODO überlegen ob das richtig ist
   }
   const auto lastBlockIdx = sectionIdxs.back();
   outerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb[lastBlockIdx] - unixTimestampsInMsPb[sectionIdxs[numberOfBlocks - 2]]);
   innerSectionsDifferencesInMs.emplace_back(
       unixTimestampsInMsPb.size() - 1 == lastBlockIdx ? 0 : unixTimestampsInMsPb[lastBlockIdx + 1] - unixTimestampsInMsPb[lastBlockIdx]);
 
-  compressedTimestamps.firstUnixTimestampInMs = firstUnixTimestampInMs;
   compressedTimestamps.innerSectionsDifferencesInMs = innerSectionsDifferencesInMs;
   compressedTimestamps.outerSectionsDifferencesInMs = outerSectionsDifferencesInMs;
   compressedTimestamps.sectionsSizes = sectionsSizes;
@@ -189,18 +193,17 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
 }
 
 unixTimestamps Deserializer::deserializeToUncompressedTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
-
   auto uncompressedUnixTimestampInMs = compressedTimestampsContainerPb.first_unix_timestamp_ms();
   const auto& outerSectionsDifferencesInMs = compressedTimestampsContainerPb.outer_sections_differences_ms();
   const auto& innerSectionsDifferencesInMs = compressedTimestampsContainerPb.inner_sections_differences_ms();
   const auto& sectionsSizes = compressedTimestampsContainerPb.sections_sizes();
 
-  const auto numberOfUnixTimestamps = std::accumulate(sectionsSizes.begin(), sectionsSizes.end(),static_cast<size_t>(0));
+  const auto numberOfUnixTimestamps = std::accumulate(sectionsSizes.begin(), sectionsSizes.end(), static_cast<size_t>(0));
   unixTimestamps unixTimestampsInMs;
   unixTimestampsInMs.reserve(numberOfUnixTimestamps);
 
   const auto numberOfSections = sectionsSizes.size();
-  for (int i = 0; i < numberOfSections; i++) { // int i, since protobuf works internally with int
+  for (int i = 0; i < numberOfSections; i++) {  // int i, since protobuf works internally with int
     uncompressedUnixTimestampInMs += outerSectionsDifferencesInMs[i];
     const auto numberOfCompressedValues = sectionsSizes[i];
     for (size_t j = 0; j < numberOfCompressedValues; j++) {
@@ -208,7 +211,6 @@ unixTimestamps Deserializer::deserializeToUncompressedTimestamps(const Compresse
     }
   }
   return unixTimestampsInMs;
-
 }
 
 Photoplethysmograph Deserializer::deserialize(const PhotoplethysmographPb& photoplethysmographPb, DataForm dataForm) {
@@ -217,7 +219,8 @@ Photoplethysmograph Deserializer::deserialize(const PhotoplethysmographPb& photo
   if (photoplethysmographPb.has_uncompressed_values_container()) {
     switch (dataForm) {
       case DATA_FORM_UNCOMPRESSED: {
-        photoplethysmograph.values = Deserializer::protobufToVector<uncompressedValue>(photoplethysmographPb.uncompressed_values_container().values());
+        photoplethysmograph.values =
+            Deserializer::protobufToVector<uncompressedValue>(photoplethysmographPb.uncompressed_values_container().values());
         break;
       }
       case DATA_FORM_COMPRESSED: {
@@ -234,8 +237,7 @@ Photoplethysmograph Deserializer::deserialize(const PhotoplethysmographPb& photo
         break;
       }
       case DATA_FORM_COMPRESSED: {
-        photoplethysmograph.values =
-            Deserializer::protobufToVector<compressedValue>(photoplethysmographPb.compressed_values_container().values());
+        photoplethysmograph.values = Deserializer::protobufToVector<compressedValue>(photoplethysmographPb.compressed_values_container().values());
         break;
       }
     }
@@ -307,7 +309,7 @@ sectionIdxsPB Deserializer::findSectionIdxs(const UnixTimestampsPb& unixTimestam
   bool isNewBlock = true;
   sectionIdxsPb.push_back(0);
   const auto numberOfElements = unixTimestampsInMsPb.size();
-  for (int i = 1; i < numberOfElements; i++) { // int i, since protobuf works internally with int
+  for (int i = 1; i < numberOfElements; i++) {  // int i, since protobuf works internally with int
     const auto timeDifferenceInMs = unixTimestampsInMsPb[i] - unixTimestampsInMsPb[i - 1];
     if (isNewBlock) {
       referenceTimeDifferenceInMs = timeDifferenceInMs;
@@ -326,7 +328,7 @@ uncompressedValues Deserializer::deserializeToUncompressedValues(const Compresse
   const auto sizeCompressedValuesPb = compressedValuesPb.size();
   uncompressedValues.reserve(sizeCompressedValuesPb);
   uncompressedValue uncompressedValue = 0;
-  for ( const auto compressedValuePb : compressedValuesPb) {
+  for (const auto compressedValuePb : compressedValuesPb) {
     uncompressedValue += compressedValuePb;
     uncompressedValues.push_back(uncompressedValue);
   }
@@ -334,26 +336,26 @@ uncompressedValues Deserializer::deserializeToUncompressedValues(const Compresse
 }
 
 compressedValues Deserializer::deserializeToCompressedValues(const UncompressedValuesPb& uncompressedValuesPb) {
-    compressedValues compressedValues;
-    if (uncompressedValuesPb.empty()) {
-      return compressedValues;
-    }
-    const auto sizeUncompressedValuesPb = uncompressedValuesPb.size();
-    compressedValues.reserve(sizeUncompressedValuesPb);
-
-    if (uncompressedValuesPb[0] <= static_cast<unsigned int>(std::numeric_limits<compressedValue>::max())) {
-      compressedValues.push_back(static_cast<compressedValue>(uncompressedValuesPb[0]));
-    } else {
-      throw InvalidCastException("Deserializer::deserializeToCompressedValues", "uncompressedValuesPb[0]");
-    }
-
-    for (int i = 1; i < sizeUncompressedValuesPb; i++) { // int i, since protobuf works internally with int
-      const auto differencePb = uncompressedValuesPb[i] - uncompressedValuesPb[i-1];
-      if (differencePb <= static_cast<unsigned int>(std::numeric_limits<compressedValue>::max())) {
-      compressedValues.push_back(static_cast<compressedValue>(differencePb));
-      } else {
-        throw InvalidCastException("Deserializer::deserializeToCompressedValues", "differencePb");
-      }
-    }
+  compressedValues compressedValues;
+  if (uncompressedValuesPb.empty()) {
     return compressedValues;
+  }
+  const auto sizeUncompressedValuesPb = uncompressedValuesPb.size();
+  compressedValues.reserve(sizeUncompressedValuesPb);
+  auto maxValue = static_cast<compressedValue>(std::numeric_limits<compressedValue>::max());
+  if (uncompressedValuesPb[0] <= maxValue) {
+    compressedValues.push_back(static_cast<compressedValue>(uncompressedValuesPb[0]));
+  } else {
+    throw InvalidCastException("Deserializer::deserializeToCompressedValues", "uncompressedValuesPb[0]");
+  }
+
+  for (int i = 1; i < sizeUncompressedValuesPb; i++) {  // int i, since protobuf works internally with int
+    const auto differencePb = static_cast<int64_t>(uncompressedValuesPb[i]) - static_cast<int64_t>(uncompressedValuesPb[i - 1]);
+    if (differencePb <= maxValue) {
+      compressedValues.push_back(static_cast<compressedValue>(differencePb));
+    } else {
+      throw InvalidCastException("Deserializer::deserializeToCompressedValues", "differencePb");
+    }
+  }
+  return compressedValues;
 }

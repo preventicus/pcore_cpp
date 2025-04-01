@@ -37,9 +37,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "interfaces/Deserializable.h"
 
 #include "models/Header.h"
+#include "models/SectionIdxs.h"
 #include "models/Sensors.h"
 #include "models/UnixTimestamp.h"
-#include "models/SectionIdxs.h"
 namespace PCore {
 
 /**
@@ -111,7 +111,8 @@ class Deserializer final : public Deserializable {
    * @param compressedTimestampsContainerPb The CompressedTimestampsContainerPb object to deserialize.
    * @return The deserialized CompressedTimestamps object.
    */
-  [[nodiscard]] static CompressedTimestamps deserializeToCompressedTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
+  [[nodiscard]] static CompressedTimestamps deserializeToCompressedTimestamps(
+      const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
 
   /**
    * @brief Deserialize the given UnixTimestampsPb object into a CompressedTimestamps object.
@@ -130,7 +131,8 @@ class Deserializer final : public Deserializable {
    *
    * @return unixTimestamps of uncompressed timestamps.
    */
-  [[nodiscard]] static unixTimestamps deserializeToUncompressedTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
+  [[nodiscard]] static unixTimestamps deserializeToUncompressedTimestamps(
+      const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
 
   /**
    * @brief Deserialize the given PhotoplethysmographPb object into a Photoplethysmograph object.

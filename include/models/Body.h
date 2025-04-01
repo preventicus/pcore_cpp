@@ -45,8 +45,8 @@ namespace PCore {
  *
  * The Body struct represents a body with a collection of sensors. It contains a vector of Sensor objects.
  */
-  struct Body {
-    sensors sensors = {};
-  };
+struct Body {
+  sensors sensors = {};
+};
 }  // namespace PCore
 #endif  // PCORE_CPP_BODY_H

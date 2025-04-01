@@ -53,9 +53,9 @@ INCLUDE_DIRECTORIES(${gtest__INCLUDE_DIRS})
 #Create Test
 FILE(GLOB TEST_SRC_FILES ${PROJECT_SOURCE_DIR}/test/*.cpp)
 
-
 ADD_EXECUTABLE(
-    runUnitTest ${TEST_SRC_FILES})
+    runUnitTest ${TEST_SRC_FILES}
+)
 
 INCLUDE(GoogleTest)
 TARGET_LINK_LIBRARIES(runUnitTest gtest gtest_main)

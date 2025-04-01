@@ -35,51 +35,50 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_PHOTOPLETHYSMOGRAPH_H
 
 #include <vector>
+#include "MultipleOptionalVariants.h"
 #include "Values.h"
 #include "pcore.pb.h"
-#include "MultipleOptionalVariants.h"
 
 using namespace PCore;
 
 namespace PCore {
-  using Color = com::preventicus::pcore::Body_Sensor_Photoplethysmograph_Color;
-  using wavelength = uint32_t;
-  using light = std::optional<std::variant<wavelength, Color> >;
-  struct Photoplethysmograph : public MultipleOptionalVariants{
-    light light = std::nullopt;
-    values values = std::nullopt;
+using Color = com::preventicus::pcore::Body_Sensor_Photoplethysmograph_Color;
+using wavelength = uint32_t;
+using light = std::optional<std::variant<wavelength, Color> >;
+struct Photoplethysmograph : public MultipleOptionalVariants {
+  light light = std::nullopt;
+  values values = std::nullopt;
 
-    /**
-     * @brief Check if the timestamps field holds a value of type T.
-     *
-     * This function checks if the timestamps field of the Sensor struct holds a value
-     * and that value is of type T. If the timestamps field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: wavelength or Color
-     * @return true if the timestamps field holds a value of type T, false otherwise.
-     */
-    template <typename T>
-    [[nodiscard]] bool lightHolds() const noexcept {
-      return holds<T>(light);
-    }
+  /**
+   * @brief Check if the timestamps field holds a value of type T.
+   *
+   * This function checks if the timestamps field of the Sensor struct holds a value
+   * and that value is of type T. If the timestamps field does not hold a value,
+   * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+   *
+   * @tparam T The type to check for. Variants: wavelength or Color
+   * @return true if the timestamps field holds a value of type T, false otherwise.
+   */
+  template <typename T>
+  [[nodiscard]] bool lightHolds() const noexcept {
+    return holds<T>(light);
+  }
 
-    /**
-     * @brief Check if the timestamps field holds a value of type T.
-     *
-     * This function checks if the timestamps field of the Sensor struct holds a value
-     * and that value is of type T. If the timestamps field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: uncompressedValues or compressedValues
-     * @return true if the timestamps field holds a value of type T, false otherwise.
-     */
-    template <typename T>
-    [[nodiscard]] bool valuesHolds() const noexcept {
-      return holds<T>(values);
-    }
-
-  };
+  /**
+   * @brief Check if the timestamps field holds a value of type T.
+   *
+   * This function checks if the timestamps field of the Sensor struct holds a value
+   * and that value is of type T. If the timestamps field does not hold a value,
+   * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+   *
+   * @tparam T The type to check for. Variants: uncompressedValues or compressedValues
+   * @return true if the timestamps field holds a value of type T, false otherwise.
+   */
+  template <typename T>
+  [[nodiscard]] bool valuesHolds() const noexcept {
+    return holds<T>(values);
+  }
+};
 }  // namespace PCore
 
 #endif  // PCORE_CPP_PHOTOPLETHYSMOGRAPH_H
