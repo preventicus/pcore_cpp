@@ -38,10 +38,21 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Sensor.h"
 
 using namespace PCore;
+/**
+ * @typedef UnixTimestamps
+ * @brief Alias for a vector of type uint64_t data's.
+ *
+ * The `UnixTimestamps` type is a vector of unsigned 64-bit integers that represents Timestamps in the Unix time format.
+ * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
+ */
 
 namespace PCore {
-
-using sensors = std::vector<Sensor>;
+/**
+ * @typedef Sensors
+ * @brief Alias for a vector of type Sensor
+ *
+ * The Sensors type is a vector of Sensor.
+ */
 using Sensors = std::vector<Sensor>;
 }
 #endif  // PCORE_CPP_SENSORS_H
