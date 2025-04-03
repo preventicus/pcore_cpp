@@ -231,9 +231,7 @@ sectionIdxs Serializer::findSectionIdxs(const unixTimestamps& unixTimestampsInMs
   return sectionIdxs;
 }
 
-void Serializer::serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb,
-                           const photoplethysmographs& photoplethysmographs,
-                           DataForm dataForm) {
+void Serializer::serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb, const photoplethysmographs& photoplethysmographs, DataForm dataForm) {
   for (const auto& photoplethysmograph : photoplethysmographs) {
     auto* photoplethysmographPb = photoplethysmographContainerPb->add_photoplethysmographs();
     Serializer::serialize(photoplethysmographPb, photoplethysmograph, dataForm);
@@ -361,8 +359,7 @@ void Serializer::serializeToCompressedValues(CompressedValuesContainerPb* compre
   }
 }
 
-void Serializer::serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb,
-                                               const compressedValues& compressedValues) {
+void Serializer::serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const compressedValues& compressedValues) {
   uncompressedValue uncompressedValue = 0;
   for (const auto compressedValue : compressedValues) {
     uncompressedValue += compressedValue;

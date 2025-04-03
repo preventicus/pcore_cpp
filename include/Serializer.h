@@ -35,6 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_SERIALIZER_H
 
 #include "interfaces/Serializable.h"
+
 #include "models/Data.h"
 #include "models/SectionIdxs.h"
 #include "models/UncompressedValues.h"
