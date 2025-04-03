@@ -57,6 +57,8 @@ ADD_EXECUTABLE(
     runUnitTest ${TEST_SRC_FILES}
 )
 
+TARGET_INCLUDE_DIRECTORIES(runUnitTest PUBLIC ${COMMON_INCLUDES} ${CMAKE_SOURCE_DIR}/test)
+
 INCLUDE(GoogleTest)
 TARGET_LINK_LIBRARIES(runUnitTest gtest gtest_main)
 TARGET_LINK_LIBRARIES(runUnitTest libpcore_extern)
