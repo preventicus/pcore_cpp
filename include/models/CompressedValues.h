@@ -40,20 +40,20 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
 /**
- * @typedef compressedValue
+ * @typedef CompressedValue
  * @brief Alias for the data type int32_t used to represent a compressed value.
  *
- * The `compressedValue` type is an 32-bit integer that represents a compressed value of a time dependent parameter.
+ * The `CompressedValue` type is an 32-bit integer that represents a compressed value of a time dependent parameter.
  * For example this is used for ppg, acc, ecg values.
  */
-using compressedValue = int32_t;
+using CompressedValue = int32_t;
 
 /**
- * @typedef compressedValues
+ * @typedef CompressedValues
  * @brief Alias for a vector of type int32_t data's.
  *
- * The `compressedValues` type is a vector of 32-bit integers that represents compressed values of a time dependent parameter.
+ * The `CompressedValues` type is a vector of 32-bit integers that represents compressed values of a time dependent parameter.
  */
-using compressedValues = std::vector<compressedValue>;
+using CompressedValues = std::vector<CompressedValue>;
 }  // namespace PCore
 #endif  // PCORE_CPP_COMPRESSEDVALUES_H

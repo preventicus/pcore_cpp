@@ -44,17 +44,17 @@ namespace PCore {
 class Serializer final : public Serializable {
  public:
   /**
-   * @brief Serializes the data from given sensors into a specific data format, considering the timezone offset.
+   * @brief Serializes the data from given Sensors into a specific data format, considering the timezone offset.
    *
-   * This function serializes the data from the provided sensors into a specific data format, taking into account
+   * This function serializes the data from the provided Sensors into a specific data format, taking into account
    * the given timezone offset in minutes. The serialized data can be obtained by passing the desired data format.
    *
-   * @param sensors The sensors object which contains the data to be serialized.
+   * @param sensors The Sensors object which contains the data to be serialized.
    * @param timezoneOffsetInMin The timezone offset in minutes to be considered during serialization.
    * @param dataForm The data format to be used for serialization.
    * @return The serialized data in the specified data format.
    */
-  [[nodiscard]] DataPb serialize(sensors sensors, timezoneOffset timezoneOffsetInMin, DataForm dataForm) const final;
+  [[nodiscard]] DataPb serialize(Sensors sensors, TimezoneOffset timezoneOffsetInMin, DataForm dataForm) const final;
 
  private:
   /**
@@ -65,7 +65,7 @@ class Serializer final : public Serializable {
    * @param headerPb The pointer to be serialised in.
    * @param timezoneOffsetInMin The timezone offset in minutes.
    */
-  static void serialize(HeaderPb* headerPb, timezoneOffset timezoneOffsetInMin);
+  static void serialize(HeaderPb* headerPb, TimezoneOffset timezoneOffsetInMin);
 
   /**
    * @brief Serialize to the versionPb pointer.
@@ -80,13 +80,13 @@ class Serializer final : public Serializable {
   /**
    * @brief Serialize to the bodyPb pointer.
    *
-   * This function serializes the given sensors into bodyPb in the given dataForm.
+   * This function serializes the given Sensors into bodyPb in the given dataForm.
    *
    * @param bodyPb The pointer to be serialised in.
-   * @param sensors The list of sensors to be serialized.
+   * @param sensors The list of Sensors to be serialized.
    * @param dataForm The desired data form.
    */
-  static void serialize(BodyPb* bodyPb, const sensors& sensors, DataForm dataForm);
+  static void serialize(BodyPb* bodyPb, const Sensors& sensors, DataForm dataForm);
 
   /**
    * @brief Serialize to the sensorPb pointer.
@@ -122,46 +122,46 @@ class Serializer final : public Serializable {
   /**
    * @brief Serialize to the uncompressedTimestampsContainerPb pointer.
    *
-   * This function serializes the given unixTimestamps into uncompressedTimestampsContainerPb.
+   * This function serializes the given UnixTimestamps into uncompressedTimestampsContainerPb.
    *
    * @param uncompressedTimestampsContainerPb The pointer to be serialised in.
-   * @param unixTimestamps The unixTimestamps to be serialized.
+   * @param unixTimestamps The UnixTimestamps to be serialized.
    */
-  static void serialize(UncompressedTimestampsContainerPb* uncompressedTimestampsContainerPb, const unixTimestamps& unixTimestamps);
+  static void serialize(UncompressedTimestampsContainerPb* uncompressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
 
   /**
    * @brief Serialize to the compressedTimestampsContainerPb pointer.
    *
-   * This function serializes the given unixTimestamps into compressedTimestampsContainerPb.
+   * This function serializes the given UnixTimestamps into compressedTimestampsContainerPb.
    *
    * @param compressedTimestampsContainerPb The pointer to be serialised in.
-   * @param unixTimestamps The unixTimestamps to be serialized.
+   * @param unixTimestamps The UnixTimestamps to be serialized.
    */
-  static void serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const unixTimestamps& unixTimestamps);
+  static void serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
 
   /**
    * @brief Serialize to the photoplethysmographContainerPb pointer.
    *
-   * This function serializes the given photoplethysmographs into photoplethysmographContainerPb in the given data form .
+   * This function serializes the given Photoplethysmographs into photoplethysmographContainerPb in the given data form .
    *
    * @param photoplethysmographContainerPb The pointer to be serialised in.
-   * @param photoplethysmographs The photoplethysmographs to be serialized.
+   * @param photoplethysmographs The Photoplethysmographs to be serialized.
    * @param dataForm The desired data form.
    */
   static void serialize(PhotoplethysmographContainerPb* photoplethysmographContainerPb,
-                        const photoplethysmographs& photoplethysmographs,
+                        const Photoplethysmographs& photoplethysmographs,
                         DataForm dataForm);
 
   /**
    * @brief Serialize to the accelerometerContainerPb pointer.
    *
-   * This function serializes the given accelerometers into accelerometerContainerPb in the given data form .
+   * This function serializes the given Accelerometers into accelerometerContainerPb in the given data form .
    *
    * @param accelerometerContainerPb The pointer to be serialised in.
-   * @param accelerometers The accelerometers to be serialized.
+   * @param accelerometers The Accelerometers to be serialized.
    * @param dataForm The desired data form.
    */
-  static void serialize(AccelerometerContainerPb* accelerometerContainerPb, const accelerometers& accelerometers, DataForm dataForm);
+  static void serialize(AccelerometerContainerPb* accelerometerContainerPb, const Accelerometers& accelerometers, DataForm dataForm);
 
   /**
    * @brief Serialize to the photoplethysmographPb pointer.
@@ -177,10 +177,10 @@ class Serializer final : public Serializable {
   /**
    * @brief Serialize to the accelerometerPb pointer.
    *
-   * This function serializes the given accelerometers into accelerometerPb in the given data form .
+   * This function serializes the given Accelerometers into accelerometerPb in the given data form .
    *
    * @param accelerometerPb The pointer to be serialised in.
-   * @param accelerometers The accelerometers to be serialized.
+   * @param accelerometers The Accelerometers to be serialized.
    * @param dataForm The desired data form.
    */
   static void serialize(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer, DataForm dataForm);
@@ -188,52 +188,52 @@ class Serializer final : public Serializable {
   /**
    * @brief Serialize to the uncompressedValuesContainerPb pointer.
    *
-   * This function serializes the given uncompressedValues into uncompressedValuesContainerPb.
+   * This function serializes the given UncompressedValues into uncompressedValuesContainerPb.
    *
    * @param uncompressedValuesContainerPb The pointer to be serialised in.
-   * @param uncompressedValues The uncompressedValues to be serialized.
+   * @param uncompressedValues The UncompressedValues to be serialized.
    */
-  static void serialize(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const uncompressedValues& uncompressedValues);
+  static void serialize(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const UncompressedValues& uncompressedValues);
 
   /**
    * @brief Serialize to the compressedValuesContainerPb pointer.
    *
-   * This function serializes the given compressedValues into compressedValuesContainerPb.
+   * This function serializes the given CompressedValues into compressedValuesContainerPb.
    *
    * @param compressedValuesContainerPb The pointer to be serialised in.
-   * @param compressedValues The compressedValues to be serialized.
+   * @param compressedValues The CompressedValues to be serialized.
    */
-  static void serialize(CompressedValuesContainerPb* compressedValuesContainerPb, const compressedValues& compressedValues);
+  static void serialize(CompressedValuesContainerPb* compressedValuesContainerPb, const CompressedValues& compressedValues);
 
   /**
    * @brief Serialize to the compressedValuesContainerPb pointer.
    *
-   * This function serializes the given uncompressedValues into compressedValuesContainerPb.
+   * This function serializes the given UncompressedValues into compressedValuesContainerPb.
    *
    * @param compressedValuesContainerPb The pointer to be serialised in.
-   * @param uncompressedValues The uncompressedValues to be serialized.
+   * @param uncompressedValues The UncompressedValues to be serialized.
    */
-  static void serializeToCompressedValues(CompressedValuesContainerPb* compressedValuesContainerPb, const uncompressedValues& uncompressedValues);
+  static void serializeToCompressedValues(CompressedValuesContainerPb* compressedValuesContainerPb, const UncompressedValues& uncompressedValues);
 
   /**
    * @brief Serialize to the uncompressedValuesContainerPb pointer.
    *
-   * This function serializes the given compressedValues into uncompressedValuesContainerPb.
+   * This function serializes the given CompressedValues into uncompressedValuesContainerPb.
    *
    * @param uncompressedValuesContainerPb The pointer to be serialised in.
-   * @param compressedValues The compressedValues to be serialized.
+   * @param compressedValues The CompressedValues to be serialized.
    */
-  static void serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const compressedValues& compressedValues);
+  static void serializeToUncompressedValues(UncompressedValuesContainerPb* uncompressedValuesContainerPb, const CompressedValues& compressedValues);
 
   /**
    * @brief Finds the section indexes in the given unixTimestampsInMs object.
    *
-   * This function finds the section indexes in the given unixTimestampsInMs object and returns them as a sectionIdxs object.
+   * This function finds the section indexes in the given unixTimestampsInMs object and returns them as a SectionIdxs object.
    *
    * @param unixTimestampsInMs The unixTimestampsInMs object to find section indexes for.
-   * @return A sectionIdxs object containing the section indexes.
+   * @return A SectionIdxs object containing the section indexes.
    */
-  [[nodiscard]] static sectionIdxs findSectionIdxs(const unixTimestamps& unixTimestampsInMs) noexcept;
+  [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept;
 };
 }  // namespace PCore
 #endif  // PCORE_CPP_SERIALIZER_H

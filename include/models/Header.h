@@ -52,7 +52,7 @@ namespace PCore {
  * The version component is represented as a struct of type Version.
  */
 struct Header {
-  timezoneOffset timezoneOffsetInMin = 0;
+  TimezoneOffset timezoneOffsetInMin = 0;
   Version version = {};
 };
 }  // namespace PCore

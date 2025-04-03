@@ -125,13 +125,13 @@ class Deserializer final : public Deserializable {
   [[nodiscard]] static CompressedTimestamps deserializeToCompressedTimestamps(const UnixTimestampsPb& unixTimestampsInMsPb) noexcept;
 
   /**
-   * @brief Deserializes compressed timestamps from a protobuf container and converts them into uncompressed timestamps.
+   * @brief Deserializes compressed Timestamps from a protobuf container and converts them into uncompressed Timestamps.
    *
-   * @param compressedTimestampsContainerPb A const reference to the protobuf container holding the compressed timestamps.
+   * @param compressedTimestampsContainerPb A const reference to the protobuf container holding the compressed Timestamps.
    *
-   * @return unixTimestamps of uncompressed timestamps.
+   * @return UnixTimestamps of uncompressed Timestamps.
    */
-  [[nodiscard]] static unixTimestamps deserializeToUncompressedTimestamps(
+  [[nodiscard]] static UnixTimestamps deserializeToUncompressedTimestamps(
       const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
 
   /**
@@ -164,7 +164,7 @@ class Deserializer final : public Deserializable {
    * @param compressedValuesPb The CompressedValuesPb object to deserialize.
    * @return The deserialized uncompressed values.
    */
-  [[nodiscard]] static uncompressedValues deserializeToUncompressedValues(const CompressedValuesPb& compressedValuesPb) noexcept;
+  [[nodiscard]] static UncompressedValues deserializeToUncompressedValues(const CompressedValuesPb& compressedValuesPb) noexcept;
 
   /**
    * @brief Deserialize the given UncompressedValuesPb message to compressed values.
@@ -174,7 +174,7 @@ class Deserializer final : public Deserializable {
    * @param uncompressedValuesPb The UncompressedValuesPb message to be deserialized.
    * @return The deserialized compressed values.
    */
-  [[nodiscard]] static compressedValues deserializeToCompressedValues(const UncompressedValuesPb& uncompressedValuesPb);
+  [[nodiscard]] static CompressedValues deserializeToCompressedValues(const UncompressedValuesPb& uncompressedValuesPb);
 
   /**
    * @brief Converts a protobuf message to a vector of objects.
@@ -196,12 +196,12 @@ class Deserializer final : public Deserializable {
   /**
    * @brief Finds the section indexes in the given UnixTimestampsPb object.
    *
-   * This function finds the section indexes in the given UnixTimestampsPb object and returns them as a sectionIdxsPB object.
+   * This function finds the section indexes in the given UnixTimestampsPb object and returns them as a SectionIdxsPB object.
    *
    * @param unixTimestampsInMsPb The UnixTimestampsPb object to find section indexes for.
-   * @return A sectionIdxsPB object containing the section indexes.
+   * @return A SectionIdxsPB object containing the section indexes.
    */
-  [[nodiscard]] static sectionIdxsPB findSectionIdxs(const UnixTimestampsPb& unixTimestampsInMsPb) noexcept;
+  [[nodiscard]] static SectionIdxsPB findSectionIdxs(const UnixTimestampsPb& unixTimestampsInMsPb) noexcept;
 };
 }  // namespace PCore
 

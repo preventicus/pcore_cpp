@@ -41,7 +41,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 namespace PCore {
 class Serializable {
  public:
-  [[nodiscard]] virtual DataPb serialize(sensors sensors, timezoneOffset timezoneOffset, DataForm dataForm) const = 0;
+  [[nodiscard]] virtual DataPb serialize(Sensors sensors, TimezoneOffset timezoneOffset, DataForm dataForm) const = 0;
 };
 }  // namespace PCore
 

@@ -39,25 +39,25 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using major = uint32_t;
-using minor = uint32_t;
-using patch = uint32_t;
+using Major = uint32_t;
+using Minor = uint32_t;
+using Patch = uint32_t;
 
 /**
  * @struct Version
- * @brief Represents a software version with major, minor, and patch components.
+ * @brief Represents a software version with Major, Minor, and Patch components.
  *
  * The Version struct is used to store and manipulate software versions. It has three components:
- * - major: Represents the major version number of the software.
- * - minor: Represents the minor version number of the software.
- * - patch: Represents the patch version number of the software.
+ * - Major: Represents the Major version number of the software.
+ * - Minor: Represents the Minor version number of the software.
+ * - Patch: Represents the Patch version number of the software.
  *
- * The major, minor, and patch components are represented as unsigned 32-bit integers.
+ * The Major, Minor, and Patch components are represented as unsigned 32-bit integers.
  */
 struct Version {
-  major major = 0;
-  minor minor = 0;
-  patch patch = 0;
+  Major major = 0;
+  Minor minor = 0;
+  Patch patch = 0;
 };
 }  // namespace PCore
 

@@ -14,61 +14,61 @@ TEST(SerializerTest, Test) {
   /**
    * Build Sensors
    */
-  sensors sensors;
+  Sensors sensors;
 
-  // PPG with wavelength
+  // PPG with Wavelength
   Sensor sensorPpgWavelength;
   Photoplethysmograph photoplethysmograph300;
-  photoplethysmograph300.light = wavelength{300};
-  photoplethysmograph300.values = uncompressedValues{3, 2, 1, 1, 2, 1};
-  sensorPpgWavelength.channels = photoplethysmographs{photoplethysmograph300};
-  sensorPpgWavelength.timestamps = unixTimestamps{1, 2, 3, 4, 5, 6};
+  photoplethysmograph300.light = Wavelength{300};
+  photoplethysmograph300.values = UncompressedValues{3, 2, 1, 1, 2, 1};
+  sensorPpgWavelength.channels = Photoplethysmographs{photoplethysmograph300};
+  sensorPpgWavelength.timestamps = UnixTimestamps{1, 2, 3, 4, 5, 6};
   sensors.push_back(sensorPpgWavelength);
 
   // PPG with Red, Green, Blue
   Sensor sensorPpgColor;
   Photoplethysmograph photoplethysmographRed;
   photoplethysmographRed.light = Color::Body_Sensor_Photoplethysmograph_Color_COLOR_RED;
-  photoplethysmographRed.values = uncompressedValues{37, 387, 83, 38, 94, 36};
+  photoplethysmographRed.values = UncompressedValues{37, 387, 83, 38, 94, 36};
   Photoplethysmograph photoplethysmographGreen;
   photoplethysmographGreen.light = Color::Body_Sensor_Photoplethysmograph_Color_COLOR_GREEN;
-  photoplethysmographGreen.values = uncompressedValues{5, 0, 2, 6, 3, 0};
+  photoplethysmographGreen.values = UncompressedValues{5, 0, 2, 6, 3, 0};
   Photoplethysmograph photoplethysmographBlue;
   photoplethysmographBlue.light = Color::Body_Sensor_Photoplethysmograph_Color_COLOR_BLUE;
-  photoplethysmographBlue.values = uncompressedValues{0, 0, 0, 0, 0, 0};
-  sensorPpgColor.channels = photoplethysmographs{photoplethysmographRed, photoplethysmographGreen, photoplethysmographBlue};
-  sensorPpgColor.timestamps = unixTimestamps{2, 4, 6, 7, 8, 9};
+  photoplethysmographBlue.values = UncompressedValues{0, 0, 0, 0, 0, 0};
+  sensorPpgColor.channels = Photoplethysmographs{photoplethysmographRed, photoplethysmographGreen, photoplethysmographBlue};
+  sensorPpgColor.timestamps = UnixTimestamps{2, 4, 6, 7, 8, 9};
   sensors.push_back(sensorPpgColor);
 
   // ACC with EDN
   Sensor sensorAccNorm;
   Accelerometer accelerometerEdn;
   accelerometerEdn.type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_EUCLIDEAN_DIFFERENCES_NORM;
-  accelerometerEdn.values = uncompressedValues{4, 3, 23, 1, 435, 65};
-  sensorAccNorm.channels = accelerometers{accelerometerEdn};
-  sensorAccNorm.timestamps = unixTimestamps{2, 3, 4, 5, 6, 7};
+  accelerometerEdn.values = UncompressedValues{4, 3, 23, 1, 435, 65};
+  sensorAccNorm.channels = Accelerometers{accelerometerEdn};
+  sensorAccNorm.timestamps = UnixTimestamps{2, 3, 4, 5, 6, 7};
   sensors.push_back(sensorAccNorm);
 
   // ACC with X, Y, Z COORDINATE
   Sensor sensorAccCoordinate;
   Accelerometer accelerometerX;
   accelerometerX.type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_X_COORDINATE;
-  accelerometerX.values = uncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
+  accelerometerX.values = UncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
   Accelerometer accelerometerY;
   accelerometerY.type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_Y_COORDINATE;
-  accelerometerY.values = uncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
+  accelerometerY.values = UncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
   Accelerometer accelerometerZ;
   accelerometerZ.type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_Z_COORDINATE;
-  accelerometerZ.values = uncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
-  sensorAccCoordinate.channels = accelerometers{accelerometerX, accelerometerY, accelerometerZ};
-  sensorAccCoordinate.timestamps = unixTimestamps{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+  accelerometerZ.values = UncompressedValues{4, 2, 4, 6, 4, 2, 21, 4, 5, 6, 76, 4};
+  sensorAccCoordinate.channels = Accelerometers{accelerometerX, accelerometerY, accelerometerZ};
+  sensorAccCoordinate.timestamps = UnixTimestamps{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
   sensors.push_back(sensorAccCoordinate);
 
   /**
    * Serialize
    */
   Serializer serializer = Serializer();
-  timezoneOffset timezoneOffset = 120;
+  TimezoneOffset timezoneOffset = 120;
   auto dataPb = serializer.serialize(sensors, timezoneOffset, DATA_FORM_COMPRESSED);
 
   // Version
@@ -80,7 +80,7 @@ TEST(SerializerTest, Test) {
   // timezone offset
   EXPECT_EQ(dataPb.header().timezone_offset_min(), timezoneOffset);
 
-  std::vector<unixTimestamp> expectedFirstUnixTimestamps = {1, 2};
+  std::vector<UnixTimestamp> expectedFirstUnixTimestamps = {1, 2};
   std::vector<size_t> expectedSectionsSizesSize = {1, 2};
   std::vector<std::vector<size_t>> expectedSectionsSizes = {{6}, {3, 3}};
   std::vector<size_t> expectedInnerSectionsDifferencesSize = {1, 2};
@@ -97,11 +97,11 @@ TEST(SerializerTest, Test) {
       {Color::Body_Sensor_Photoplethysmograph_Color_COLOR_RED, Color::Body_Sensor_Photoplethysmograph_Color_COLOR_GREEN,
        Color::Body_Sensor_Photoplethysmograph_Color_COLOR_BLUE}};
   std::vector<std::vector<bool>> expectedPhotoplethysmographHasWavelength = {{true}, {false, false, false}};
-  std::vector<std::vector<wavelength>> expectedPhotoplethysmographWavelength = {{300}, {0, 0, 0}};
+  std::vector<std::vector<Wavelength>> expectedPhotoplethysmographWavelength = {{300}, {0, 0, 0}};
   std::vector<std::vector<size_t>> expectedPhotoplethysmographCompressedValuesSize = {{6}, {6, 6, 6}};
-  std::vector<std::vector<compressedValues>> expectedPhotoplethysmographCompressedValues = {
-      {compressedValues{3, -1, -1, 0, 1, -1}},
-      {compressedValues{37, 350, -304, -45, 56, -58}, compressedValues{5, -5, 2, 4, -3, -3}, compressedValues{0, 0, 0, 0, 0, 0}}};
+  std::vector<std::vector<CompressedValues>> expectedPhotoplethysmographCompressedValues = {
+      {CompressedValues{3, -1, -1, 0, 1, -1}},
+      {CompressedValues{37, 350, -304, -45, 56, -58}, CompressedValues{5, -5, 2, 4, -3, -3}, CompressedValues{0, 0, 0, 0, 0, 0}}};
 
   for (size_t i = 0; i < dataPb.body().sensors_size(); i++) {
     auto const& sensor = dataPb.body().sensors(i);

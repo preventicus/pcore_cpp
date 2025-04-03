@@ -41,12 +41,12 @@ using namespace PCore;
 namespace PCore {
 /**
  * @struct Body
- * @brief Represents a body with sensors.
+ * @brief Represents a body with Sensors.
  *
- * The Body struct represents a body with a collection of sensors. It contains a vector of Sensor objects.
+ * The Body struct represents a body with a collection of Sensors. It contains a vector of Sensor objects.
  */
 struct Body {
-  sensors sensors = {};
+  Sensors sensors = {};
 };
 }  // namespace PCore
 #endif  // PCORE_CPP_BODY_H

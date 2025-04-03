@@ -37,20 +37,20 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
 /**
- * @typedef uncompressedValue
+ * @typedef UncompressedValue
  * @brief Alias for the data type uint32_t used to represent a uncompressed value.
  *
- * The `uncompressedValue` type is an unsigned 32-bit integer that represents a uncompressed value of a time dependent parameter.
+ * The `UncompressedValue` type is an unsigned 32-bit integer that represents a uncompressed value of a time dependent parameter.
  * For example this is used for ppg, acc, ecg values.
  */
-using uncompressedValue = uint32_t;
+using UncompressedValue = uint32_t;
 
 /**
- * @typedef uncompressedValues
+ * @typedef UncompressedValues
  * @brief Alias for a vector of type uint32_t data's.
  *
- * The `uncompressedValues` type is a vector of unsigned 32-bit integers that represents uncompressed values of a time dependent parameter.
+ * The `UncompressedValues` type is a vector of unsigned 32-bit integers that represents uncompressed values of a time dependent parameter.
  */
-using uncompressedValues = std::vector<uncompressedValue>;
+using UncompressedValues = std::vector<UncompressedValue>;
 }  // namespace PCore
 #endif  // PCORE_CPP_UNCOMPRESSEDVALUES_H

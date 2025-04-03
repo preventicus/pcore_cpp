@@ -38,35 +38,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
 /**
- * @typedef sectionIdx
+ * @typedef SectionIdx
  * @brief Type alias for section index, represented as size_t.
  *
- * sectionIdx is used to represent the index of a section in a container.
+ * SectionIdx is used to represent the index of a section in a container.
  */
-using sectionIdx = size_t;
+using SectionIdx = size_t;
 
 /**
- * @typedef sectionIdxs
+ * @typedef SectionIdxs
  * @brief Type alias for a vector section index, represented as size_t.
  *
- * sectionIdxs is used to represent all the indies of all sections in a container.
+ * SectionIdxs is used to represent all the indies of all sections in a container.
  */
-using sectionIdxs = std::vector<sectionIdx>;
+using SectionIdxs = std::vector<SectionIdx>;
 
 /**
- * @typedef sectionIdxPB
+ * @typedef SectionIdxPB
  * @brief Type alias for section index in ProtoBuf, represented as int.
  *
- * sectionIdxPB is used to represent the index of a section in a container in ProtoBuf.
+ * SectionIdxPB is used to represent the index of a section in a container in ProtoBuf.
  */
-using sectionIdxPB = int;
+using SectionIdxPB = int;
 
 /**
- * @typedef sectionIdxsPB
+ * @typedef SectionIdxsPB
  * @brief Type alias for a vector section index in ProtoBuf, represented as int.
  *
- * sectionIdxsPB is used to represent all the indies of all sections in a container in ProtoBuf.
+ * SectionIdxsPB is used to represent all the indies of all sections in a container in ProtoBuf.
  */
-using sectionIdxsPB = std::vector<sectionIdxPB>;
+using SectionIdxsPB = std::vector<SectionIdxPB>;
 }  // namespace PCore
 #endif  // PCORE_CPP_SECTION_IDXS_H

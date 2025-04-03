@@ -44,17 +44,17 @@ namespace PCore {
 using AccelerometerType = com::preventicus::pcore::Body_Sensor_Accelerometer_Type;
 struct Accelerometer : public MultipleOptionalVariants {
   AccelerometerType type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
-  values values = std::nullopt;
+  Values values = std::nullopt;
 
   /**
-   * @brief Check if the timestamps field holds a value of type T.
+   * @brief Check if the Timestamps field holds a value of type T.
    *
-   * This function checks if the timestamps field of the Sensor struct holds a value
-   * and that value is of type T. If the timestamps field does not hold a value,
+   * This function checks if the Timestamps field of the Sensor struct holds a value
+   * and that value is of type T. If the Timestamps field does not hold a value,
    * or if the value is not of type T, the function returns false. Otherwise, it returns true.
    *
-   * @tparam T The type to check for. Variants: uncompressedValues or compressedValues
-   * @return true if the timestamps field holds a value of type T, false otherwise.
+   * @tparam T The type to check for. Variants: UncompressedValues or CompressedValues
+   * @return true if the Timestamps field holds a value of type T, false otherwise.
    */
   template <typename T>
   [[nodiscard]] bool valuesHolds() const noexcept {
