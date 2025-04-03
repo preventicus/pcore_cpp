@@ -120,14 +120,11 @@ Sensor Deserializer::deserialize(const SensorPb& sensorPb, DataForm dataForm) {
   return sensor;
 }
 
-CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(
-    const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
+CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
   CompressedTimestamps compressedTimestamps;
   compressedTimestamps.firstUnixTimestampInMs = compressedTimestampsContainerPb.first_unix_timestamp_ms();
-  compressedTimestamps.innerSectionsDifferencesInMs =
-      Deserializer::protobufToVector<Difference>(compressedTimestampsContainerPb.inner_sections_differences_ms());
-  compressedTimestamps.outerSectionsDifferencesInMs =
-      Deserializer::protobufToVector<Difference>(compressedTimestampsContainerPb.outer_sections_differences_ms());
+  compressedTimestamps.innerSectionsDifferencesInMs = Deserializer::protobufToVector<Difference>(compressedTimestampsContainerPb.inner_sections_differences_ms());
+  compressedTimestamps.outerSectionsDifferencesInMs = Deserializer::protobufToVector<Difference>(compressedTimestampsContainerPb.outer_sections_differences_ms());
   compressedTimestamps.sectionsSizes = Deserializer::protobufToVector<SectionSize>(compressedTimestampsContainerPb.sections_sizes());
   return compressedTimestamps;
 }
@@ -159,8 +156,7 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
   compressedTimestamps.firstUnixTimestampInMs = firstUnixTimestampInMs;
 
   if (numberOfBlocks == 1) {
-    compressedTimestamps.innerSectionsDifferencesInMs.emplace_back(
-        unixTimestampsInMsPb.size() == 1 ? 0 : unixTimestampsInMsPb[1] - firstUnixTimestampInMs);
+    compressedTimestamps.innerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb.size() == 1 ? 0 : unixTimestampsInMsPb[1] - firstUnixTimestampInMs);
     compressedTimestamps.outerSectionsDifferencesInMs.push_back(0);
     compressedTimestamps.sectionsSizes.push_back(unixTimestampsInMsPb.size());  // TODO überlegen ob das richtig ist
     return compressedTimestamps;
@@ -182,8 +178,7 @@ CompressedTimestamps Deserializer::deserializeToCompressedTimestamps(const UnixT
   }
   const auto lastBlockIdx = sectionIdxs.back();
   outerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb[lastBlockIdx] - unixTimestampsInMsPb[sectionIdxs[numberOfBlocks - 2]]);
-  innerSectionsDifferencesInMs.emplace_back(
-      unixTimestampsInMsPb.size() - 1 == lastBlockIdx ? 0 : unixTimestampsInMsPb[lastBlockIdx + 1] - unixTimestampsInMsPb[lastBlockIdx]);
+  innerSectionsDifferencesInMs.emplace_back(unixTimestampsInMsPb.size() - 1 == lastBlockIdx ? 0 : unixTimestampsInMsPb[lastBlockIdx + 1] - unixTimestampsInMsPb[lastBlockIdx]);
 
   compressedTimestamps.innerSectionsDifferencesInMs = innerSectionsDifferencesInMs;
   compressedTimestamps.outerSectionsDifferencesInMs = outerSectionsDifferencesInMs;
@@ -219,8 +214,7 @@ Photoplethysmograph Deserializer::deserialize(const PhotoplethysmographPb& photo
   if (photoplethysmographPb.has_uncompressed_values_container()) {
     switch (dataForm) {
       case DATA_FORM_UNCOMPRESSED: {
-        photoplethysmograph.values =
-            Deserializer::protobufToVector<UncompressedValue>(photoplethysmographPb.uncompressed_values_container().values());
+        photoplethysmograph.values = Deserializer::protobufToVector<UncompressedValue>(photoplethysmographPb.uncompressed_values_container().values());
         break;
       }
       case DATA_FORM_COMPRESSED: {

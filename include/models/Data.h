@@ -40,19 +40,19 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-/**
- * @struct Data
- * @brief Represents data comprising of a header and body.
- *
- * The Data struct is used to store and manipulate data. It consists of two components:
- * - header: Represents the header information.
- * - body: Represents the body information.
- *
- * The header component provides timezone offset and software version information, while the body component contains sensor data.
- */
-struct Data {
-  Header header = {};
-  Body body = {};
-};
+  /**
+   * @struct Data
+   * @brief Represents data comprising of a header and body.
+   *
+   * The Data struct is used to store and manipulate data. It consists of two components:
+   * - header: Represents the header information.
+   * - body: Represents the body information.
+   *
+   * The header component provides timezone offset and software version information, while the body component contains sensor data.
+   */
+  struct Data {
+    Header header = {};
+    Body body = {};
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_DATA_H

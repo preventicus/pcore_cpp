@@ -40,25 +40,25 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using SectionSize = size_t;
-using SectionsSizes = std::vector<SectionSize>;
+  using SectionSize = size_t;
+  using SectionsSizes = std::vector<SectionSize>;
 
-/**
- * @struct CompressedTimestamps
- * @brief Represents a structure for storing compressed Timestamps.
- *
- * This structure contains the following members:
- * - firstUnixTimestampInMs: The first Unix timestamp in milliseconds.
- * - outerSectionsDifferencesInMs: The Differences between outer sections in milliseconds.
- * - innerSectionsDifferencesInMs: The Differences between inner sections in milliseconds.
- * - SectionsSizes: The size of sections.
- */
-struct CompressedTimestamps {
-  UnixTimestamp firstUnixTimestampInMs = 0;
-  Differences outerSectionsDifferencesInMs = {};
-  Differences innerSectionsDifferencesInMs = {};
-  SectionsSizes sectionsSizes = {};
-};
+  /**
+   * @struct CompressedTimestamps
+   * @brief Represents a structure for storing compressed Timestamps.
+   *
+   * This structure contains the following members:
+   * - firstUnixTimestampInMs: The first Unix timestamp in milliseconds.
+   * - outerSectionsDifferencesInMs: The Differences between outer sections in milliseconds.
+   * - innerSectionsDifferencesInMs: The Differences between inner sections in milliseconds.
+   * - SectionsSizes: The size of sections.
+   */
+  struct CompressedTimestamps {
+    UnixTimestamp firstUnixTimestampInMs = 0;
+    Differences outerSectionsDifferencesInMs = {};
+    Differences innerSectionsDifferencesInMs = {};
+    SectionsSizes sectionsSizes = {};
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_COMPRESSED_TIMESTAMPS_H

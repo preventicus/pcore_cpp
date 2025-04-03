@@ -46,56 +46,56 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-using Timestamps = std::optional<std::variant<UnixTimestamps, CompressedTimestamps> >;
-using Photoplethysmographs = std::vector<Photoplethysmograph>;
-using Accelerometers = std::vector<Accelerometer>;
-using Channels = std::optional<std::variant<Accelerometers, Photoplethysmographs> >;
-using SignificantDigits = uint32_t;
-
-/**
- * @class Sensor
- * @brief The Sensor class represents a sensor with optional Timestamps, Channels, and significant digits.
- * @inherit MultipleOptionalVariants
- *
- * This holds all Channels from all Sensors with the same timestamp basis.
- * The SignificantDigits are used to represent the values as integers.
- *
- */
-struct Sensor : public MultipleOptionalVariants {
-  Timestamps timestamps = std::nullopt;
-  Channels channels = std::nullopt;
-  SignificantDigits significantDigits = 0;
+  using Timestamps = std::optional<std::variant<UnixTimestamps, CompressedTimestamps> >;
+  using Photoplethysmographs = std::vector<Photoplethysmograph>;
+  using Accelerometers = std::vector<Accelerometer>;
+  using Channels = std::optional<std::variant<Accelerometers, Photoplethysmographs> >;
+  using SignificantDigits = uint32_t;
 
   /**
-   * @brief Check if the Timestamps field holds a value of type T.
+   * @class Sensor
+   * @brief The Sensor class represents a sensor with optional Timestamps, Channels, and significant digits.
+   * @inherit MultipleOptionalVariants
    *
-   * This function checks if the Timestamps field of the Sensor struct holds a value
-   * and that value is of type T. If the Timestamps field does not hold a value,
-   * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+   * This holds all Channels from all Sensors with the same timestamp basis.
+   * The SignificantDigits are used to represent the values as integers.
    *
-   * @tparam T The type to check for.
-   * @return true if the Timestamps field holds a value of type T, false otherwise.
    */
-  template <typename T>
-  [[nodiscard]] bool timestampsHolds() const noexcept {
-    return holds<T>(timestamps);
-  }
+  struct Sensor : public MultipleOptionalVariants {
+    Timestamps timestamps = std::nullopt;
+    Channels channels = std::nullopt;
+    SignificantDigits significantDigits = 0;
 
-  /**
-   * @brief Check if the Channels field holds a value of type T.
-   *
-   * This function checks if the Channels field of the Sensor struct holds a value
-   * and that value is of type T. If the Channels field does not hold a value,
-   * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-   *
-   * @tparam T The type to check for. Variants: Accelerometers or Photoplethysmographs.
-   * @return true if the Channels field holds a value of type T, false otherwise.
-   */
-  template <typename T>
-  [[nodiscard]] bool channelsHolds() const noexcept {
-    return holds<T>(channels);
-  }
-};
+    /**
+     * @brief Check if the Timestamps field holds a value of type T.
+     *
+     * This function checks if the Timestamps field of the Sensor struct holds a value
+     * and that value is of type T. If the Timestamps field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for.
+     * @return true if the Timestamps field holds a value of type T, false otherwise.
+     */
+    template <typename T>
+    [[nodiscard]] bool timestampsHolds() const noexcept {
+      return holds<T>(timestamps);
+    }
+
+    /**
+     * @brief Check if the Channels field holds a value of type T.
+     *
+     * This function checks if the Channels field of the Sensor struct holds a value
+     * and that value is of type T. If the Channels field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for. Variants: Accelerometers or Photoplethysmographs.
+     * @return true if the Channels field holds a value of type T, false otherwise.
+     */
+    template <typename T>
+    [[nodiscard]] bool channelsHolds() const noexcept {
+      return holds<T>(channels);
+    }
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_SENSOR_H

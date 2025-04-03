@@ -39,10 +39,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/TimezoneOffset.h"
 
 namespace PCore {
-class Serializable {
- public:
-  [[nodiscard]] virtual DataPb serialize(Sensors sensors, TimezoneOffset timezoneOffset, DataForm dataForm) const = 0;
-};
+  class Serializable {
+   public:
+    [[nodiscard]] virtual DataPb serialize(Sensors sensors, TimezoneOffset timezoneOffset, DataForm dataForm) const = 0;
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_SERIALIZABLE_H

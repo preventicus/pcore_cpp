@@ -47,12 +47,12 @@ using namespace PCore;
  */
 
 namespace PCore {
-/**
- * @typedef Sensors
- * @brief Alias for a vector of type Sensor
- *
- * The Sensors type is a vector of Sensor.
- */
-using Sensors = std::vector<Sensor>;
-}
+  /**
+   * @typedef Sensors
+   * @brief Alias for a vector of type Sensor
+   *
+   * The Sensors type is a vector of Sensor.
+   */
+  using Sensors = std::vector<Sensor>;
+}  // namespace PCore
 #endif  // PCORE_CPP_SENSORS_H

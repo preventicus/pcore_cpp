@@ -206,8 +206,7 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
   }
   const auto lastBlockIdx = sectionIdxs.back();
   compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[lastBlockIdx] - unixTimestamps[sectionIdxs[numberOfBlocks - 2]]);
-  compressedTimestampsContainerPb->add_inner_sections_differences_ms(
-      unixTimestamps.size() - 1 == lastBlockIdx ? 0 : unixTimestamps[lastBlockIdx + 1] - unixTimestamps[lastBlockIdx]);
+  compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps.size() - 1 == lastBlockIdx ? 0 : unixTimestamps[lastBlockIdx + 1] - unixTimestamps[lastBlockIdx]);
   compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size() - lastBlockIdx);
 }
 

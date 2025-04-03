@@ -37,36 +37,36 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 
 namespace PCore {
-/**
- * @typedef SectionIdx
- * @brief Type alias for section index, represented as size_t.
- *
- * SectionIdx is used to represent the index of a section in a container.
- */
-using SectionIdx = size_t;
+  /**
+   * @typedef SectionIdx
+   * @brief Type alias for section index, represented as size_t.
+   *
+   * SectionIdx is used to represent the index of a section in a container.
+   */
+  using SectionIdx = size_t;
 
-/**
- * @typedef SectionIdxs
- * @brief Type alias for a vector section index, represented as size_t.
- *
- * SectionIdxs is used to represent all the indies of all sections in a container.
- */
-using SectionIdxs = std::vector<SectionIdx>;
+  /**
+   * @typedef SectionIdxs
+   * @brief Type alias for a vector section index, represented as size_t.
+   *
+   * SectionIdxs is used to represent all the indies of all sections in a container.
+   */
+  using SectionIdxs = std::vector<SectionIdx>;
 
-/**
- * @typedef SectionIdxPB
- * @brief Type alias for section index in ProtoBuf, represented as int.
- *
- * SectionIdxPB is used to represent the index of a section in a container in ProtoBuf.
- */
-using SectionIdxPB = int;
+  /**
+   * @typedef SectionIdxPB
+   * @brief Type alias for section index in ProtoBuf, represented as int.
+   *
+   * SectionIdxPB is used to represent the index of a section in a container in ProtoBuf.
+   */
+  using SectionIdxPB = int;
 
-/**
- * @typedef SectionIdxsPB
- * @brief Type alias for a vector section index in ProtoBuf, represented as int.
- *
- * SectionIdxsPB is used to represent all the indies of all sections in a container in ProtoBuf.
- */
-using SectionIdxsPB = std::vector<SectionIdxPB>;
+  /**
+   * @typedef SectionIdxsPB
+   * @brief Type alias for a vector section index in ProtoBuf, represented as int.
+   *
+   * SectionIdxsPB is used to represent all the indies of all sections in a container in ProtoBuf.
+   */
+  using SectionIdxsPB = std::vector<SectionIdxPB>;
 }  // namespace PCore
 #endif  // PCORE_CPP_SECTION_IDXS_H

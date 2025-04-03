@@ -94,14 +94,12 @@ TEST(SerializerTest, Test) {
   std::vector<std::vector<bool>> expectedPhotoplethysmographHasColor = {{false}, {true, true, true}};
   std::vector<std::vector<Color>> expectedPhotoplethysmographColor = {
       {Color::Body_Sensor_Photoplethysmograph_Color_COLOR_UNSPECIFIED},
-      {Color::Body_Sensor_Photoplethysmograph_Color_COLOR_RED, Color::Body_Sensor_Photoplethysmograph_Color_COLOR_GREEN,
-       Color::Body_Sensor_Photoplethysmograph_Color_COLOR_BLUE}};
+      {Color::Body_Sensor_Photoplethysmograph_Color_COLOR_RED, Color::Body_Sensor_Photoplethysmograph_Color_COLOR_GREEN, Color::Body_Sensor_Photoplethysmograph_Color_COLOR_BLUE}};
   std::vector<std::vector<bool>> expectedPhotoplethysmographHasWavelength = {{true}, {false, false, false}};
   std::vector<std::vector<Wavelength>> expectedPhotoplethysmographWavelength = {{300}, {0, 0, 0}};
   std::vector<std::vector<size_t>> expectedPhotoplethysmographCompressedValuesSize = {{6}, {6, 6, 6}};
   std::vector<std::vector<CompressedValues>> expectedPhotoplethysmographCompressedValues = {
-      {CompressedValues{3, -1, -1, 0, 1, -1}},
-      {CompressedValues{37, 350, -304, -45, 56, -58}, CompressedValues{5, -5, 2, 4, -3, -3}, CompressedValues{0, 0, 0, 0, 0, 0}}};
+      {CompressedValues{3, -1, -1, 0, 1, -1}}, {CompressedValues{37, 350, -304, -45, 56, -58}, CompressedValues{5, -5, 2, 4, -3, -3}, CompressedValues{0, 0, 0, 0, 0, 0}}};
 
   for (size_t i = 0; i < dataPb.body().sensors_size(); i++) {
     auto const& sensor = dataPb.body().sensors(i);

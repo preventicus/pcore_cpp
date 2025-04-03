@@ -38,9 +38,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/Data.h"
 
 namespace PCore {
-class Deserializable {
- public:
-  [[nodiscard]] virtual Data deserialize(const DataPb& dataPb, DataForm dataForm) const = 0;
-};
+  class Deserializable {
+   public:
+    [[nodiscard]] virtual Data deserialize(const DataPb& dataPb, DataForm dataForm) const = 0;
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_DESERIALIZABLE_H

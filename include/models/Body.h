@@ -39,14 +39,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-/**
- * @struct Body
- * @brief Represents a body with Sensors.
- *
- * The Body struct represents a body with a collection of Sensors. It contains a vector of Sensor objects.
- */
-struct Body {
-  Sensors sensors = {};
-};
+  /**
+   * @struct Body
+   * @brief Represents a body with Sensors.
+   *
+   * The Body struct represents a body with a collection of Sensors. It contains a vector of Sensor objects.
+   */
+  struct Body {
+    Sensors sensors = {};
+  };
 }  // namespace PCore
 #endif  // PCORE_CPP_BODY_H

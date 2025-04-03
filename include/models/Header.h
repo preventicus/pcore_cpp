@@ -40,21 +40,21 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-/**
- * @struct Header
- * @brief Represents a header containing timezone offset and software version information.
- *
- * The Header struct is used to store and manipulate header information. It has two components:
- * - timezoneOffsetInMin: Represents the timezone offset in minutes from UTC.
- * - version: Represents the software version.
- *
- * The timezoneOffsetInMin component is represented as a signed 32-bit integer.
- * The version component is represented as a struct of type Version.
- */
-struct Header {
-  TimezoneOffset timezoneOffsetInMin = 0;
-  Version version = {};
-};
+  /**
+   * @struct Header
+   * @brief Represents a header containing timezone offset and software version information.
+   *
+   * The Header struct is used to store and manipulate header information. It has two components:
+   * - timezoneOffsetInMin: Represents the timezone offset in minutes from UTC.
+   * - version: Represents the software version.
+   *
+   * The timezoneOffsetInMin component is represented as a signed 32-bit integer.
+   * The version component is represented as a struct of type Version.
+   */
+  struct Header {
+    TimezoneOffset timezoneOffsetInMin = 0;
+    Version version = {};
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_HEADER_H

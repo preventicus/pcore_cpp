@@ -39,73 +39,72 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <utility>
 
 namespace PCore {
-/**
- * @class PcoreException
- * @brief Base class for custom exceptions in the PCore namespace.
- */
-class PcoreException : public std::exception {
- public:
   /**
-   * @brief Get the error message associated with the exception.
-   * @return The error message as a null-terminated character array.
+   * @class PcoreException
+   * @brief Base class for custom exceptions in the PCore namespace.
    */
-  [[nodiscard]] const char* what() const noexcept final { return message.c_str(); }
+  class PcoreException : public std::exception {
+   public:
+    /**
+     * @brief Get the error message associated with the exception.
+     * @return The error message as a null-terminated character array.
+     */
+    [[nodiscard]] const char* what() const noexcept final { return message.c_str(); }
 
- protected:
+   protected:
+    /**
+     * @brief Construct a PcoreException with the given function name.
+     * @param functionName The name of the function where the exception occurred.
+     */
+    explicit PcoreException(std::string functionName) : functionName(std::move(functionName)), message() {}
+
+    const std::string functionName;
+    std::string message;
+  };
+
   /**
-   * @brief Construct a PcoreException with the given function name.
-   * @param functionName The name of the function where the exception occurred.
+   * @class InvalidCastException
+   * @brief Exception class for handling invalid cast errors.
+   *
+   * The `InvalidCastException` class is used to indicate a situation where a function try to cast invalid value.
+   * It includes a custom text message to provide additional details.
    */
-  explicit PcoreException(std::string functionName) : functionName(std::move(functionName)), message() {}
+  class InvalidCastException : public PcoreException {
+   public:
+    /**
+     * @brief Construct a InvalidCastException with the given function name and variable name.
+     * @param functionName The name of the function where the exception occurred.
+     * @param variableName The name of the variable where the exception occurred.
+     */
+    explicit InvalidCastException(const std::string& functionName, const std::string& variableName) noexcept : PcoreException(functionName), variableName(variableName) {
+      message = "InvalidCastException: In " + functionName + " variable " + variableName + ".\n";
+    }
 
-  const std::string functionName;
-  std::string message;
-};
+   private:
+    const std::string variableName;
+  };
 
-/**
- * @class InvalidCastException
- * @brief Exception class for handling invalid cast errors.
- *
- * The `InvalidCastException` class is used to indicate a situation where a function try to cast invalid value.
- * It includes a custom text message to provide additional details.
- */
-class InvalidCastException : public PcoreException {
- public:
   /**
-   * @brief Construct a InvalidCastException with the given function name and variable name.
-   * @param functionName The name of the function where the exception occurred.
-   * @param variableName The name of the variable where the exception occurred.
+   * @class PCore::WrongValueException
+   * @brief Exception thrown when a function receives an unexpected value.
+   *
+   * The `WrongValueException` class is used to indicate a situation where a function receives an unexpected value.
+   * It includes a custom text message to provide additional details.
    */
-  explicit InvalidCastException(const std::string& functionName, const std::string& variableName) noexcept
-      : PcoreException(functionName), variableName(variableName) {
-    message = "InvalidCastException: In " + functionName + " variable " + variableName + ".\n";
-  }
+  class WrongValueException : public PcoreException {
+   public:
+    /**
+     * @brief Construct a WrongValueException with the given function name and custom text message.
+     * @param functionName The name of the function where the exception occurred.
+     * @param text The custom text message describing the unexpected value.
+     */
+    explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
+      message = "Wrong Value: In " + functionName + ": " + text + "\n";
+    }
 
- private:
-  const std::string variableName;
-};
-
-/**
- * @class PCore::WrongValueException
- * @brief Exception thrown when a function receives an unexpected value.
- *
- * The `WrongValueException` class is used to indicate a situation where a function receives an unexpected value.
- * It includes a custom text message to provide additional details.
- */
-class WrongValueException : public PcoreException {
- public:
-  /**
-   * @brief Construct a WrongValueException with the given function name and custom text message.
-   * @param functionName The name of the function where the exception occurred.
-   * @param text The custom text message describing the unexpected value.
-   */
-  explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
-    message = "Wrong Value: In " + functionName + ": " + text + "\n";
-  }
-
- private:
-  const std::string text;
-};
+   private:
+    const std::string text;
+  };
 
 }  // namespace PCore
 #endif  // PCORE_CPP_EXCEPTIONS_H

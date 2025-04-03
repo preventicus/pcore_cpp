@@ -38,22 +38,22 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-// todo remame to duration
-/**
- * @typedef Difference
- * @brief Alias for the data type uint32_t used to represent the Difference between two Timestamps
- *
- * The `Difference` type is an unsigned 32-bit integer that represents the Difference between two Timestamps.
- * The Difference is defined always as the the Difference between a bigger timestamp minus a smaller timestamp.
- */
-using Difference = uint32_t;
+  // todo remame to duration
+  /**
+   * @typedef Difference
+   * @brief Alias for the data type uint32_t used to represent the Difference between two Timestamps
+   *
+   * The `Difference` type is an unsigned 32-bit integer that represents the Difference between two Timestamps.
+   * The Difference is defined always as the the Difference between a bigger timestamp minus a smaller timestamp.
+   */
+  using Difference = uint32_t;
 
-/**
- * @typedef Differences
- * @brief Alias for a vector of type Difference data's.
- *
- * The `Differences` type is a vector of Difference that represents the difference between two Timestamps.
- */
-using Differences = std::vector<Difference>;
+  /**
+   * @typedef Differences
+   * @brief Alias for a vector of type Difference data's.
+   *
+   * The `Differences` type is a vector of Difference that represents the difference between two Timestamps.
+   */
+  using Differences = std::vector<Difference>;
 }  // namespace PCore
 #endif  // PCORE_CPP_DIFFERENCES_H
