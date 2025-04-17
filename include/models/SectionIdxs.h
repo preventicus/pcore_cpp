@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2025
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2025 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -54,19 +54,19 @@ namespace PCore {
   using SectionIdxs = std::vector<SectionIdx>;
 
   /**
-   * @typedef SectionIdxPB
+   * @typedef SectionIdxPb
    * @brief Type alias for section index in ProtoBuf, represented as int.
    *
-   * SectionIdxPB is used to represent the index of a section in a container in ProtoBuf.
+   * SectionIdxPb is used to represent the index of a section in a container in ProtoBuf.
    */
-  using SectionIdxPB = int;
+  using SectionIdxPb = int;
 
   /**
-   * @typedef SectionIdxsPB
+   * @typedef SectionIdxsPb
    * @brief Type alias for a vector section index in ProtoBuf, represented as int.
    *
-   * SectionIdxsPB is used to represent all the indies of all sections in a container in ProtoBuf.
+   * SectionIdxsPb is used to represent all the indies of all sections in a container in ProtoBuf.
    */
-  using SectionIdxsPB = std::vector<SectionIdxPB>;
+  using SectionIdxsPb = std::vector<SectionIdxPb>;
 }  // namespace PCore
 #endif  // PCORE_CPP_SECTION_IDXS_H

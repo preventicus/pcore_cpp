@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2025
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2025 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -30,8 +30,8 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
-#ifndef PCORE_CPP_DIFFERENCES_H
-#define PCORE_CPP_DIFFERENCES_H
+#ifndef PCORE_CPP_DURATIONS_H
+#define PCORE_CPP_DURATIONS_H
 
 #include <vector>
 
@@ -40,20 +40,20 @@ using namespace PCore;
 namespace PCore {
   // todo remame to duration
   /**
-   * @typedef Difference
-   * @brief Alias for the data type uint32_t used to represent the Difference between two Timestamps
+   * @typedef Duration
+   * @brief Alias for the data type uint32_t used to represent the duration between two Timestamps
    *
-   * The `Difference` type is an unsigned 32-bit integer that represents the Difference between two Timestamps.
-   * The Difference is defined always as the the Difference between a bigger timestamp minus a smaller timestamp.
+   * The `Duration` type is an unsigned 32-bit integer that represents the duration between two Timestamps.
+   * The duration is defined always as the the difference between a bigger timestamp minus a smaller timestamp.
    */
-  using Difference = uint32_t;
+  using Duration = uint32_t;
 
   /**
-   * @typedef Differences
-   * @brief Alias for a vector of type Difference data's.
+   * @typedef Durations
+   * @brief Alias for a vector of type Duration data's.
    *
-   * The `Differences` type is a vector of Difference that represents the difference between two Timestamps.
+   * The `Durations` type is a vector of Duration that represents the duration between two Timestamps.
    */
-  using Differences = std::vector<Difference>;
+  using Durations = std::vector<Duration>;
 }  // namespace PCore
-#endif  // PCORE_CPP_DIFFERENCES_H
+#endif  // PCORE_CPP_DURATIONS_H

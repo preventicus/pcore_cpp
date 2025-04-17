@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2025
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2025 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -126,12 +126,12 @@ void Serializer::serialize(SensorPb* sensorPb, const Sensor& sensor, DataForm da
 void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const CompressedTimestamps& compressedTimestamps) {
   compressedTimestampsContainerPb->set_first_unix_timestamp_ms(compressedTimestamps.firstUnixTimestampInMs);
 
-  for (const auto outerSectionDifferenceInMs : compressedTimestamps.outerSectionsDifferencesInMs) {
-    compressedTimestampsContainerPb->add_outer_sections_differences_ms(outerSectionDifferenceInMs);
+  for (const auto outerSectionDurationInMs : compressedTimestamps.outerSectionsDurationInMs) {
+    compressedTimestampsContainerPb->add_outer_sections_duration_ms(outerSectionDurationInMs);
   }
 
-  for (const auto innerSectionDifferenceInMs : compressedTimestamps.innerSectionsDifferencesInMs) {
-    compressedTimestampsContainerPb->add_inner_sections_differences_ms(innerSectionDifferenceInMs);
+  for (const auto innerSectionDurationInMs : compressedTimestamps.innerSectionsDurationInMs) {
+    compressedTimestampsContainerPb->add_inner_sections_duration_ms(innerSectionDurationInMs);
   }
 
   for (const auto sectionSize : compressedTimestamps.sectionsSizes) {
@@ -148,17 +148,17 @@ void Serializer::serialize(UncompressedTimestampsContainerPb* uncompressedTimest
 void Serializer::serialize(UncompressedTimestampsContainerPb* uncompressedTimestampsContainerPb, const CompressedTimestamps& compressedTimestamps) {
   UnixTimestamps unixTimestamps;
   auto uncompressedUnixTimestampInMs = compressedTimestamps.firstUnixTimestampInMs;
-  const auto& outerSectionsDifferencesInMs = compressedTimestamps.outerSectionsDifferencesInMs;
-  const auto& innerSectionsDifferencesInMs = compressedTimestamps.innerSectionsDifferencesInMs;
+  const auto& outerSectionsDurationInMs = compressedTimestamps.outerSectionsDurationInMs;
+  const auto& innerSectionsDurationInMs = compressedTimestamps.innerSectionsDurationInMs;
   const auto& sectionsSizes = compressedTimestamps.sectionsSizes;
 
   const auto numberOfSections = sectionsSizes.size();
 
   for (size_t i = 0; i < numberOfSections; i++) {
-    uncompressedUnixTimestampInMs += outerSectionsDifferencesInMs[i];
+    uncompressedUnixTimestampInMs += outerSectionsDurationInMs[i];
     const auto numberOfCompressedValues = compressedTimestamps.sectionsSizes[i];
     for (size_t j = 0; j < numberOfCompressedValues; j++) {
-      uncompressedTimestampsContainerPb->add_unix_timestamps_ms(uncompressedUnixTimestampInMs + j * innerSectionsDifferencesInMs[i]);
+      uncompressedTimestampsContainerPb->add_unix_timestamps_ms(uncompressedUnixTimestampInMs + j * innerSectionsDurationInMs[i]);
     }
   }
 }
@@ -171,14 +171,14 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
    * SectionIdxs.size = 0 -> no Timestamps are included
                                return default Values for not set section
    * SectionIdxs.size = 1 -> case 1 : just one section with one Timestamps
-                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs = {0}
-   *                         case 2 : one section with certain amount of Timestamps with same time Differences
-                               return firstUnixTimestampInMs, outerSectionsDifferencesInMs = {0}, innerSectionsDifferencesInMs with one value
+                               return firstUnixTimestampInMs, outerSectionsDurationInMs = {0}, innerSectionsDurationInMs = {0}
+   *                         case 2 : one section with certain amount of Timestamps with same time Duration
+                               return firstUnixTimestampInMs, outerSectionsDurationInMs = {0}, innerSectionsDurationInMs with one value
    (BestCase)
    * SectionIdxs.size > 1 -> case 1: normal condition (Last section hold at least 2 Timestamps)
                                return calculated compressed Timestamps
    *                         case 2: the last section hold just one timestamp
-                               return calculated compressed Timestamps + last innerSectionsDifferencesInMs = {0}
+                               return calculated compressed Timestamps + last innerSectionsDurationInMs = {0}
   */
   if (numberOfBlocks == 0) {
     return;
@@ -188,41 +188,41 @@ void Serializer::serialize(CompressedTimestampsContainerPb* compressedTimestamps
   compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
 
   if (numberOfBlocks == 1) {
-    compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps.size() == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
-    compressedTimestampsContainerPb->add_outer_sections_differences_ms(0);
+    compressedTimestampsContainerPb->add_inner_sections_duration_ms(unixTimestamps.size() == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
+    compressedTimestampsContainerPb->add_outer_sections_duration_ms(0);
     compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size());
     return;
   }
 
-  compressedTimestampsContainerPb->add_outer_sections_differences_ms(0);
-  compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps[1] - firstUnixTimestampInMs);
-  const auto numberOfDifferences = sectionIdxs.size() - 1;
-  for (size_t i = 1; i <= numberOfDifferences; i++) {
+  compressedTimestampsContainerPb->add_outer_sections_duration_ms(0);
+  compressedTimestampsContainerPb->add_inner_sections_duration_ms(unixTimestamps[1] - firstUnixTimestampInMs);
+  const auto numberOfDurations = sectionIdxs.size() - 1;
+  for (size_t i = 1; i <= numberOfDurations; i++) {
     const SectionIdx currentSectionIdx = sectionIdxs[i - 1];
     const SectionIdx nextSectionIdx = sectionIdxs[i];
-    compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps[currentSectionIdx + 1] - unixTimestamps[currentSectionIdx]);
-    compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[nextSectionIdx] - unixTimestamps[currentSectionIdx]);
+    compressedTimestampsContainerPb->add_inner_sections_duration_ms(unixTimestamps[currentSectionIdx + 1] - unixTimestamps[currentSectionIdx]);
+    compressedTimestampsContainerPb->add_outer_sections_duration_ms(unixTimestamps[nextSectionIdx] - unixTimestamps[currentSectionIdx]);
     compressedTimestampsContainerPb->add_sections_sizes(nextSectionIdx - currentSectionIdx);
   }
   const auto lastBlockIdx = sectionIdxs.back();
-  compressedTimestampsContainerPb->add_outer_sections_differences_ms(unixTimestamps[lastBlockIdx] - unixTimestamps[sectionIdxs[numberOfBlocks - 2]]);
-  compressedTimestampsContainerPb->add_inner_sections_differences_ms(unixTimestamps.size() - 1 == lastBlockIdx ? 0 : unixTimestamps[lastBlockIdx + 1] - unixTimestamps[lastBlockIdx]);
+  compressedTimestampsContainerPb->add_outer_sections_duration_ms(unixTimestamps[lastBlockIdx] - unixTimestamps[sectionIdxs[numberOfBlocks - 2]]);
+  compressedTimestampsContainerPb->add_inner_sections_duration_ms(unixTimestamps.size() - 1 == lastBlockIdx ? 0 : unixTimestamps[lastBlockIdx + 1] - unixTimestamps[lastBlockIdx]);
   compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size() - lastBlockIdx);
 }
 
 SectionIdxs Serializer::findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept {
   SectionIdxs sectionIdxs;
-  Difference referenceTimeDifferenceInMs = 0;
+  Duration referenceTimeDurationInMs = 0;
   bool isNewBlock = true;
   sectionIdxs.push_back(0);
   const auto numberOfElements = unixTimestampsInMs.size();
   for (int i = 1; i < numberOfElements; i++) {  // int i, since protobuf works internally with int
-    const auto timeDifferenceInMs = unixTimestampsInMs[i] - unixTimestampsInMs[i - 1];
+    const auto timeDurationInMs = unixTimestampsInMs[i] - unixTimestampsInMs[i - 1];
     if (isNewBlock) {
-      referenceTimeDifferenceInMs = timeDifferenceInMs;
+      referenceTimeDurationInMs = timeDurationInMs;
       isNewBlock = false;
     }
-    if (timeDifferenceInMs != referenceTimeDifferenceInMs) {
+    if (timeDurationInMs != referenceTimeDurationInMs) {
       sectionIdxs.push_back(i);
       isNewBlock = true;
     }
@@ -353,7 +353,7 @@ void Serializer::serializeToCompressedValues(CompressedValuesContainerPb* compre
     if (difference <= maxValue) {
       compressedValuesContainerPb->add_values(static_cast<CompressedValue>(difference));
     } else {
-      throw InvalidCastException("Serializer::serializeToCompressedValues", "Difference");
+      throw InvalidCastException("Serializer::serializeToCompressedValues", "Duration");
     }
   }
 }

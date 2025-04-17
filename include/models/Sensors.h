@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2025
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2025 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -38,14 +38,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Sensor.h"
 
 using namespace PCore;
-/**
- * @typedef UnixTimestamps
- * @brief Alias for a vector of type uint64_t data's.
- *
- * The `UnixTimestamps` type is a vector of unsigned 64-bit integers that represents Timestamps in the Unix time format.
- * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
- */
-
 namespace PCore {
   /**
    * @typedef Sensors

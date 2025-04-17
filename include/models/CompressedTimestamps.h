@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2025
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2025 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,7 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_COMPRESSED_TIMESTAMPS_H
 #define PCORE_CPP_COMPRESSED_TIMESTAMPS_H
 
-#include "Differences.h"
+#include "Durations.h"
 #include "UnixTimestamp.h"
 
 using namespace PCore;
@@ -49,14 +49,14 @@ namespace PCore {
    *
    * This structure contains the following members:
    * - firstUnixTimestampInMs: The first Unix timestamp in milliseconds.
-   * - outerSectionsDifferencesInMs: The Differences between outer sections in milliseconds.
-   * - innerSectionsDifferencesInMs: The Differences between inner sections in milliseconds.
+   * - outerSectionsDurationInMs: The Duration between outer sections in milliseconds.
+   * - innerSectionsDurationInMs: The Duration between inner sections in milliseconds.
    * - SectionsSizes: The size of sections.
    */
   struct CompressedTimestamps {
     UnixTimestamp firstUnixTimestampInMs = 0;
-    Differences outerSectionsDifferencesInMs = {};
-    Differences innerSectionsDifferencesInMs = {};
+    Durations outerSectionsDurationInMs = {};
+    Durations innerSectionsDurationInMs = {};
     SectionsSizes sectionsSizes = {};
   };
 }  // namespace PCore

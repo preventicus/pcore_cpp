@@ -44,12 +44,6 @@ FETCHCONTENT_DECLARE(
 FETCHCONTENT_MAKEAVAILABLE(googletest)
 INCLUDE_DIRECTORIES(${gtest__INCLUDE_DIRS})
 
-#Create Factory
-#FILE(GLOB FACTORIES_SRC ${PROJECT_SOURCE_DIR}/test/exampleFactories/src/*.cpp)
-#FILE(GLOB FACTORIES_H ${PROJECT_SOURCE_DIR}/test/exampleFactories/include/*.h)
-#ADD_LIBRARY(testHelper STATIC ${FACTORIES_H} ${FACTORIES_SRC})
-#TARGET_LINK_LIBRARIES(testHelper libpcore_extern)
-
 #Create Test
 FILE(GLOB TEST_SRC_FILES ${PROJECT_SOURCE_DIR}/test/*.cpp)
 
