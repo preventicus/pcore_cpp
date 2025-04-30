@@ -62,6 +62,7 @@ INCLUDE_DIRECTORIES(${COMMON_INCLUDES})
 
 INCLUDE(FetchContent)
 
+# TODO entfernen jsoncpp
 FETCHCONTENT_DECLARE(
         jsoncpp
         GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
@@ -148,3 +149,5 @@ ADD_SUBDIRECTORY(src)
 
 ENABLE_TESTING()
 ADD_SUBDIRECTORY(test)
+
+ADD_SUBDIRECTORY(tools)

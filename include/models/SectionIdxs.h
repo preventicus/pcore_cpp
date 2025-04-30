@@ -67,6 +67,6 @@ namespace PCore {
    *
    * SectionIdxsPb is used to represent all the indies of all sections in a container in ProtoBuf.
    */
-  using SectionIdxsPb = std::vector<SectionIdxPb>;
+  using SectionIdxsPb = std::vector<SectionIdxPb>; //todo ggf entfernen, wenn ungenutzt
 }  // namespace PCore
 #endif  // PCORE_CPP_SECTION_IDXS_H

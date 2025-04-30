@@ -38,7 +38,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-  // todo remame to duration
   /**
    * @typedef Duration
    * @brief Alias for the data type uint32_t used to represent the duration between two Timestamps

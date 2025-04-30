@@ -35,31 +35,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_ACCELEROMETER_H
 
 #include "MultipleOptionalVariants.h"
-#include "Values.h"
-#include "pcore_body.pb.h"
 
 using namespace PCore;
 
 namespace PCore {
-  using AccelerometerType = com::preventicus::pcore::Body_Sensor_Accelerometer_Type;
-  struct Accelerometer : public MultipleOptionalVariants {
-    AccelerometerType type = AccelerometerType::Body_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
-    Values values = std::nullopt;
-
-    /**
-     * @brief Check if the Timestamps field holds a value of type T.
-     *
-     * This function checks if the Timestamps field of the Sensor struct holds a value
-     * and that value is of type T. If the Timestamps field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: UncompressedValues or CompressedValues
-     * @return true if the Timestamps field holds a value of type T, false otherwise.
-     */
-    template <typename T>
-    [[nodiscard]] bool valuesHolds() const noexcept {
-      return holds<T>(values);
-    }
+  using AccelerometerType = com::preventicus::pcore::Data_Sensor_Accelerometer_Type;
+  struct Accelerometer {
+    AccelerometerType type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
   };
 }  // namespace PCore
 #endif  // PCORE_CPP_ACCELEROMETER_H

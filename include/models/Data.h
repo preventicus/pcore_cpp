@@ -34,12 +34,17 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DATA_H
 #define PCORE_CPP_DATA_H
 
-#include "Body.h"
-#include "Header.h"
+#include "CompressedTimestamps.h"
+#include "Metadata.h"
+#include "MultipleOptionalVariants.h"
+#include "Sensor.h"
+#include "UnixTimestamp.h"
 
 using namespace PCore;
 
 namespace PCore {
+  using Timestamps = std::optional<std::variant<CompressedTimestamps, UnixTimestamps > >;
+
   /**
    * @struct Data
    * @brief Represents data comprising of a header and body.
@@ -50,9 +55,25 @@ namespace PCore {
    *
    * The header component provides timezone offset and software version information, while the body component contains sensor data.
    */
-  struct Data {
-    Header header = {};
-    Body body = {};
+  struct Data : public MultipleOptionalVariants {
+    Metadata metadata = {}; // todo search header and rename in comments
+    Timestamps timestamps = std::nullopt;
+    Sensors sensors = {};
+
+    /**
+     * @brief Check if the Timestamps field holds a value of type T. %todo richtig schreiben
+     *
+     * This function checks if the Timestamps field of the Sensor struct holds a value
+     * and that value is of type T. If the Timestamps field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for. Variants: UncompressedValues or Values
+     * @return true if the Timestamps field holds a value of type T, false otherwise.
+     */
+    template <typename T>
+    [[nodiscard]] bool timestampsHolds() const noexcept {
+      return holds<T>(timestamps);
+    }
   };
 }  // namespace PCore
 #endif  // PCORE_CPP_DATA_H

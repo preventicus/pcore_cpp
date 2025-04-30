@@ -43,10 +43,10 @@ namespace PCore {
   using DataPb = com::preventicus::pcore::Data;
 
   /**
-   * @typedef HeaderPb
-   * @brief Short for com::preventicus::pcore::Header
+   * @typedef MetadataPb
+   * @brief Short for com::preventicus::pcore::Data_Metadata
    */
-  using HeaderPb = com::preventicus::pcore::Header;
+  using MetadataPb = com::preventicus::pcore::Data_Metadata;
 
   /**
    * @typedef VersionPb
@@ -55,81 +55,45 @@ namespace PCore {
   using VersionPb = com::preventicus::pcore::Version;
 
   /**
-   * @typedef BodyPb
-   * @brief Short for com::preventicus::pcore::Body
+   * @typedef DevicePb
+   * @brief Short for com::preventicus::pcore::Data_Metadata_Device
    */
-  using BodyPb = com::preventicus::pcore::Body;
-
-  /**
-   * @typedef SensorPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor
-   */
-  using SensorPb = com::preventicus::pcore::Body_Sensor;
+  using DevicePb = com::preventicus::pcore::Data_Metadata_Device;
 
   /**
    * @typedef CompressedTimestampsContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_CompressedTimestampsContainer
+   * @brief Short for com::preventicus::pcore::Data_CompressedTimestampsContainer
    */
-  using CompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_CompressedTimestampsContainer;
-
-  /**
-   * @typedef UncompressedTimestampsContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_UncompressedTimestampsContainer
-   */
-  using UncompressedTimestampsContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedTimestampsContainer;
+  using CompressedTimestampsContainerPb = com::preventicus::pcore::Data_CompressedTimestampsContainer;
 
   /**
    * @typedef PhotoplethysmographPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_Photoplethysmograph
+   * @brief Short for com::preventicus::pcore::Data_Sensor_Photoplethysmograph
    */
-  using PhotoplethysmographPb = com::preventicus::pcore::Body_Sensor_Photoplethysmograph;
-
-  /**
-   * @typedef PhotoplethysmographContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_PhotoplethysmographContainer
-   */
-  using PhotoplethysmographContainerPb = com::preventicus::pcore::Body_Sensor_PhotoplethysmographContainer;
+  using PhotoplethysmographPb = com::preventicus::pcore::Data_Sensor_Photoplethysmograph;
 
   /**
    * @typedef AccelerometerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_Accelerometer
+   * @brief Short for com::preventicus::pcore::Data_Sensor_Accelerometer
    */
-  using AccelerometerPb = com::preventicus::pcore::Body_Sensor_Accelerometer;
+  using AccelerometerPb = com::preventicus::pcore::Data_Sensor_Accelerometer;
 
   /**
-   * @typedef AccelerometerContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_AccelerometerContainer
+   * @typedef SensorPb
+   * @brief Short for com::preventicus::pcore::Data_Sensor
    */
-  using AccelerometerContainerPb = com::preventicus::pcore::Body_Sensor_AccelerometerContainer;
+  using SensorPb = com::preventicus::pcore::Data_Sensor;
 
   /**
-   * @typedef UncompressedValuesContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_UncompressedValuesContainer
+   * @typedef IntValuesContainerPb
+   * @brief Short for google::protobuf::RepeatedField<int64_t>
    */
-  using UncompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_UncompressedValuesContainer;
+  using IntValuesContainerPb = com::preventicus::pcore::Data_Sensor_IntValuesContainer;
 
   /**
-   * @typedef CompressedValuesContainerPb
-   * @brief Short for com::preventicus::pcore::Body_Sensor_CompressedValuesContainer
+   * @typedef DoubleValuesContainerPb
+   * @brief Short for google::protobuf::RepeatedField<double>
    */
-  using CompressedValuesContainerPb = com::preventicus::pcore::Body_Sensor_CompressedValuesContainer;
-
-  /**
-   * @typedef UnixTimestampsPb
-   * @brief Short for google::protobuf::RepeatedField<uint64_t>
-   */
-  using UnixTimestampsPb = google::protobuf::RepeatedField<uint64_t>;
-
-  /**
-   * @typedef CompressedValuesPb
-   * @brief Short for google::protobuf::RepeatedField<int32_t>
-   */
-  using CompressedValuesPb = google::protobuf::RepeatedField<int32_t>;
-
-  /**
-   * @typedef UncompressedValuesPb
-   * @brief Short for google::protobuf::RepeatedField<uint32_t>
-   */
-  using UncompressedValuesPb = google::protobuf::RepeatedField<uint32_t>;
+  using DoubleValuesContainerPb = com::preventicus::pcore::Data_Sensor_DoubleValuesContainer;
 }  // namespace PCore
 #endif  // PCORE_CPP_PROTOBUFDEFINITIONS_H

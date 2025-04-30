@@ -49,14 +49,14 @@ namespace PCore {
    *
    * This structure contains the following members:
    * - firstUnixTimestampInMs: The first Unix timestamp in milliseconds.
-   * - outerSectionsDurationInMs: The Duration between outer sections in milliseconds.
-   * - innerSectionsDurationInMs: The Duration between inner sections in milliseconds.
+   * - outerSectionsDurationsInMs: The Duration between outer sections in milliseconds.
+   * - innerSectionsDurationsInMs: The Duration between inner sections in milliseconds.
    * - SectionsSizes: The size of sections.
    */
   struct CompressedTimestamps {
     UnixTimestamp firstUnixTimestampInMs = 0;
-    Durations outerSectionsDurationInMs = {};
-    Durations innerSectionsDurationInMs = {};
+    Durations outerSectionsDurationsInMs = {};
+    Durations innerSectionsDurationsInMs = {};
     SectionsSizes sectionsSizes = {};
   };
 }  // namespace PCore

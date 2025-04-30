@@ -31,25 +31,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_VALUES_VARIANT_H
-#define PCORE_CPP_VALUES_VARIANT_H
+#ifndef PCORE_CPP_COMPRESSEDVALUES_H
+#define PCORE_CPP_COMPRESSEDVALUES_H
 
-#include <optional>
+#include <vector>
 #include <variant>
+#include <optional>
 
-#include "CompressedValues.h"
-#include "UncompressedValues.h"
-
-using namespace PCore;
-
+// using namespace PCore;
 namespace PCore {
   /**
-   * @typedef values
-   * @brief Alias for the optional variant of an UncompressedValues or CompressedValues.
+   * @typedef Value
+   * @brief Alias for the data type int32_t used to represent a compressed value. //todo 32 bit to 64
    *
-   * The `values` type is an std::optional<std::variant<UncompressedValues, CompressedValues> >
-   * that represents a either uncompressed values or compressed values.
+   * The `Value` type is an 32-bit integer that represents a compressed value of a time dependent parameter.
+   * For example this is used for ppg, acc, ecg values.
    */
-  using Values = std::optional<std::variant<UncompressedValues, CompressedValues> >;
+  using IntValue = int64_t;
+
+  /**
+   * @typedef Values
+   * @brief Alias for a vector of type int32_t data's.
+   *
+   * The `Values` type is a vector of 32-bit integers that represents compressed values of a time dependent parameter.
+   */
+  using IntValues = std::vector<IntValue>;
+
+  using DoubleValue = double; // todo doxygen
+  using DoubleValues = std::vector<DoubleValue>;
+
+  using Values = std::optional<std::variant<IntValues, DoubleValues> >;
 }  // namespace PCore
-#endif  // PCORE_CPP_VALUES_VARIANT_H
+#endif  // PCORE_CPP_COMPRESSEDVALUES_H

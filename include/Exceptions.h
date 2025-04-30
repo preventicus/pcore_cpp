@@ -63,21 +63,21 @@ namespace PCore {
   };
 
   /**
-   * @class InvalidCastException
+   * @class InvalidDataException
    * @brief Exception class for handling invalid cast errors.
    *
-   * The `InvalidCastException` class is used to indicate a situation where a function try to cast invalid value.
+   * The `InvalidDataException` class is used to indicate a situation where a function try to cast invalid value.
    * It includes a custom text message to provide additional details.
    */
-  class InvalidCastException : public PcoreException {
+  class InvalidDataException : public PcoreException {
    public:
     /**
-     * @brief Construct a InvalidCastException with the given function name and variable name.
+     * @brief Construct a InvalidDataException with the given function name and variable name.
      * @param functionName The name of the function where the exception occurred.
      * @param variableName The name of the variable where the exception occurred.
      */
-    explicit InvalidCastException(const std::string& functionName, const std::string& variableName) noexcept : PcoreException(functionName), variableName(variableName) {
-      message = "InvalidCastException: In " + functionName + " variable " + variableName + ".\n";
+    explicit InvalidDataException(const std::string& functionName, const std::string& variableName) noexcept : PcoreException(functionName), variableName(variableName) {
+      message = "InvalidDataException: In " + functionName + " variable " + variableName + ".\n";
     }
 
    private:

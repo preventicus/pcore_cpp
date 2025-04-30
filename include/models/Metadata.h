@@ -31,26 +31,33 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_UNCOMPRESSEDVALUES_H
-#define PCORE_CPP_UNCOMPRESSEDVALUES_H
-#include <vector>
+#ifndef PCORE_CPP_METADATA_H
+#define PCORE_CPP_METADATA_H
+
+#include "TimezoneOffset.h"
+#include "Version.h"
+#include "Device.h"
+#include <optional>
+
+using namespace PCore;
 
 namespace PCore {
   /**
-   * @typedef UncompressedValue
-   * @brief Alias for the data type uint32_t used to represent a uncompressed value.
+   * @struct Metadata
+   * @brief Represents a header containing timezone offset and software version information.
    *
-   * The `UncompressedValue` type is an unsigned 32-bit integer that represents a uncompressed value of a time dependent parameter.
-   * For example this is used for ppg, acc, ecg values.
-   */
-  using UncompressedValue = uint32_t;
-
-  /**
-   * @typedef UncompressedValues
-   * @brief Alias for a vector of type uint32_t data's.
+   * The Metadata struct is used to store and manipulate header information. It has two components:
+   * - timezoneOffsetInMin: Represents the timezone offset in minutes from UTC.
+   * - version: Represents the software version.
    *
-   * The `UncompressedValues` type is a vector of unsigned 32-bit integers that represents uncompressed values of a time dependent parameter.
+   * The timezoneOffsetInMin component is represented as a signed 32-bit integer.
+   * The version component is represented as a struct of type Version.
    */
-  using UncompressedValues = std::vector<UncompressedValue>;
+  struct Metadata {
+    TimezoneOffset timezoneOffsetInMin = 0;
+    std::optional<Version> version = std::nullopt;
+    Device device = {}; // todo doxygen
+  };
 }  // namespace PCore
-#endif  // PCORE_CPP_UNCOMPRESSEDVALUES_H
+
+#endif  // PCORE_CPP_METADATA_H
