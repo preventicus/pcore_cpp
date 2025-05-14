@@ -21,6 +21,9 @@ namespace PCore {
      * @param dataPb The dataPb to be deserialized.
      */
     static void deserialize(Data& data, const DataPb& dataPb);
+
+   private:
+    static void validate(const DataPb& dataPb);
   };
 }
 #endif  // PCORE_CPP_DATADESERIALIZER_H

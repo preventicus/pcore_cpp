@@ -55,13 +55,13 @@ TEST(DataSerializerTest, MissingUnixTimestampsTest) {
 TEST(DataSerializerTest, MissingSensorTest) {
   Data data;
 
-  data.timestamps = UnixTimestamps{1,2, 3, 4, 5};
+  data.timestamps = UnixTimestamps{1,2,3,4,5};
 
   DataPb dataPb;
   EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
 }
 
-TEST(DataSerializerTest, DifferentNumberUnixSensorIntValuesTest) {
+TEST(DataSerializerTest, DifferentNumberSensorIntValuesTest) {
   Data data;
 
   data.timestamps = UnixTimestamps{1,2,3,4,5};
@@ -74,13 +74,29 @@ TEST(DataSerializerTest, DifferentNumberUnixSensorIntValuesTest) {
 
 }
 
-TEST(DataSerializerTest, DifferentNumberUnixSensorDoubleValuesTest) {
+TEST(DataSerializerTest, DifferentNumberSensorDoubleValuesTest) {
   Data data;
 
   data.timestamps = UnixTimestamps{1,2,3,4,5};
   Sensor sensorPpgRed;
   sensorPpgRed.values = DoubleValues {3,1,3,2,7,6,4};
   data.sensors.push_back(sensorPpgRed);
+
+  DataPb dataPb;
+  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+
+}
+
+TEST(DataSerializerTest, DifferentNumberSensorMixedValuesTest) {
+  Data data;
+
+  data.timestamps = UnixTimestamps{1,2,3,4,5};
+  Sensor sensorPpgRed;
+  sensorPpgRed.values = DoubleValues {3,1,3,2,7};
+  data.sensors.push_back(sensorPpgRed);
+  Sensor sensorPpgGreen;
+  sensorPpgGreen.values = IntValues {3,1,3,2,7,6,4};
+  data.sensors.push_back(sensorPpgGreen);
 
   DataPb dataPb;
   EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);

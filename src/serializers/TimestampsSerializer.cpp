@@ -14,46 +14,46 @@ void TimestampsSerializer::serialize(CompressedTimestampsContainerPb* compressed
   /*
    * SectionIdxs.size = 0 -> no Timestamps are included
                                return default Values for not set section
-   * SectionIdxs.size = 1 -> case 1 : just one section with one Timestamps
+   * SectionIdxs.size = 1 -> case 1 : just one section with one timestamps
                                return firstUnixTimestampInMs, outerSectionsDurationsInMs = {0}, innerSectionsDurationsInMs = {0}
-   *                         case 2 : one section with certain amount of Timestamps with same time Duration
+   *                         case 2 : one section with certain amount of timestamps with same time duration
                                return firstUnixTimestampInMs, outerSectionsDurationsInMs = {0}, innerSectionsDurationsInMs with one value
    (BestCase)
-   * SectionIdxs.size > 1 -> case 1: normal condition (Last section hold at least 2 Timestamps)
-                               return calculated compressed Timestamps
+   * SectionIdxs.size > 1 -> case 1: normal condition (Last section hold at least 2 timestamps)
+                               return calculated compressed timestamps
    *                         case 2: the last section hold just one timestamp
-                               return calculated compressed Timestamps + last innerSectionsDurationsInMs = {0}
+                               return calculated compressed timestamps + last innerSectionsDurationsInMs = {0}
   */
   if (numberOfSection == 0) {
     return;
   }
-
+  const auto sizeUnixTimestamps = unixTimestamps.size();
   UnixTimestamp firstUnixTimestampInMs = unixTimestamps[0];
   compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
 
   if (numberOfSection == 1) {
-    compressedTimestampsContainerPb->add_inner_sections_durations_ms(unixTimestamps.size() == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
+    compressedTimestampsContainerPb->add_inner_sections_durations_ms(sizeUnixTimestamps == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
     compressedTimestampsContainerPb->add_outer_sections_durations_ms(0);
-    compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size());
+    compressedTimestampsContainerPb->add_sections_sizes(sizeUnixTimestamps);
     return;
   }
 
   compressedTimestampsContainerPb->add_outer_sections_durations_ms(0);
   compressedTimestampsContainerPb->add_inner_sections_durations_ms(unixTimestamps[1] - firstUnixTimestampInMs);
   compressedTimestampsContainerPb->add_sections_sizes(sectionIdxs[1]);
-  const auto numberOfDurations = sectionIdxs.size() - 1;
-  for (size_t i = 1; i < numberOfDurations; i++) {
-    const SectionIdx previousSectionIdx = sectionIdxs[i - 1];
-    const SectionIdx currentSectionIdx = sectionIdxs[i];
-    const SectionIdx nextSectionIdx = sectionIdxs[i + 1];
+
+  for (size_t i = 1; i <= (sectionIdxs.size() - 2); i++) {
+    const auto previousSectionIdx = sectionIdxs[i - 1];
+    const auto currentSectionIdx = sectionIdxs[i];
+    const auto nextSectionIdx = sectionIdxs[i + 1];
     compressedTimestampsContainerPb->add_inner_sections_durations_ms(unixTimestamps[currentSectionIdx + 1] - unixTimestamps[currentSectionIdx]);
     compressedTimestampsContainerPb->add_outer_sections_durations_ms(unixTimestamps[currentSectionIdx] - unixTimestamps[previousSectionIdx]);
     compressedTimestampsContainerPb->add_sections_sizes(nextSectionIdx - currentSectionIdx);
   }
   const auto lastSectionIdx = sectionIdxs.back();
   compressedTimestampsContainerPb->add_outer_sections_durations_ms(unixTimestamps[lastSectionIdx] - unixTimestamps[sectionIdxs[numberOfSection - 2]]);
-  compressedTimestampsContainerPb->add_inner_sections_durations_ms(unixTimestamps.size() - 1 == lastSectionIdx ? 0 : unixTimestamps[lastSectionIdx + 1] - unixTimestamps[lastSectionIdx]);
-  compressedTimestampsContainerPb->add_sections_sizes(unixTimestamps.size() - lastSectionIdx);
+  compressedTimestampsContainerPb->add_inner_sections_durations_ms(sizeUnixTimestamps - 1 == lastSectionIdx ? 0 : unixTimestamps[lastSectionIdx + 1] - unixTimestamps[lastSectionIdx]);
+  compressedTimestampsContainerPb->add_sections_sizes(sizeUnixTimestamps - lastSectionIdx);
 }
 
 SectionIdxs TimestampsSerializer::findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept {

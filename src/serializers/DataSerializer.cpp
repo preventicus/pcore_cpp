@@ -35,11 +35,11 @@ void DataSerializer::validate(const Data& data) {
   // means data are empty, every thing is fine.
 
   if (!data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
-    throw InvalidDataException("DataSerializer::validate", "Data must be hold unix timestamps if its have sensor data"); // todo unittest
+    throw InvalidDataException("DataSerializer::validate", "Data must be hold unix timestamps if its have sensor data");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()) {
-    throw InvalidDataException("DataSerializer::validate", "Data must be have sensor data if its hold unix timestamps"); // todo unittest
+    throw InvalidDataException("DataSerializer::validate", "Data must be have sensor data if its hold unix timestamps");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {

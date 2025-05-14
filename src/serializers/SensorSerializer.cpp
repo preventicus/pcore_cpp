@@ -33,15 +33,14 @@ void SensorSerializer::serialize(SensorPb* sensorPb, const Sensor& sensor) {
     auto* intValuesContainerPb = sensorPb->mutable_int_values_container();
     intValuesContainerPb->add_values(values[0]);
     for (size_t i = 1; i < sizeValues; i++) {
-      const auto differences = values[i] - values[i - 1];
-      intValuesContainerPb->add_values(differences);
+      const auto difference = values[i] - values[i - 1];
+      intValuesContainerPb->add_values(difference);
     }
   }
 
   if (sensor.valuesHolds<DoubleValues>()) {
     const auto values = std::get<DoubleValues>(*sensor.values);
-    const auto sizeValues = values.size();
-    if (sizeValues == 0) {
+    if (values.empty()) {
       return;
     }
     auto* doubleValuesContainerPb = sensorPb->mutable_double_values_container();

@@ -55,12 +55,12 @@ TEST(SensorSerializerTest, PPGTest) {
 
 TEST(SensorSerializerTest, MaxValueTest) {
   Sensor sensor;
-  sensor.values = IntValues {INT32_MAX, INT32_MAX, 0, INT32_MAX};
+  sensor.values = IntValues {INT32_MAX, INT32_MAX, 0, INT32_MAX, INT32_MIN, INT32_MAX};
 
   SensorPb sensorPb;
   SensorSerializer::serialize(&sensorPb, sensor);
 
-  EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(INT32_MAX, 0, -INT32_MAX, INT32_MAX));
+  EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(INT32_MAX, 0, -INT32_MAX, INT32_MAX, static_cast<int64_t>(INT32_MIN)-static_cast<int64_t>(INT32_MAX), static_cast<int64_t>(INT32_MAX)-static_cast<int64_t>(INT32_MIN) ));
 }
 
 TEST(SensorSerializerTest, EmptyIntValuesTest) {
@@ -250,7 +250,7 @@ TEST(SensorSerializerTest, NegativeIntValuesMixedDerivationTest) {
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-4,1,2,0,0,-1));
 }
 
-TEST(SensorSerializerTest, NegativeIntValuesmixedDerivationTest) {
+TEST(SensorSerializerTest, NegativeIntValuesMixedDerivationTest2) {
   Sensor sensor;
   sensor.values = IntValues {-1, -5, -6, -4, -3, -2};
 
@@ -279,7 +279,6 @@ TEST(SensorSerializerTest, ACCValuesTest) {
   SensorPb sensorPb;
   SensorSerializer::serialize(&sensorPb, sensor);
 
-  
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 15);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,0,0,1,-1,0,299,-299,0,0,1,-1,-201,201,0));
 }

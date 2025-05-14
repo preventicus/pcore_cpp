@@ -5,9 +5,8 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-#include "pcoreConfig.h"
 #include "deserializers/DataDeserializer.h"
-
+#include "Exceptions.h"
 using ::testing::ElementsAre;
 
 TEST(DataDeserializerTest, EmptyWithoutDeserializeTest) {
@@ -44,6 +43,190 @@ TEST(DataDeserializerTest, EmptyWithDeserializeTest) {
   EXPECT_EQ(data.metadata.device.firmwareVersion.minor, 0);
   EXPECT_EQ(data.metadata.device.firmwareVersion.patch, 0);
 }
+
+TEST(DataDeserializerTest, MissingUnixTimestampsTest) {
+  DataPb dataPb;
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_int_values_container()->add_values(1);
+  sensorPb->mutable_int_values_container()->add_values(2);
+  sensorPb->mutable_int_values_container()->add_values(3);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, MissingSensorTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(10);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(3);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, MismatchedTimestampVectorLengthsTest1) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(3);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_int_values_container()->add_values(1);
+  sensorPb->mutable_int_values_container()->add_values(2);
+  sensorPb->mutable_int_values_container()->add_values(3);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, MismatchedTimestampVectorLengthsTest2) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_outer_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(3);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_int_values_container()->add_values(1);
+  sensorPb->mutable_int_values_container()->add_values(2);
+  sensorPb->mutable_int_values_container()->add_values(3);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, MismatchedTimestampVectorLengthsTest3) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(3);
+  timestamps->add_sections_sizes(3);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_int_values_container()->add_values(1);
+  sensorPb->mutable_int_values_container()->add_values(2);
+  sensorPb->mutable_int_values_container()->add_values(3);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, SensorValueCountMismatchTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(10);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(5);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(2.2);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, OuterSectionDurationFirstValueTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(10);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(1);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, OuterSectionDurationFirstValueTest2) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(1);
+  timestamps->add_sections_sizes(1);
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, InnerSectionDurationFirstValueTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_outer_sections_durations_ms(1);
+  timestamps->add_inner_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(1);
+  timestamps->add_sections_sizes(1);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDeserializerTest, InnerSectionDurationFirstValueTest2) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_outer_sections_durations_ms(1);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(0);
+  timestamps->add_sections_sizes(1);
+  timestamps->add_sections_sizes(1);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+
+  Data data;
+  EXPECT_NO_THROW(DataDeserializer::deserialize(data, dataPb));
+}
+
+TEST(DataDeserializerTest, sectionsSizesValueTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_outer_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(2);
+  timestamps->add_sections_sizes(0);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+
+  Data data;
+  EXPECT_THROW(DataDeserializer::deserialize(data, dataPb), InvalidDataException);
+}
+
 //
 //TEST(DataDeserializerTest, CompletTest) {
 //
