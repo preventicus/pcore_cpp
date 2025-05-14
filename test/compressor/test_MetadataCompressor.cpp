@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 
 #include "pcoreConfig.h"
-#include "serializers/MetadataSerializer.h"
+#include "compressor/MetadataCompressor.h"
 #include "Exceptions.h"
 
 TEST(MetadataCompressorTest, Test) {
@@ -14,7 +14,7 @@ TEST(MetadataCompressorTest, Test) {
   metadata.timezoneOffsetInMin = 400;
 
   MetadataPb metadataPb;
-  MetadataSerializer::serialize(&metadataPb, metadata);
+  MetadataCompressor::compress(&metadataPb, metadata);
   EXPECT_TRUE(metadataPb.has_pcore_version());
   EXPECT_EQ(metadataPb.pcore_version().major(), PCORE_VERSION_MAJOR);
   EXPECT_EQ(metadataPb.pcore_version().minor(), PCORE_VERSION_MINOR);
@@ -35,12 +35,12 @@ TEST(MetadataCompressorTest, WrontTimeZoneOffsetPositiveTest) {
   Metadata metadata;
   MetadataPb metadataPb;
   metadata.timezoneOffsetInMin = -1000;
-  EXPECT_THROW(MetadataSerializer::serialize(&metadataPb, metadata), WrongValueException);
+  EXPECT_THROW(MetadataCompressor::compress(&metadataPb, metadata), WrongValueException);
 }
 
 TEST(MetadataCompressorTest, WrontTimeZoneOffsetNegativeTest) {
   Metadata metadata;
   MetadataPb metadataPb;
   metadata.timezoneOffsetInMin = 1000;
-  EXPECT_THROW(MetadataSerializer::serialize(&metadataPb, metadata), WrongValueException);
+  EXPECT_THROW(MetadataCompressor::compress(&metadataPb, metadata), WrongValueException);
 }

@@ -2,25 +2,25 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#ifndef PCORE_CPP_TIMESTAMPSSERIALIZER_H
-#define PCORE_CPP_TIMESTAMPSSERIALIZER_H
+#ifndef PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
+#define PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
 #include "models/CompressedTimestamps.h"
 #include "models/SectionIdxs.h"
 
 namespace PCore {
-  class TimestampsSerializer {
+  class TimestampsCompressor {
    public:
     /**
-     * @brief Serialize to the compressedTimestampsContainerPb pointer.
+     * @brief Compress to the compressedTimestampsContainerPb pointer.
      *
-     * This function serializes the given unixTimestamps into compressedTimestampsContainerPb.
+     * This function compresses the given unixTimestamps into compressedTimestampsContainerPb.
      *
-     * @param compressedTimestampsContainerPb The pointer to be serialised in.
-     * @param unixTimestamps The unixTimestamps to be serialized.
+     * @param compressedTimestampsContainerPb The pointer to be compressed in.
+     * @param unixTimestamps The unixTimestamps to be compressed.
      */
-    static void serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
+    static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
 
    private:
     /**
@@ -35,4 +35,4 @@ namespace PCore {
 
   };
 }
-#endif  // PCORE_CPP_TIMESTAMPSSERIALIZER_H
+#endif  // PCORE_CPP_TIMESTAMPSCOMPRESSOR_H

@@ -2,13 +2,13 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#include "serializers/TimestampsSerializer.h"
+#include "compressor/TimestampsCompressor.h"
 
 using namespace PCore;
 
-void TimestampsSerializer::serialize(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) {
+void TimestampsCompressor::compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) {
 
-  const auto sectionIdxs = TimestampsSerializer::findSectionIdxs(unixTimestamps);
+  const auto sectionIdxs = TimestampsCompressor::findSectionIdxs(unixTimestamps);
   const auto numberOfSection = sectionIdxs.size();
 
   /*
@@ -56,7 +56,7 @@ void TimestampsSerializer::serialize(CompressedTimestampsContainerPb* compressed
   compressedTimestampsContainerPb->add_sections_sizes(sizeUnixTimestamps - lastSectionIdx);
 }
 
-SectionIdxs TimestampsSerializer::findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept {
+SectionIdxs TimestampsCompressor::findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept {
   SectionIdxs sectionIdxs;
   if (unixTimestampsInMs.empty()) {
     return sectionIdxs;

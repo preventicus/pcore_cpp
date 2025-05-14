@@ -2,8 +2,8 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#ifndef PCORE_CPP_DEVICESERIALIZER_H
-#define PCORE_CPP_DEVICESERIALIZER_H
+#ifndef PCORE_CPP_DEVICECOMPRESSOR_H
+#define PCORE_CPP_DEVICECOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
 #include "models/Device.h"
@@ -11,17 +11,17 @@
 using namespace PCore;
 
 namespace PCore {
-  class DeviceSerializer {
+  class DeviceCompressor {
    public:
     /**
-     * @brief Serialize to the devicePb pointer.
+     * @brief Compress to the devicePb pointer.
      *
-     * This function serializes the given device into devicePb.
+     * This function compresses the given device into devicePb.
      *
-     * @param devicePb The pointer to be serialised in.
-     * @param device The device to be serialized.
+     * @param devicePb The pointer to be compressed in.
+     * @param device The device to be compressed.
      */
-    static void serialize(DevicePb* devicePb, const Device& device);
+    static void compress(DevicePb* devicePb, const Device& device);
   };
 }
-#endif  // PCORE_CPP_DEVICESERIALIZER_H
+#endif  // PCORE_CPP_DEVICECOMPRESSOR_H

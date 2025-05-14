@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "decompresser/PhotoplethysmographDecompressor.h"
+#include "decompressor/PhotoplethysmographDecompressor.h"
 
 TEST(PhotoplethysmographDecompressorTest, WavelengthTest) {
 

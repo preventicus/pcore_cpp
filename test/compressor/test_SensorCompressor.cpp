@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-#include "serializers/SensorSerializer.h"
+#include "compressor/SensorCompressor.h"
 
 using ::testing::ElementsAre;
 
@@ -19,7 +19,7 @@ TEST(SensorCompressorTest, ACCTest) {
   sensor.values = IntValues{3, 4};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_FALSE(sensorPb.has_photoplethysmograph());
   EXPECT_TRUE(sensorPb.has_accelerometer());
@@ -41,7 +41,7 @@ TEST(SensorCompressorTest, PPGTest) {
   sensor.values = DoubleValues{3.1234, 4.1234};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_TRUE(sensorPb.has_photoplethysmograph());
   EXPECT_FALSE(sensorPb.has_accelerometer());
@@ -58,7 +58,7 @@ TEST(SensorCompressorTest, MaxValueTest) {
   sensor.values = IntValues {INT32_MAX, INT32_MAX, 0, INT32_MAX, INT32_MIN, INT32_MAX};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(INT32_MAX, 0, -INT32_MAX, INT32_MAX, static_cast<int64_t>(INT32_MIN)-static_cast<int64_t>(INT32_MAX), static_cast<int64_t>(INT32_MAX)-static_cast<int64_t>(INT32_MIN) ));
 }
@@ -68,7 +68,7 @@ TEST(SensorCompressorTest, EmptyIntValuesTest) {
   sensor.values = IntValues{};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 0);
 }
@@ -78,7 +78,7 @@ TEST(SensorCompressorTest, OneIntValuesTest) {
   sensor.values = IntValues{1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 1);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1));
@@ -89,7 +89,7 @@ TEST(SensorCompressorTest, SingleZeroIntValueTest) {
   sensor.values = IntValues{0};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 1);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(0));
@@ -100,7 +100,7 @@ TEST(SensorCompressorTest, SingleNegativeIntValueTest) {
   sensor.values = IntValues{-42};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 1);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-42));
@@ -111,7 +111,7 @@ TEST(SensorCompressorTest, ConstPositiveIntValuesTest) {
   sensor.values = IntValues{1,1,1,1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 4);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,0,0,0));
@@ -122,7 +122,7 @@ TEST(SensorCompressorTest, ConstZeroIntValuesTest) {
   sensor.values = IntValues{0,0,0,0};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 4);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(0,0,0,0));
@@ -133,7 +133,7 @@ TEST(SensorCompressorTest, ConstNegativIntValuesTest) {
   sensor.values = IntValues{-2,-2,-2,-2};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 4);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-2,0,0,0));
@@ -144,7 +144,7 @@ TEST(SensorCompressorTest, PositiveIntValuesPositiveDerivationTest) {
   sensor.values = IntValues{1,2,3,4};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 4);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,1,1,1));
@@ -155,7 +155,7 @@ TEST(SensorCompressorTest, PositiveIntValuesNegativeDerivationTest) {
   sensor.values = IntValues {10,9,8,7,6,1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(10,-1,-1,-1,-1,-5));
@@ -166,7 +166,7 @@ TEST(SensorCompressorTest, NegativeIntValuesPositiveDerivationTest) {
   sensor.values = IntValues {-10,-9,-8,-7,-6,-1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
@@ -178,7 +178,7 @@ TEST(SensorCompressorTest, NegativeIntValuesNegativeDerivationTest) {
   sensor.values = IntValues {-10,-11,-13,-14,-18,-20};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-10,-1,-2,-1,-4,-2));
@@ -189,7 +189,7 @@ TEST(SensorCompressorTest, MixedIntValuesNegativeDerivationTest) {
   sensor.values = IntValues {3,1,0,-3,-4,-6};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(3,-2,-1,-3,-1,-2));
@@ -200,7 +200,7 @@ TEST(SensorCompressorTest, MixedIntValuesPositiveDerivationTest) {
   sensor.values = IntValues {-3,-1,0,1,1,3};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-3,2,1,1,0,2));
@@ -211,7 +211,7 @@ TEST(SensorCompressorTest, PositiveIntValuesMixedDerivationTest) {
   sensor.values = IntValues {1,2,3,2,1,0};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,1,1,-1,-1,-1));
@@ -222,7 +222,7 @@ TEST(SensorCompressorTest, MixedIntValuesmixedDerivationTest) {
   sensor.values = IntValues {-3,-2,1,0,1,-2};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-3,1,3,-1,1,-3));
@@ -233,7 +233,7 @@ TEST(SensorCompressorTest, MixedIntValuesmixedDerivationTest2) {
   sensor.values = IntValues {3,2,-1,0,-1,2};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
   
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(3,-1,-3,1,-1,3));
@@ -244,7 +244,7 @@ TEST(SensorCompressorTest, NegativeIntValuesMixedDerivationTest) {
   sensor.values = IntValues {-4, -3, -1, -1, -1, -2};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
   
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-4,1,2,0,0,-1));
@@ -255,7 +255,7 @@ TEST(SensorCompressorTest, NegativeIntValuesMixedDerivationTest2) {
   sensor.values = IntValues {-1, -5, -6, -4, -3, -2};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 6);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-1,-4,-1,2,1,1));
@@ -266,7 +266,7 @@ TEST(SensorCompressorTest, PPGValuesTest) {
   sensor.values = IntValues {1,2,4,7,8,9,7,6,7,6,5,4,3,2,1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 15);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,1,2,3,1,1,-2,-1,1,-1,-1,-1,-1,-1,-1));
@@ -277,7 +277,7 @@ TEST(SensorCompressorTest, ACCValuesTest) {
   sensor.values = IntValues {1,1,1,2,1,1,300,1,1,1,2,1,-200,1,1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 15);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,0,0,1,-1,0,299,-299,0,0,1,-1,-201,201,0));
@@ -288,7 +288,7 @@ TEST(SensorCompressorTest, ACCNormValuesTest) {
   sensor.values = DoubleValues{1.13,1.1234,1.2324,2.234,1.1243,1.3245,300.234,1.234,1.13,1.6578,2.456,1.2143,200.879,1.72389,1.124};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.double_values_container().values_size(), 15);
   EXPECT_THAT(sensorPb.double_values_container().values(), ElementsAre(1.13,1.1234,1.2324,2.234,1.1243,1.3245,300.234,1.234,1.13,1.6578,2.456,1.2143,200.879,1.72389,1.124));
@@ -299,7 +299,7 @@ TEST(SensorCompressorTest, ECGValuesTest) {
   sensor.values = IntValues {0,2,3,2,0,0,-4,30,-6,1,1,3,4,3,1};
 
   SensorPb sensorPb;
-  SensorSerializer::serialize(&sensorPb, sensor);
+  SensorCompressor::compress(&sensorPb, sensor);
 
   EXPECT_EQ(sensorPb.int_values_container().values_size(), 15);
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(0,2,1,-1,-2,0,-4,34,-36,7,0,2,1,-1,-2));

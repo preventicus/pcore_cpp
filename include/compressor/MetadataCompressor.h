@@ -2,24 +2,24 @@
 // Created by Steve Merschel on 28.04.25.
 //
 
-#ifndef PCORE_CPP_HEADERSERIALIZER_H
-#define PCORE_CPP_HEADERSERIALIZER_H
+#ifndef PCORE_CPP_METADATACOMPRESSOR_H
+#define PCORE_CPP_METADATACOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
 #include "models/Metadata.h"
 
 namespace PCore {
-  class MetadataSerializer {
+  class MetadataCompressor {
    public:
     /**
-     * @brief Serialize to the metadataPb pointer.
+     * @brief Compress to the metadataPb pointer.
      *
-     * This function serializes the given metadata into metadataPb.
+     * This function compresses the given metadata into metadataPb.
      *
-     * @param metadataPb The pointer to be serialised in.
-     * @param metadata The metadata to be serialized.
+     * @param metadataPb The pointer to be compressed in.
+     * @param metadata The metadata to be compressed.
      */
-    static void serialize(MetadataPb* metadataPb, const Metadata& metadata);
+    static void compress(MetadataPb* metadataPb, const Metadata& metadata);
   };
 }
-#endif  // PCORE_CPP_HEADERSERIALIZER_H
+#endif  // PCORE_CPP_METADATACOMPRESSOR_H

@@ -3,7 +3,7 @@
 //
 
 #include <numeric>
-#include "decompresser/TimestampsDecompressor.h"
+#include "decompressor/TimestampsDecompressor.h"
 
 using namespace PCore;
 

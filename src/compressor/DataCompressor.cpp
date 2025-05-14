@@ -2,44 +2,43 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#include "serializers/DataSerializer.h"
-#include "serializers/MetadataSerializer.h"
-#include "serializers/SensorSerializer.h"
-#include "serializers/TimestampsSerializer.h"
+#include "compressor/DataCompressor.h"
 #include "Exceptions.h"
+#include "compressor/MetadataCompressor.h"
+#include "compressor/SensorCompressor.h"
+#include "compressor/TimestampsCompressor.h"
 
 using namespace PCore;
 
-void DataSerializer::serialize(DataPb* dataPb, const Data& data) {
-
-  DataSerializer::validate(data);
+void DataCompressor::compress(DataPb* dataPb, const Data& data) {
+  DataCompressor::validate(data);
 
   auto* metadataPb = dataPb->mutable_metadata();
-  MetadataSerializer::serialize(metadataPb, data.metadata);
+  MetadataCompressor::compress(metadataPb, data.metadata);
 
   if (data.timestampsHolds<UnixTimestamps>()) {
     auto* compressedTimestampsContainerPb = dataPb->mutable_compressed_timestamps_container();
-    TimestampsSerializer::serialize(compressedTimestampsContainerPb, std::get<UnixTimestamps>(*data.timestamps));
+    TimestampsCompressor::compress(compressedTimestampsContainerPb, std::get<UnixTimestamps>(*data.timestamps));
   }
 
   for ( const auto& sensor : data.sensors) {
     auto* sensorPb = dataPb->add_sensors();
-    SensorSerializer::serialize(sensorPb, sensor);
+    SensorCompressor::compress(sensorPb, sensor);
   }
 
 }
 
-void DataSerializer::validate(const Data& data) {
+void DataCompressor::validate(const Data& data) {
 
   // case !data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()
   // means data are empty, every thing is fine.
 
   if (!data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
-    throw InvalidDataException("DataSerializer::validate", "Data must be hold unix timestamps if its have sensor data");
+    throw InvalidDataException("DataCompressor::validate", "Data must be hold unix timestamps if its have sensor data");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()) {
-    throw InvalidDataException("DataSerializer::validate", "Data must be have sensor data if its hold unix timestamps");
+    throw InvalidDataException("DataCompressor::validate", "Data must be have sensor data if its hold unix timestamps");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
@@ -48,13 +47,13 @@ void DataSerializer::validate(const Data& data) {
       if (sensor.valuesHolds<IntValues>()) {
         const auto values = std::get<IntValues>(*sensor.values);
         if (values.size() != numberOfUnixTimestamps) {
-          throw InvalidDataException("DataSerializer::validate", "Number of unix timestamps should be equal to the number of data points");
+          throw InvalidDataException("DataCompressor::validate", "Number of unix timestamps should be equal to the number of data points");
         }
       }
       if (sensor.valuesHolds<DoubleValues>()) {
         const auto values = std::get<DoubleValues>(*sensor.values);
         if (values.size() != numberOfUnixTimestamps) {
-          throw InvalidDataException("DataSerializer::validate", "Number of unix timestamps should be equal to the number of data points");
+          throw InvalidDataException("DataCompressor::validate", "Number of unix timestamps should be equal to the number of data points");
         }
       }
     }

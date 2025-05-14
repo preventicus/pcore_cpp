@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
-#include "decompresser/SensorDecompressor.h"
+#include "decompressor/SensorDecompressor.h"
 
 using ::testing::ElementsAre;
 

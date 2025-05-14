@@ -4,24 +4,24 @@
 
 //todo überall Lizenz hinzufügen
 
+#include "compressor/SensorCompressor.h"
 #include "Exceptions.h"
 #include "models/Values.h"
-#include "serializers/AccelerometerSerializer.h"
-#include "serializers/PhotoplethysmographSerializer.h"
-#include "serializers/SensorSerializer.h"
+#include "compressor/AccelerometerCompressor.h"
+#include "compressor/PhotoplethysmographCompressor.h"
 
 using namespace PCore;
 
-void SensorSerializer::serialize(SensorPb* sensorPb, const Sensor& sensor) {
+void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
 
   if (sensor.typeHolds<Photoplethysmograph>()) {
     auto* photoplethysmographPb = sensorPb->mutable_photoplethysmograph();
-    PhotoplethysmographSerializer::serialize(photoplethysmographPb, std::get<Photoplethysmograph>(*sensor.type));
+    PhotoplethysmographCompressor::compress(photoplethysmographPb, std::get<Photoplethysmograph>(*sensor.type));
   }
 
   if (sensor.typeHolds<Accelerometer>()) {
     auto* accelerometerPb =sensorPb->mutable_accelerometer();
-    AccelerometerSerializer::serialize(accelerometerPb, std::get<Accelerometer>(*sensor.type));
+    AccelerometerCompressor::compress(accelerometerPb, std::get<Accelerometer>(*sensor.type));
   }
 
   if (sensor.valuesHolds<IntValues>()) {

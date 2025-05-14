@@ -2,25 +2,25 @@
 // Created by Steve Merschel on 28.04.25.
 //
 
-#ifndef PCORE_CPP_VERSIONSERIALIZER_H
-#define PCORE_CPP_VERSIONSERIALIZER_H
+#ifndef PCORE_CPP_VERSIONCOMPRESSOR_H
+#define PCORE_CPP_VERSIONCOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
 #include "models/Version.h"
 
 namespace PCore {
-  class VersionSerializer {
+  class VersionCompressor {
    public:
     /**
-     * @brief Serialize to the versionPb pointer.
+     * @brief Compress to the versionPb pointer.
      *
-     * This function serializes the given version into versionPb.
+     * This function compresses the given version into versionPb.
      * The Version is set automatically.
      *
-     * @param versionPb The pointer to be serialised in. // todo serialised über all zu serialized
-     * @param version The version to be serialized.
+     * @param versionPb The pointer to be compressed in.
+     * @param version The version to be compressed.
      */
-    static void serialize(VersionPb* versionPb, const Version& version);
+    static void compress(VersionPb* versionPb, const Version& version);
   };
 }
-#endif  // PCORE_CPP_VERSIONSERIALIZER_H
+#endif  // PCORE_CPP_VERSIONCOMPRESSOR_H

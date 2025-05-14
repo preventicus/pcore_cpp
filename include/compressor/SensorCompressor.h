@@ -3,8 +3,8 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#ifndef PCORE_CPP_SENSORSERIALIZER_H
-#define PCORE_CPP_SENSORSERIALIZER_H
+#ifndef PCORE_CPP_SENSORCOMPRESSOR_H
+#define PCORE_CPP_SENSORCOMPRESSOR_H
 
 #include "DataForm.h"
 #include "ProtoBufDefinitions.h"
@@ -13,18 +13,18 @@
 using namespace PCore;
 
 namespace PCore {
-  class SensorSerializer {
+  class SensorCompressor {
    public:
     /**
-     * @brief Serialize to the sensorPb pointer.
+     * @brief Compress to the sensorPb pointer.
      *
-     * This function serializes the given sensor into sensorPb.
+     * This function compresses the given sensor into sensorPb.
      *
-     * @param sensorPb The pointer to be serialised in.
-     * @param sensor The sensor to be serialized.
+     * @param sensorPb The pointer to be compressed in.
+     * @param sensor The sensor to be compressed.
      */
-    static void serialize(SensorPb* sensorPb, const Sensor& sensor);
+    static void compress(SensorPb* sensorPb, const Sensor& sensor);
   };
 }
 
-#endif  // PCORE_CPP_SENSORSERIALIZER_H
+#endif  // PCORE_CPP_SENSORCOMPRESSOR_H

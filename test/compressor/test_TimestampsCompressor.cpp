@@ -4,14 +4,14 @@
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include "serializers/TimestampsSerializer.h"
+#include "compressor/TimestampsCompressor.h"
 
 using ::testing::ElementsAre;
 
 TEST(UnixTimestampsCompressorTest, ZeroTimestampTest) {
   UnixTimestamps unixTimestamps = {};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb(); // todo überall new weg machen
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 0);
   EXPECT_EQ(compressedTimestampsContainerPb->sections_sizes().size(), 0);
@@ -24,7 +24,7 @@ TEST(UnixTimestampsCompressorTest, OneTimestampTest) {
   // |
   UnixTimestamps unixTimestamps = {1};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -43,7 +43,7 @@ TEST(UnixTimestampsCompressorTest, OneSectionTest) {
   // ||||
   UnixTimestamps unixTimestamps = {1,2,3,4};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -61,7 +61,7 @@ TEST(UnixTimestampsCompressorTest, TwoSectionTest) {
   // |||| ||||
   UnixTimestamps unixTimestamps = {1,2,3,4,6,7,8,9};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -79,7 +79,7 @@ TEST(UnixTimestampsCompressorTest, ThreeSectionTest) {
   // |||| |||| |||
   UnixTimestamps unixTimestamps = {1,2,3,4,6,7,8,9,11,12,13};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -97,7 +97,7 @@ TEST(UnixTimestampsCompressorTest, LastSingleTimestampSectionTest) {
   // |||| |
   UnixTimestamps unixTimestamps = {1,2,3,4,6};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -115,7 +115,7 @@ TEST(UnixTimestampsCompressorTest, FirstSingleTimestampSectionTest) {
   // | ||||
   UnixTimestamps unixTimestamps = {1,3,4,5,6};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -133,7 +133,7 @@ TEST(UnixTimestampsCompressorTest, ThreeSectionDifferentGapsWithSingleTimeStampT
   // |||  |   |||
   UnixTimestamps unixTimestamps = {1,2,3,5,8,9,10};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -152,7 +152,7 @@ TEST(UnixTimestampsCompressorTest, ThreeSectionDifferentGapsTest) {
   // ||| |||   |||
   UnixTimestamps unixTimestamps = {1,2,3,5,6,7,10,11,12};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -170,7 +170,7 @@ TEST(UnixTimestampsCompressorTest, ThreeSectionDifferentBigGapsTest) {
   // |||| |   |       |  |  |
   UnixTimestamps unixTimestamps = {1,2,3,4, 6, 9, 20,24,28};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -189,7 +189,7 @@ TEST(UnixTimestampsCompressorTest, FourSectionTest) {
   // |||| |  |  |  ||||  |   |
   UnixTimestamps unixTimestamps = {1,2,3,4,6,9,12,14,15,16,20,25};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1);
 
@@ -207,7 +207,7 @@ TEST(UnixTimestampsCompressorTest, FourSectionTest) {
 TEST(UnixTimestampsCompressorTest, MixedSectionTest) {
   UnixTimestamps unixTimestamps = {0,2,4,   5,12,  13,14,15,16,   20,23,26,29,32,35,38,41,   50};
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 0);
 
@@ -228,7 +228,7 @@ TEST(UnixTimestampsCompressorTest, RealDataTest) {
                                    1675732791187,1675732791347,1675732791387,1675732791427};
 
   auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
-  TimestampsSerializer::serialize(compressedTimestampsContainerPb, unixTimestamps);
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
 
   EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1675732789987);
 

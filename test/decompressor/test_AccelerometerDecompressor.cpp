@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "decompresser/AccelerometerDecompressor.h"
+#include "decompressor/AccelerometerDecompressor.h"
 
 TEST(AccelerometerDecompressorTest, Test) {
   AccelerometerPb accelerometerPb;

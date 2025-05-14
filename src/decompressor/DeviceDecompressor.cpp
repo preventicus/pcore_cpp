@@ -2,8 +2,8 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#include "decompresser/DeviceDecompressor.h"
-#include "decompresser/VersionDecompressor.h"
+#include "decompressor/DeviceDecompressor.h"
+#include "decompressor/VersionDecompressor.h"
 
 using namespace PCore;
 

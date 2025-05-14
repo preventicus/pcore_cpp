@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 
 #include "models/Photoplethysmograph.h"
-#include "serializers/DeviceSerializer.h"
+#include "compressor/DeviceCompressor.h"
 
 TEST(DeviceCompressorTest, Test) {
   Device device;
@@ -14,7 +14,7 @@ TEST(DeviceCompressorTest, Test) {
   device.id = "123CBA";
   device.firmwareVersion = {1,2,3};
   DevicePb devicePb;
-  DeviceSerializer::serialize(&devicePb, device);
+  DeviceCompressor::compress(&devicePb, device);
 
   EXPECT_TRUE(devicePb.has_firmware_version());
   EXPECT_EQ(devicePb.firmware_version().major(), device.firmwareVersion.major);

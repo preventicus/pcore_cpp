@@ -6,7 +6,7 @@
 #include <gmock/gmock.h>
 
 #include "Exceptions.h"
-#include "decompresser/DataDecompressor.h"
+#include "decompressor/DataDecompressor.h"
 #include "pcoreConfig.h"
 
 using ::testing::ElementsAre;

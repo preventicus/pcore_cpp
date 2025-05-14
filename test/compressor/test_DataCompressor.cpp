@@ -6,23 +6,23 @@
 #include <gmock/gmock.h>
 
 #include "pcoreConfig.h"
-#include "serializers/DataSerializer.h"
+#include "compressor/DataCompressor.h"
 #include "Exceptions.h"
 
 using ::testing::ElementsAre;
 
-TEST(DataCompressorTest, EmptyWithoutSerializeTest) {
+TEST(DataCompressorTest, EmptyWithoutCompressorTest) {
   DataPb dataPb;
   EXPECT_FALSE(dataPb.has_metadata());
   EXPECT_FALSE(dataPb.has_compressed_timestamps_container());
   EXPECT_EQ(dataPb.sensors().size(), 0);
 }
 
-TEST(DataCompressorTest, EmptyWithSerializeTest) {
+TEST(DataCompressorTest, EmptyWithCompressorTest) {
    Data data;
 
    auto dataPb = std::make_unique<DataPb>();
-   DataSerializer::serialize(dataPb.get(), data);
+   DataCompressor::compress(dataPb.get(), data);
 
    EXPECT_TRUE(dataPb->has_metadata());
    EXPECT_TRUE(dataPb->metadata().has_pcore_version());
@@ -49,7 +49,7 @@ TEST(DataCompressorTest, MissingUnixTimestampsTest) {
   data.sensors.push_back(sensorPpgRed);
 
   DataPb dataPb;
-  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+  EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 }
 
 TEST(DataCompressorTest, MissingSensorTest) {
@@ -58,7 +58,7 @@ TEST(DataCompressorTest, MissingSensorTest) {
   data.timestamps = UnixTimestamps{1,2,3,4,5};
 
   DataPb dataPb;
-  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+  EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 }
 
 TEST(DataCompressorTest, DifferentNumberSensorIntValuesTest) {
@@ -70,7 +70,7 @@ TEST(DataCompressorTest, DifferentNumberSensorIntValuesTest) {
   data.sensors.push_back(sensorPpgRed);
 
   DataPb dataPb;
-  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+  EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 
 }
 
@@ -83,7 +83,7 @@ TEST(DataCompressorTest, DifferentNumberSensorDoubleValuesTest) {
   data.sensors.push_back(sensorPpgRed);
 
   DataPb dataPb;
-  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+  EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 
 }
 
@@ -99,7 +99,7 @@ TEST(DataCompressorTest, DifferentNumberSensorMixedValuesTest) {
   data.sensors.push_back(sensorPpgGreen);
 
   DataPb dataPb;
-  EXPECT_THROW(DataSerializer::serialize(&dataPb, data), InvalidDataException);
+  EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 
 }
 
@@ -195,7 +195,7 @@ TEST(DataCompressorTest, CompletTest) {
   data.sensors.push_back(sensorAccNorm);
 
   DataPb dataPb;
-  EXPECT_NO_THROW(DataSerializer::serialize(&dataPb, data));
+  EXPECT_NO_THROW(DataCompressor::compress(&dataPb, data));
 
   EXPECT_TRUE(dataPb.has_metadata());
 

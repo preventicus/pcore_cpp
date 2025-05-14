@@ -2,7 +2,7 @@
 // Created by Steve Merschel on 28.04.25.
 //
 
-#include "decompresser/VersionDecompressor.h"
+#include "decompressor/VersionDecompressor.h"
 using namespace PCore;
 
 void VersionDecompressor::decompress(Version& version, const VersionPb& versionPb) {

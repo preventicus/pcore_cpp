@@ -5,9 +5,9 @@
 //todo überall Lizenz hinzufügen
 
 #include "Exceptions.h"
-#include "decompresser/AccelerometerDecompressor.h"
-#include "decompresser/PhotoplethysmographDecompressor.h"
-#include "decompresser/SensorDecompressor.h"
+#include "decompressor/AccelerometerDecompressor.h"
+#include "decompressor/PhotoplethysmographDecompressor.h"
+#include "decompressor/SensorDecompressor.h"
 #include "models/Values.h"
 
 using namespace PCore;

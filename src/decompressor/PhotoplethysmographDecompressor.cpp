@@ -2,7 +2,7 @@
 // Created by Steve Merschel on 30.04.25.
 //
 
-#include "decompresser/PhotoplethysmographDecompressor.h"
+#include "decompressor/PhotoplethysmographDecompressor.h"
 
 using namespace PCore;
 

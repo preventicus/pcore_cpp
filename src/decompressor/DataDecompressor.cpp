@@ -4,10 +4,10 @@
 
 #include <numeric>
 #include "Exceptions.h"
-#include "decompresser/DataDecompressor.h"
-#include "decompresser/MetadataDecompressor.h"
-#include "decompresser/SensorDecompressor.h"
-#include "decompresser/TimestampsDecompressor.h"
+#include "decompressor/DataDecompressor.h"
+#include "decompressor/MetadataDecompressor.h"
+#include "decompressor/SensorDecompressor.h"
+#include "decompressor/TimestampsDecompressor.h"
 
 using namespace PCore;
 

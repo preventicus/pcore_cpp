@@ -2,25 +2,25 @@
 // Created by Steve Merschel on 28.04.25.
 //
 
-#ifndef PCORE_CPP_ACCELEROMETERSERIALIZER_H
-#define PCORE_CPP_ACCELEROMETERSERIALIZER_H
+#ifndef PCORE_CPP_ACCELEROMETERCOMPRESSOR_H
+#define PCORE_CPP_ACCELEROMETERCOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
 #include "DataForm.h"
 #include "models/Accelerometer.h"
 
 namespace PCore {
-  class AccelerometerSerializer {
+  class AccelerometerCompressor {
    public:
     /**
-     * @brief Serialize to the accelerometerPb pointer.
+     * @brief Compress to the accelerometerPb pointer.
      *
-     * This function serializes the given Accelerometers into accelerometerPb.
+     * This function compresses the given Accelerometers into accelerometerPb.
      *
-     * @param accelerometerPb The pointer to be serialised in.
-     * @param accelerometer The Accelerometers to be serialized.
+     * @param accelerometerPb The pointer to be compressed in.
+     * @param accelerometer The Accelerometers to be compressed.
      */
-    static void serialize(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer);
+    static void compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer);
   };
 }
-#endif  // PCORE_CPP_ACCELEROMETERSERIALIZER_H
+#endif  // PCORE_CPP_ACCELEROMETERCOMPRESSOR_H

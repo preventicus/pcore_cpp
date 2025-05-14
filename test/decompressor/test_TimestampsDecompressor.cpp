@@ -4,7 +4,7 @@
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include "decompresser/TimestampsDecompressor.h"
+#include "decompressor/TimestampsDecompressor.h"
 
 using ::testing::ElementsAre;
 

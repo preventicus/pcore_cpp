@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "decompresser/DeviceDecompressor.h"
+#include "decompressor/DeviceDecompressor.h"
 #include "models/Photoplethysmograph.h"
 
 TEST(DeviceDecompressortest, Test) {

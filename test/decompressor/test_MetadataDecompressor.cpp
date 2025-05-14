@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "decompresser/MetadataDecompressor.h"
+#include "decompressor/MetadataDecompressor.h"
 #include "pcoreConfig.h"
 
 TEST(MetadataDecompressorTest, Test) {

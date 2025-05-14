@@ -4,7 +4,7 @@
 
 #include <gtest/gtest.h>
 
-#include "decompresser/VersionDecompressor.h"
+#include "decompressor/VersionDecompressor.h"
 
 TEST(VersionDecompressorTest, Test) {
   VersionPb versionPb;
