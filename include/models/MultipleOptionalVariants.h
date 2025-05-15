@@ -6,11 +6,9 @@
 #define PCORE_CPP_OPTIONALVARIANTABLE_H
 #include <variant>
 
-//using namespace PCore;
-
 namespace PCore {
   struct MultipleOptionalVariants {
-   public: // todo ggf protected
+   protected:
     /**
      * @brief Check if a given reference to a variant holds a specific type.
      *

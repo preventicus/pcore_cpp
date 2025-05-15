@@ -44,7 +44,7 @@ namespace PCore {
   using Color = com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color;
   using Wavelength = uint32_t;
   using Light = std::optional<std::variant<Wavelength, Color> >;
-  struct Photoplethysmograph : public MultipleOptionalVariants {
+  struct Photoplethysmograph : private MultipleOptionalVariants {
     Light light = std::nullopt;
 
     /**

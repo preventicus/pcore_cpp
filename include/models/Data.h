@@ -55,7 +55,7 @@ namespace PCore {
    *
    * The header component provides timezone offset and software version information, while the body component contains sensor data.
    */
-  struct Data : public MultipleOptionalVariants {
+  struct Data : private MultipleOptionalVariants {
     Metadata metadata = {}; // todo search header and rename in comments
     Timestamps timestamps = std::nullopt;
     Sensors sensors = {};

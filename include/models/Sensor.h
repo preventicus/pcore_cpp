@@ -46,7 +46,7 @@ using namespace PCore;
 namespace PCore {
   using SensorType = std::optional<std::variant<Accelerometer, Photoplethysmograph> >;
 
-  struct Sensor : public MultipleOptionalVariants {
+  struct Sensor : private MultipleOptionalVariants {
     Values values = std::nullopt;
     SensorType type = std::nullopt;
 
