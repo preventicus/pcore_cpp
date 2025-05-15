@@ -62,9 +62,10 @@ TEST(DataDecompressorTest, MissingSensorTest) {
   DataPb dataPb;
 
   auto* timestamps = dataPb.mutable_compressed_timestamps_container();
-  timestamps->add_outer_sections_durations_ms(10);
+  timestamps->add_outer_sections_durations_ms(0);
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(3);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   Data data;
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
@@ -78,6 +79,7 @@ TEST(DataDecompressorTest, MismatchedTimestampVectorLengthsTest1) {
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(3);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_int_values_container()->add_values(1);
@@ -96,6 +98,7 @@ TEST(DataDecompressorTest, MismatchedTimestampVectorLengthsTest2) {
   timestamps->add_outer_sections_durations_ms(2);
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(3);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_int_values_container()->add_values(1);
@@ -114,6 +117,7 @@ TEST(DataDecompressorTest, MismatchedTimestampVectorLengthsTest3) {
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(3);
   timestamps->add_sections_sizes(3);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_int_values_container()->add_values(1);
@@ -124,13 +128,31 @@ TEST(DataDecompressorTest, MismatchedTimestampVectorLengthsTest3) {
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
 }
 
-TEST(DataDecompressorTest, SensorValueCountMismatchTest) {
+TEST(DataDecompressorTest, SensorIntValueCountMismatchTest) {
   DataPb dataPb;
 
   auto* timestamps = dataPb.mutable_compressed_timestamps_container();
-  timestamps->add_outer_sections_durations_ms(10);
+  timestamps->add_outer_sections_durations_ms(0);
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(5);
+  timestamps->set_first_unix_timestamp_ms(1);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_int_values_container()->add_values(3);
+  sensorPb->mutable_int_values_container()->add_values(2);
+
+  Data data;
+  EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
+}
+
+TEST(DataDecompressorTest, SensorDoubleValueCountMismatchTest) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(5);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
@@ -145,8 +167,9 @@ TEST(DataDecompressorTest, OuterSectionDurationFirstValueTest) {
 
   auto* timestamps = dataPb.mutable_compressed_timestamps_container();
   timestamps->add_outer_sections_durations_ms(10);
-  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_inner_sections_durations_ms(0);
   timestamps->add_sections_sizes(1);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
@@ -155,7 +178,7 @@ TEST(DataDecompressorTest, OuterSectionDurationFirstValueTest) {
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
 }
 
-TEST(DataDecompressorTest, OuterSectionDurationFirstValueTest2) {
+TEST(DataDecompressorTest, OuterSectionDurationValueTest) {
   DataPb dataPb;
 
   auto* timestamps = dataPb.mutable_compressed_timestamps_container();
@@ -165,9 +188,11 @@ TEST(DataDecompressorTest, OuterSectionDurationFirstValueTest2) {
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(1);
   timestamps->add_sections_sizes(1);
+  timestamps->set_first_unix_timestamp_ms(1);
+
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
-  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(2.2);
   Data data;
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
 }
@@ -182,16 +207,17 @@ TEST(DataDecompressorTest, InnerSectionDurationFirstValueTest) {
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(1);
   timestamps->add_sections_sizes(1);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
-  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(2.2);
 
   Data data;
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
 }
 
-TEST(DataDecompressorTest, InnerSectionDurationFirstValueTest2) {
+TEST(DataDecompressorTest, InnerSectionDurationValueTest) {
   DataPb dataPb;
 
   auto* timestamps = dataPb.mutable_compressed_timestamps_container();
@@ -201,13 +227,30 @@ TEST(DataDecompressorTest, InnerSectionDurationFirstValueTest2) {
   timestamps->add_inner_sections_durations_ms(0);
   timestamps->add_sections_sizes(1);
   timestamps->add_sections_sizes(1);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
-  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(2.2);
 
   Data data;
   EXPECT_NO_THROW(DataDecompressor::decompress(data, dataPb));
+}
+
+TEST(DataDecompressorTest, InnerSectionDurationValueTest2) {
+  DataPb dataPb;
+
+  auto* timestamps = dataPb.mutable_compressed_timestamps_container();
+  timestamps->add_outer_sections_durations_ms(0);
+  timestamps->add_inner_sections_durations_ms(2);
+  timestamps->add_sections_sizes(1);
+  timestamps->set_first_unix_timestamp_ms(1);
+
+  SensorPb* sensorPb = dataPb.add_sensors();
+  sensorPb->mutable_double_values_container()->add_values(3.1);
+
+  Data data;
+  EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);
 }
 
 TEST(DataDecompressorTest, sectionsSizesValueTest) {
@@ -220,10 +263,11 @@ TEST(DataDecompressorTest, sectionsSizesValueTest) {
   timestamps->add_inner_sections_durations_ms(2);
   timestamps->add_sections_sizes(2);
   timestamps->add_sections_sizes(0);
+  timestamps->set_first_unix_timestamp_ms(1);
 
   SensorPb* sensorPb = dataPb.add_sensors();
   sensorPb->mutable_double_values_container()->add_values(3.1);
-  sensorPb->mutable_double_values_container()->add_values(3.1);
+  sensorPb->mutable_double_values_container()->add_values(2.2);
 
   Data data;
   EXPECT_THROW(DataDecompressor::decompress(data, dataPb), InvalidDataException);

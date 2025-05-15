@@ -46,9 +46,14 @@ void DataDecompressor::validate(const DataPb& dataPb) {
   }
 
   if (dataPb.has_compressed_timestamps_container() && !dataPb.sensors().empty()) {
-    const auto sizeOuter = dataPb.compressed_timestamps_container().outer_sections_durations_ms().size();
-    const auto sizeInner = dataPb.compressed_timestamps_container().inner_sections_durations_ms().size();
-    const auto sizeSizes = dataPb.compressed_timestamps_container().sections_sizes().size();
+
+    const auto outerSectionsDurations = dataPb.compressed_timestamps_container().outer_sections_durations_ms();
+    const auto innerSectionsDurations = dataPb.compressed_timestamps_container().inner_sections_durations_ms();
+    const auto sectionsSizes = dataPb.compressed_timestamps_container().sections_sizes();
+
+    const auto sizeOuter = outerSectionsDurations.size();
+    const auto sizeInner = innerSectionsDurations.size();
+    const auto sizeSizes = sectionsSizes.size();
 
     if (sizeOuter != sizeInner || sizeInner != sizeSizes) {
       throw InvalidDataException("DataDecompressor::validate", "Vectors in compressed_timestamps_container must have the same length");
@@ -57,10 +62,6 @@ void DataDecompressor::validate(const DataPb& dataPb) {
     if (sizeSizes == 0) {
       return;
     }
-
-    const auto outerSectionsDurations = dataPb.compressed_timestamps_container().outer_sections_durations_ms();
-    const auto innerSectionsDurations = dataPb.compressed_timestamps_container().inner_sections_durations_ms();
-    const auto sectionsSizes = dataPb.compressed_timestamps_container().sections_sizes();
 
     if (outerSectionsDurations[0] != 0) {
       throw InvalidDataException("DataDecompressor::validate", "First value in outer_sections_durations_ms must always be 0");
@@ -84,6 +85,12 @@ void DataDecompressor::validate(const DataPb& dataPb) {
     }
 
     const auto numberOfUnixTimestamps = std::accumulate(dataPb.compressed_timestamps_container().sections_sizes().begin(), dataPb.compressed_timestamps_container().sections_sizes().end(), static_cast<size_t>(0));
+
+    if (numberOfUnixTimestamps == 1) {
+      if (innerSectionsDurations[0] != 0) {
+        throw InvalidDataException("DataDecompressor::validate", "inner_sections_durations_ms must not equal to 0 if only one unix timestamp");
+      }
+    }
 
     for (const auto& sensor : dataPb.sensors()) {
       if (sensor.has_double_values_container()) {

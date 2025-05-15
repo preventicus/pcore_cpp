@@ -5,7 +5,7 @@
 #include "compressor/AccelerometerCompressor.h"
 
 using namespace PCore;
-// todo alle Pb als Referenz übergeben
+
 void AccelerometerCompressor::compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer) {
   accelerometerPb->set_type(accelerometer.type);
 }
