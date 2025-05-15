@@ -6,7 +6,6 @@
 #define PCORE_CPP_ACCELEROMETERCOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
-#include "DataForm.h"
 #include "models/Accelerometer.h"
 
 namespace PCore {
