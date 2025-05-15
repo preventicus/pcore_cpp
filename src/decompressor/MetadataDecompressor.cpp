@@ -12,11 +12,11 @@ void MetadataDecompressor::decompress(Metadata& metadata, const MetadataPb& meta
 
   metadata.timezoneOffsetInMin = metadataPb.timezone_offset_min();
 
-  auto pcoreVersion = Version(); // todo ggf. überall Version pcoreVersion;
+  Version pcoreVersion;
   VersionDecompressor::decompress(pcoreVersion, metadataPb.pcore_version());
   metadata.version = pcoreVersion; // todo in metadata in pcore_version umbennenen
 
-  auto device = Device();
+  Device device;
   DeviceDecompressor::decompress(device, metadataPb.device());
   metadata.device = device;
 }

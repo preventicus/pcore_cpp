@@ -6,7 +6,6 @@
 #ifndef PCORE_CPP_SENSORCOMPRESSOR_H
 #define PCORE_CPP_SENSORCOMPRESSOR_H
 
-#include "DataForm.h"
 #include "ProtoBufDefinitions.h"
 #include "models/Sensor.h"
 

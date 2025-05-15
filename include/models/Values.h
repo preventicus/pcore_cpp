@@ -42,18 +42,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 namespace PCore {
   /**
    * @typedef Value
-   * @brief Alias for the data type int32_t used to represent a compressed value. //todo 32 bit to 64
+   * @brief Alias for the data type int64_t used to represent a compressed value.
    *
-   * The `Value` type is an 32-bit integer that represents a compressed value of a time dependent parameter.
+   * The `Value` type is an 64-bit integer that represents a compressed value of a time dependent parameter.
    * For example this is used for ppg, acc, ecg values.
    */
   using IntValue = int64_t;
 
   /**
    * @typedef Values
-   * @brief Alias for a vector of type int32_t data's.
+   * @brief Alias for a vector of type int64_t data's.
    *
-   * The `Values` type is a vector of 32-bit integers that represents compressed values of a time dependent parameter.
+   * The `Values` type is a vector of 64-bit integers that represents compressed values of a time dependent parameter.
    */
   using IntValues = std::vector<IntValue>;
 

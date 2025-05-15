@@ -6,7 +6,6 @@
 #define PCORE_CPP_DATADECOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
-#include "DataForm.h"
 #include "models/Data.h"
 
 namespace PCore {

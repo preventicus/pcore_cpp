@@ -47,16 +47,17 @@ namespace PCore {
 
   /**
    * @struct Data
-   * @brief Represents data comprising of a header and body.
+   * @brief Represents data comprising of a metadata and timestamps object as well as a sensors array.
    *
-   * The Data struct is used to store and manipulate data. It consists of two components:
-   * - header: Represents the header information.
-   * - body: Represents the body information.
+   * The Data struct is used to store and manipulate data. It consists of three components:
+   * - metadata: Represents the metadata information.
+   * - timestamps: Represents the timestamps information either as UnixTimestamps or as CompressedTimestamps
+   * - sensors: Represents all sensor objects which encapsulate the sensor data
    *
-   * The header component provides timezone offset and software version information, while the body component contains sensor data.
+   * The metadata component provides timezone offset and software version information
    */
   struct Data : private MultipleOptionalVariants {
-    Metadata metadata = {}; // todo search header and rename in comments
+    Metadata metadata = {};
     Timestamps timestamps = std::nullopt;
     Sensors sensors = {};
 

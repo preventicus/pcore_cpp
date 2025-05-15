@@ -12,7 +12,7 @@ void DeviceDecompressor::decompress(Device& device, const DevicePb& devicePb) {
   device.manufacturer = devicePb.manufacturer();
   device.id = devicePb.id();
 
-  auto version = Version();
+  Version version;
   VersionDecompressor::decompress(version, devicePb.firmware_version());
   device.firmwareVersion = version;
 }

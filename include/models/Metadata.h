@@ -44,14 +44,16 @@ using namespace PCore;
 namespace PCore {
   /**
    * @struct Metadata
-   * @brief Represents a header containing timezone offset and software version information.
+   * @brief Represents a metadata containing timezone offset and software version information, as well as information about the device.
    *
-   * The Metadata struct is used to store and manipulate header information. It has two components:
+   * The Metadata struct is used to store and manipulate metadata information. It has three components:
    * - timezoneOffsetInMin: Represents the timezone offset in minutes from UTC.
    * - version: Represents the software version.
+   * - device: Represents the device information.
    *
    * The timezoneOffsetInMin component is represented as a signed 32-bit integer.
    * The version component is represented as a struct of type Version.
+   * The device component is represented as a struct of type Device.
    */
   struct Metadata {
     TimezoneOffset timezoneOffsetInMin = 0;

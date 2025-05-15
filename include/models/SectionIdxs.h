@@ -52,21 +52,5 @@ namespace PCore {
    * SectionIdxs is used to represent all the indies of all sections in a container.
    */
   using SectionIdxs = std::vector<SectionIdx>;
-
-  /**
-   * @typedef SectionIdxPb
-   * @brief Type alias for section index in ProtoBuf, represented as int.
-   *
-   * SectionIdxPb is used to represent the index of a section in a container in ProtoBuf.
-   */
-  using SectionIdxPb = int;
-
-  /**
-   * @typedef SectionIdxsPb
-   * @brief Type alias for a vector section index in ProtoBuf, represented as int.
-   *
-   * SectionIdxsPb is used to represent all the indies of all sections in a container in ProtoBuf.
-   */
-  using SectionIdxsPb = std::vector<SectionIdxPb>; //todo ggf entfernen, wenn ungenutzt
 }  // namespace PCore
 #endif  // PCORE_CPP_SECTION_IDXS_H

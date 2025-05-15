@@ -28,7 +28,7 @@ void TimestampsCompressor::compress(CompressedTimestampsContainerPb* compressedT
     return;
   }
   const auto sizeUnixTimestamps = unixTimestamps.size();
-  UnixTimestamp firstUnixTimestampInMs = unixTimestamps[0];
+  const auto firstUnixTimestampInMs = unixTimestamps[0];
   compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
 
   if (numberOfSection == 1) {
