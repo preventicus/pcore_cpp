@@ -113,7 +113,7 @@ endif()
 FETCHCONTENT_DECLARE(
         pcore
         GIT_REPOSITORY https://github.com/preventicus/pcore.git
-        GIT_TAG        FOR-517
+        GIT_TAG        main
 )
 FETCHCONTENT_MAKEAVAILABLE(pcore)
 
