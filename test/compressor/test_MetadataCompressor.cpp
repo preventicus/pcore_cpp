@@ -31,16 +31,16 @@ TEST(MetadataCompressorTest, Test) {
   EXPECT_EQ(metadataPb.device().firmware_version().patch(), metadata.device.firmwareVersion.patch);
 }
 
-TEST(MetadataCompressorTest, WrontTimeZoneOffsetPositiveTest) {
+TEST(MetadataCompressorTest, WrongTimeZoneOffsetPositiveTest) {
   Metadata metadata;
   MetadataPb metadataPb;
-  metadata.timezoneOffsetInMin = -1000;
+  metadata.timezoneOffsetInMin = 841;
   EXPECT_THROW(MetadataCompressor::compress(&metadataPb, metadata), WrongValueException);
 }
 
-TEST(MetadataCompressorTest, WrontTimeZoneOffsetNegativeTest) {
+TEST(MetadataCompressorTest, WrongTimeZoneOffsetNegativeTest) {
   Metadata metadata;
   MetadataPb metadataPb;
-  metadata.timezoneOffsetInMin = 1000;
+  metadata.timezoneOffsetInMin = -721;
   EXPECT_THROW(MetadataCompressor::compress(&metadataPb, metadata), WrongValueException);
 }

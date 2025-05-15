@@ -5,10 +5,15 @@
 #include "decompressor/DeviceDecompressor.h"
 #include "decompressor/MetadataDecompressor.h"
 #include "decompressor/VersionDecompressor.h"
+#include "Exceptions.h"
 
 using namespace PCore;
 
 void MetadataDecompressor::decompress(Metadata& metadata, const MetadataPb& metadataPb) {
+
+  if (840 <= metadataPb.timezone_offset_min() || metadataPb.timezone_offset_min() <= -720) {
+    throw WrongValueException("MetadataDecompressor::decompress", "TimezoneOffset must be between -720 and 840");
+  }
 
   metadata.timezoneOffsetInMin = metadataPb.timezone_offset_min();
 

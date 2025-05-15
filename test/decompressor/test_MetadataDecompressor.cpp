@@ -6,6 +6,7 @@
 
 #include "decompressor/MetadataDecompressor.h"
 #include "pcoreConfig.h"
+#include "Exceptions.h"
 
 TEST(MetadataDecompressorTest, Test) {
 
@@ -42,3 +43,16 @@ TEST(MetadataDecompressorTest, Test) {
   EXPECT_EQ(metadataPb.device().firmware_version().patch(), metadata.device.firmwareVersion.patch);
 }
 
+TEST(MetadataDecompressorTest, WrongTimeZoneOffsetPositiveTest) {
+  Metadata metadata;
+  MetadataPb metadataPb;
+  metadataPb.set_timezone_offset_min(841);
+  EXPECT_THROW(MetadataDecompressor::decompress(metadata, metadataPb), WrongValueException);
+}
+
+TEST(MetadataDecompressorTest, WrongTimeZoneOffsetNegativeTest) {
+  Metadata metadata;
+  MetadataPb metadataPb;
+  metadataPb.set_timezone_offset_min(-721);
+  EXPECT_THROW(MetadataDecompressor::decompress(metadata, metadataPb), WrongValueException);
+}
