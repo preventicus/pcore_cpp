@@ -5,16 +5,14 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include "decompressor/TimestampsDecompressor.h"
+#include "util/utils.h"
 
 using ::testing::ElementsAre;
 
 TEST(UnixTimestampsDecompressorTest, ZeroTimestampTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_sections_sizes(0);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 0, {0}, {0}, {0});
 
   UnixTimestamps unixTimestamps;
 
@@ -26,11 +24,7 @@ TEST(UnixTimestampsDecompressorTest, ZeroTimestampTest) {
 TEST(UnixTimestampsDecompressorTest, OneTimestampTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_sections_sizes(1);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {0}, {0}, {1});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -42,10 +36,7 @@ TEST(UnixTimestampsDecompressorTest, OneTimestampTest) {
 
 TEST(UnixTimestampsDecompressorTest, OneSectionTest) {
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1}, {0}, {4});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -57,13 +48,7 @@ TEST(UnixTimestampsDecompressorTest, OneSectionTest) {
 TEST(UnixTimestampsDecompressorTest, TwoSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,1}, {0,5}, {4,4});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -75,16 +60,7 @@ TEST(UnixTimestampsDecompressorTest, TwoSectionTest) {
 TEST(UnixTimestampsDecompressorTest, ThreeSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,1,1}, {0,5,5}, {4,4,3});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -96,13 +72,7 @@ TEST(UnixTimestampsDecompressorTest, ThreeSectionTest) {
 TEST(UnixTimestampsDecompressorTest, LastSingleTimestampSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(1);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,0}, {0,5}, {4,1});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -114,13 +84,7 @@ TEST(UnixTimestampsDecompressorTest, LastSingleTimestampSectionTest) {
 TEST(UnixTimestampsDecompressorTest, FirstSingleTimestampSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(3);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(2);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {2,1}, {0,3}, {2,3});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -132,16 +96,7 @@ TEST(UnixTimestampsDecompressorTest, FirstSingleTimestampSectionTest) {
 TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentGapsWithSingleTimeStampTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(4);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(4);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(3);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,3,1}, {0,4,4}, {3,2,2});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -153,16 +108,7 @@ TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentGapsWithSingleTimeStam
 TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentGapsTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(4);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,1,1}, {0,4,5}, {3,3,3});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -174,16 +120,7 @@ TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentGapsTest) {
 TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentBigGapsTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(14);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(3);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(4);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,3,4}, {0,5,14}, {4,2,3});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -195,19 +132,7 @@ TEST(UnixTimestampsDecompressorTest, ThreeSectionDifferentBigGapsTest) {
 TEST(UnixTimestampsDecompressorTest, FourSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(8);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(6);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(3);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1, {1,3,1,5}, {0,5,8,6}, {4,3,3,2});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -219,22 +144,7 @@ TEST(UnixTimestampsDecompressorTest, FourSectionTest) {
 TEST(UnixTimestampsDecompressorTest, MixedSectionTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(5);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(8);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(7);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(30);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(2);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(7);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(1);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(3);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
-  compressedTimestampsContainerPb.add_sections_sizes(2);
-  compressedTimestampsContainerPb.add_sections_sizes(4);
-  compressedTimestampsContainerPb.add_sections_sizes(8);
-  compressedTimestampsContainerPb.add_sections_sizes(1);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 0, {2,7,1,3,0}, {0,5,8,7,30}, {3,2,4,8,1});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
@@ -246,19 +156,7 @@ TEST(UnixTimestampsDecompressorTest, MixedSectionTest) {
 TEST(UnixTimestampsDecompressorTest, RealDataTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
-  compressedTimestampsContainerPb.set_first_unix_timestamp_ms(1675732789987);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(0);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(480);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(400);
-  compressedTimestampsContainerPb.add_outer_sections_durations_ms(480);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(40);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(40);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(80);
-  compressedTimestampsContainerPb.add_inner_sections_durations_ms(40);
-  compressedTimestampsContainerPb.add_sections_sizes(10);
-  compressedTimestampsContainerPb.add_sections_sizes(8);
-  compressedTimestampsContainerPb.add_sections_sizes(5);
-  compressedTimestampsContainerPb.add_sections_sizes(3);
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1675732789987, {40,40,80,40}, {0,480,400,480}, {10,8,5,3});
 
   UnixTimestamps unixTimestamps;
   TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
