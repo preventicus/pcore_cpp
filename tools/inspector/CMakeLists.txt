@@ -30,14 +30,18 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
-# tools/inspector/CMakeLists.txt
-add_executable(proto_inspector
-        PcoreInspector.cpp
+add_library(proto_inspector
+    PcoreInspector.cpp
+    ${PROJECT_SOURCE_DIR}/generated/pcore/pcore.pb.cc
 )
 
-target_include_directories(proto_inspector PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_include_directories(pcore_inspector PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
+target_include_directories(proto_inspector PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../include
+    ${PROJECT_SOURCE_DIR}/generated/pcore
+)
 
 find_package(Protobuf REQUIRED)
 target_link_libraries(proto_inspector PRIVATE protobuf::libprotobuf)
 
+add_subdirectory(test)

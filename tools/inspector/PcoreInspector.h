@@ -35,13 +35,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_PCOREINSPECTOR_H
 
 #include "ProtoBufDefinitions.h"
-
+#include "models/UnixTimestamp.h"
 class PcoreInspector {
-
- private:
-  const PCore::DataPb dataPb;
  public:
-  PcoreInspector(PCore::DataPb dataPb);
+  static UnixTimestamp getFirstUnixTimestamp(const PCore::DataPb& dataPb);
+  static UnixTimestamp getLastUnixTimestamp(const PCore::DataPb& dataPb);
+  static size_t getNumberOfSections(const PCore::DataPb& dataPb);
+  static size_t getNumberOfElements(const PCore::DataPb& dataPb);
 };
 
 #endif  // PCORE_CPP_PCOREINSPECTOR_H

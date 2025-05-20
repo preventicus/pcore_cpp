@@ -250,6 +250,22 @@ TEST(UnixTimestampsCompressorTest, MixedSectionTest) {
   EXPECT_THAT(compressedTimestampsContainerPb->outer_sections_durations_ms(), ElementsAre(0, 5, 8, 7, 30));
 }
 
+TEST(UnixTimestampsCompressorTest, AllDifferentTimestampsDurationTest) {
+  UnixTimestamps unixTimestamps = {1000, 1010, 1030, 1060, 1100};
+  auto compressedTimestampsContainerPb = new CompressedTimestampsContainerPb();
+  TimestampsCompressor::compress(compressedTimestampsContainerPb, unixTimestamps);
+
+  EXPECT_EQ(compressedTimestampsContainerPb->first_unix_timestamp_ms(), 1000);
+
+  EXPECT_EQ(compressedTimestampsContainerPb->sections_sizes().size(), 3);
+  EXPECT_THAT(compressedTimestampsContainerPb->sections_sizes(), ElementsAre(2, 2, 1));
+
+  EXPECT_EQ(compressedTimestampsContainerPb->inner_sections_durations_ms().size(), 3);
+  EXPECT_THAT(compressedTimestampsContainerPb->inner_sections_durations_ms(), ElementsAre(10, 30, 0));
+
+  EXPECT_EQ(compressedTimestampsContainerPb->outer_sections_durations_ms().size(), 3);
+  EXPECT_THAT(compressedTimestampsContainerPb->outer_sections_durations_ms(), ElementsAre(0, 30, 70));
+}
 
 TEST(UnixTimestampsCompressorTest, RealDataTest) {
   UnixTimestamps unixTimestamps = {1675732789987,1675732790027,1675732790067,1675732790107,1675732790147,1675732790187,1675732790227,1675732790267,1675732790307,1675732790347,1675732790467,
@@ -270,3 +286,5 @@ TEST(UnixTimestampsCompressorTest, RealDataTest) {
   EXPECT_EQ(compressedTimestampsContainerPb->outer_sections_durations_ms().size(), 4);
   EXPECT_THAT(compressedTimestampsContainerPb->outer_sections_durations_ms(), ElementsAre(0, 480, 400, 480));
 }
+
+

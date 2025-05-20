@@ -32,3 +32,44 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "PcoreInspector.h"
+#include "numeric"
+
+UnixTimestamp PcoreInspector::getFirstUnixTimestamp(const PCore::DataPb& dataPb) {
+  if (!dataPb.has_compressed_timestamps_container()) {
+    return 0;
+  }
+  return dataPb.compressed_timestamps_container().first_unix_timestamp_ms();
+}
+
+UnixTimestamp PcoreInspector::getLastUnixTimestamp(const PCore::DataPb& dataPb) {
+  if (!dataPb.has_compressed_timestamps_container()) {
+    return 0;
+  }
+  const auto& compressedTimestampsContainer = dataPb.compressed_timestamps_container();
+  UnixTimestamp lastUnixTimestamp = std::accumulate(compressedTimestampsContainer.outer_sections_durations_ms().begin(),
+                                                    compressedTimestampsContainer.outer_sections_durations_ms().end(),
+                                                    compressedTimestampsContainer.first_unix_timestamp_ms());
+  const auto size = compressedTimestampsContainer.inner_sections_durations_ms_size();
+  lastUnixTimestamp += compressedTimestampsContainer.inner_sections_durations_ms(size-1) * (compressedTimestampsContainer.sections_sizes(size-1) - 1);
+  return lastUnixTimestamp;
+}
+
+size_t PcoreInspector::getNumberOfSections(const PCore::DataPb& dataPb) {
+    if (!dataPb.has_compressed_timestamps_container()) {
+      return 0;
+    }
+    return dataPb.compressed_timestamps_container().sections_sizes().size();
+}
+
+size_t PcoreInspector::getNumberOfElements(const PCore::DataPb& dataPb) {
+  if (dataPb.sensors().empty()) {
+    return 0;
+  }
+  if (dataPb.sensors(0).has_int_values_container()) {
+    return dataPb.sensors(0).int_values_container().values().size();
+  }
+  if (dataPb.sensors(0).has_double_values_container()) {
+    return dataPb.sensors(0).double_values_container().values().size();
+  }
+  return 0;
+}

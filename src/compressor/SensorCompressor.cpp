@@ -71,7 +71,7 @@ void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
       return;
     }
     auto* doubleValuesContainerPb = sensorPb->mutable_double_values_container();
-    for (auto const doubleValue : values) {
+    for (const auto doubleValue : values) {
       doubleValuesContainerPb->add_values(doubleValue);
     }
   }

@@ -182,6 +182,18 @@ TEST(UnixTimestampsDecompressorTest, MixedSectionTest) {
   EXPECT_THAT(unixTimestamps, ElementsAre(0,2,4,5,12,13,14,15,16,20,23,26,29,32,35,38,41,50));
 }
 
+TEST(UnixTimestampsDecompressorTest, AllDifferentTimestampsDurationTest) {
+
+  CompressedTimestampsContainerPb compressedTimestampsContainerPb;
+  fillCompressedTimestampsContainerPb(&compressedTimestampsContainerPb, 1000, {10, 30, 0}, {0, 30, 70}, {2, 2, 1});
+
+  UnixTimestamps unixTimestamps;
+  TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
+
+  EXPECT_EQ(unixTimestamps.size(), 5);
+  EXPECT_THAT(unixTimestamps, ElementsAre(1000, 1010, 1030, 1060, 1100));
+}
+
 TEST(UnixTimestampsDecompressorTest, RealDataTest) {
 
   CompressedTimestampsContainerPb compressedTimestampsContainerPb;
