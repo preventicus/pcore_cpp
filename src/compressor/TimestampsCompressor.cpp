@@ -59,15 +59,14 @@ void TimestampsCompressor::compress(CompressedTimestampsContainerPb* compressedT
   const auto sizeUnixTimestamps = unixTimestamps.size();
   const auto firstUnixTimestampInMs = unixTimestamps[0];
   compressedTimestampsContainerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
+  compressedTimestampsContainerPb->add_outer_sections_durations_ms(0);
 
   if (numberOfSection == 1) {
     compressedTimestampsContainerPb->add_inner_sections_durations_ms(sizeUnixTimestamps == 1 ? 0 : unixTimestamps[1] - firstUnixTimestampInMs);
-    compressedTimestampsContainerPb->add_outer_sections_durations_ms(0);
     compressedTimestampsContainerPb->add_sections_sizes(sizeUnixTimestamps);
     return;
   }
 
-  compressedTimestampsContainerPb->add_outer_sections_durations_ms(0);
   compressedTimestampsContainerPb->add_inner_sections_durations_ms(unixTimestamps[1] - firstUnixTimestampInMs);
   compressedTimestampsContainerPb->add_sections_sizes(sectionIdxs[1]);
 
@@ -93,8 +92,7 @@ SectionIdxs TimestampsCompressor::findSectionIdxs(const UnixTimestamps& unixTime
   Duration referenceTimeDurationInMs = 0;
   bool isNewSection = true;
   sectionIdxs.push_back(0);
-  const auto numberOfElements = unixTimestampsInMs.size();
-  for (size_t i = 1; i < numberOfElements; i++) {
+  for (size_t i = 1; i < unixTimestampsInMs.size(); i++) {
     const auto timeDurationInMs = unixTimestampsInMs[i] - unixTimestampsInMs[i - 1];
     if (isNewSection) {
       referenceTimeDurationInMs = timeDurationInMs;
