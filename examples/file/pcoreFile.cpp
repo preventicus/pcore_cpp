@@ -116,9 +116,9 @@ int main() {
   std::cout << "TimeZoneOffSet: " << dataRead.metadata.timezoneOffsetInMin << std::endl;
 
   std::cout << "PcoreVersion:" << std::endl;
-  std::cout << "  -Major:" << dataRead.metadata.version->major << std::endl;
-  std::cout << "  -Minor:" << dataRead.metadata.version->minor << std::endl;
-  std::cout << "  -Patch:" << dataRead.metadata.version->patch << std::endl;
+  std::cout << "  -Major:" << dataRead.metadata.pcoreVersion->major << std::endl;
+  std::cout << "  -Minor:" << dataRead.metadata.pcoreVersion->minor << std::endl;
+  std::cout << "  -Patch:" << dataRead.metadata.pcoreVersion->patch << std::endl;
 
   if (dataRead.timestampsHolds<UnixTimestamps>()) {
     const auto unixTimestamps = std::get<UnixTimestamps>(*dataRead.timestamps);

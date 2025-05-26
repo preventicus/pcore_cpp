@@ -46,7 +46,7 @@ TEST(DataDecompressorTest, EmptyWithoutDecompressTest) {
   EXPECT_EQ(data.sensors.size(), 0);
   EXPECT_FALSE(data.timestampsHolds<UnixTimestamps>());
   EXPECT_FALSE(data.timestampsHolds<CompressedTimestamps>());
-  EXPECT_FALSE(data.metadata.version.has_value());
+  EXPECT_FALSE(data.metadata.pcoreVersion.has_value());
   EXPECT_EQ(data.metadata.device.id, "");
   EXPECT_EQ(data.metadata.device.name, "");
   EXPECT_EQ(data.metadata.device.manufacturer, "");
@@ -64,9 +64,9 @@ TEST(DataDecompressorTest, EmptyWithDecompressTest) {
   EXPECT_EQ(data.sensors.size(), 0);
   EXPECT_FALSE(data.timestampsHolds<UnixTimestamps>());
   EXPECT_FALSE(data.timestampsHolds<CompressedTimestamps>());
-  EXPECT_EQ(data.metadata.version->major, 0);
-  EXPECT_EQ(data.metadata.version->minor, 0);
-  EXPECT_EQ(data.metadata.version->patch, 0);
+  EXPECT_EQ(data.metadata.pcoreVersion->major, 0);
+  EXPECT_EQ(data.metadata.pcoreVersion->minor, 0);
+  EXPECT_EQ(data.metadata.pcoreVersion->patch, 0);
   EXPECT_EQ(data.metadata.device.id, "");
   EXPECT_EQ(data.metadata.device.name, "");
   EXPECT_EQ(data.metadata.device.manufacturer, "");
@@ -308,9 +308,9 @@ TEST(DataDecompressorTest, CompletTest) {
   EXPECT_EQ(dataPb.metadata().device().firmware_version().minor(), data.metadata.device.firmwareVersion.minor);
   EXPECT_EQ(dataPb.metadata().device().firmware_version().patch(), data.metadata.device.firmwareVersion.patch);
 
-  EXPECT_EQ(data.metadata.version->major, PCORE_VERSION_MAJOR);
-  EXPECT_EQ(data.metadata.version->minor, PCORE_VERSION_MINOR);
-  EXPECT_EQ(data.metadata.version->patch, PCORE_VERSION_PATCH);
+  EXPECT_EQ(data.metadata.pcoreVersion->major, PCORE_VERSION_MAJOR);
+  EXPECT_EQ(data.metadata.pcoreVersion->minor, PCORE_VERSION_MINOR);
+  EXPECT_EQ(data.metadata.pcoreVersion->patch, PCORE_VERSION_PATCH);
 
   EXPECT_EQ(data.metadata.timezoneOffsetInMin, dataPb.metadata().timezone_offset_min());
 

@@ -48,7 +48,7 @@ void MetadataDecompressor::decompress(Metadata& metadata, const MetadataPb& meta
 
   Version pcoreVersion;
   VersionDecompressor::decompress(pcoreVersion, metadataPb.pcore_version());
-  metadata.version = pcoreVersion; // todo in metadata in pcore_version umbennenen
+  metadata.pcoreVersion = pcoreVersion;
 
   Device device;
   DeviceDecompressor::decompress(device, metadataPb.device());
