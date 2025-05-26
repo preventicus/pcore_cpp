@@ -40,6 +40,12 @@ using namespace PCore;
 
 namespace PCore {
   using AccelerometerType = com::preventicus::pcore::Data_Sensor_Accelerometer_Type;
+  /**
+   * @brief Represents an accelerometer sensor.
+   *
+   * Contains information about the type of the accelerometer as defined
+   * in the protobuf enumeration Data_Sensor_Accelerometer_Type.
+   */
   struct Accelerometer {
     AccelerometerType type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
   };

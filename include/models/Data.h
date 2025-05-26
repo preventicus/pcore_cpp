@@ -62,13 +62,13 @@ namespace PCore {
     Sensors sensors = {};
 
     /**
-     * @brief Check if the Timestamps field holds a value of type T. %todo richtig schreiben
+     * @brief Check if the Timestamps field holds a value of type T.
      *
-     * This function checks if the Timestamps field of the Sensor struct holds a value
+     * This function checks if the Timestamps field of the Data struct holds a value
      * and that value is of type T. If the Timestamps field does not hold a value,
      * or if the value is not of type T, the function returns false. Otherwise, it returns true.
      *
-     * @tparam T The type to check for. Variants: UncompressedValues or Values
+     * @tparam T The type to check for. Variants: CompressedTimestamps or UnixTimestamps
      * @return true if the Timestamps field holds a value of type T, false otherwise.
      */
     template <typename T>

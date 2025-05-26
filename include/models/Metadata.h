@@ -58,7 +58,7 @@ namespace PCore {
   struct Metadata {
     TimezoneOffset timezoneOffsetInMin = 0;
     std::optional<Version> version = std::nullopt;
-    Device device = {}; // todo doxygen
+    Device device = {};
   };
 }  // namespace PCore
 

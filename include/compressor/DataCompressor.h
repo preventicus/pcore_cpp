@@ -51,6 +51,13 @@ namespace PCore {
     static void compress(DataPb* dataPb, const Data& data);
 
    private:
+    /**
+     * @brief Validate to the data reference.
+     *
+     * This function validate the given data.
+     *
+     * @param data The data to be validated.
+     */
     static void validate(const Data& data);
   };
 }

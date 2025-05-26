@@ -39,9 +39,20 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-// todo doxygen
-
 namespace PCore {
+
+ /**
+  * @brief Represents a device with identifying and firmware information.
+  *
+  * This struct holds information about a device including its name, manufacturer,
+  * unique identifier, and firmware version.
+  *
+  * This structure contains the following members:
+  * - name: The marketing name of the device
+  * - manufacturer: The manufacturer of the device.
+  * - id: The id of the device.
+  * - firmwareVersion: The firmware version the device is currently running.
+  */
   struct Device {
     std::string name;
     std::string manufacturer;

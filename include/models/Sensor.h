@@ -45,26 +45,37 @@ using namespace PCore;
 
 namespace PCore {
   using SensorType = std::optional<std::variant<Accelerometer, Photoplethysmograph> >;
+  using Values = std::optional<std::variant<IntValues, DoubleValues> >;
 
   struct Sensor : private MultipleOptionalVariants {
     Values values = std::nullopt;
     SensorType type = std::nullopt;
 
     /**
-     * @brief Check if the Timestamps field holds a value of type T. %todo richtig schreiben
+     * @brief Check if the SensorType field holds a value of type T.
      *
-     * This function checks if the Timestamps field of the Sensor struct holds a value
-     * and that value is of type T. If the Timestamps field does not hold a value,
+     * This function checks if the SensorType field of the Sensor struct holds a value
+     * and that value is of type T. If the SensorType field does not hold a value,
      * or if the value is not of type T, the function returns false. Otherwise, it returns true.
      *
-     * @tparam T The type to check for. Variants: UncompressedValues or Values
-     * @return true if the Timestamps field holds a value of type T, false otherwise.
+     * @tparam T The type to check for. Variants: Accelerometer or Photoplethysmograph
+     * @return true if the SensorType field holds a value of type T, false otherwise.
      */
     template <typename T>
     [[nodiscard]] bool typeHolds() const noexcept {
       return holds<T>(type);
     }
 
+    /**
+     * @brief Check if the Values field holds a value of type T.
+     *
+     * This function checks if the Values field of the Sensor struct holds a value
+     * and that value is of type T. If the Values field does not hold a value,
+     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
+     *
+     * @tparam T The type to check for. Variants: IntValues or DoubleValues
+     * @return true if the Values field holds a value of type T, false otherwise.
+     */
     template <typename T>
     [[nodiscard]] bool valuesHolds() const noexcept {
       return holds<T>(values);

@@ -48,14 +48,14 @@ namespace PCore {
     Light light = std::nullopt;
 
     /**
-     * @brief Check if the Timestamps field holds a value of type T.
+     * @brief Check if the Light field holds a value of type T.
      *
-     * This function checks if the Timestamps field of the Sensor struct holds a value
-     * and that value is of type T. If the Timestamps field does not hold a value,
+     * This function checks if the Light field of the Photoplethysmograph struct holds a value
+     * and that value is of type T. If the Light field does not hold a value,
      * or if the value is not of type T, the function returns false. Otherwise, it returns true.
      *
      * @tparam T The type to check for. Variants: Wavelength or Color
-     * @return true if the Timestamps field holds a value of type T, false otherwise.
+     * @return true if the Light field holds a value of type T, false otherwise.
      */
     template <typename T>
     [[nodiscard]] bool lightHolds() const noexcept {

@@ -51,6 +51,13 @@ namespace PCore {
     static void decompress(Data& data, const DataPb& dataPb);
 
    private:
+    /**
+     * @brief Validate to the dataPb reference.
+     *
+     * This function validate the given dataPb.
+     *
+     * @param dataPb The dataPb to be validated.
+     */
     static void validate(const DataPb& dataPb);
   };
 }
