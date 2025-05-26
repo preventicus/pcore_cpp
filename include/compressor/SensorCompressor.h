@@ -50,7 +50,7 @@ namespace PCore {
      * @param sensorPb The pointer to be compressed in.
      * @param sensor The sensor to be compressed.
      */
-    static void compress(SensorPb* sensorPb, const Sensor& sensor);
+    static void compress(SensorPb* sensorPb, const Sensor& sensor) noexcept;
   };
 }
 

@@ -48,7 +48,7 @@ namespace PCore {
      * @param version The reference to be decompressed in.
      * @param versionPb The versionPb to be decompressed.
      */
-    static void decompress(Version& version, const VersionPb& versionPb);
+    static void decompress(Version& version, const VersionPb& versionPb) noexcept;
   };
 }
 #endif  // PCORE_CPP_VERSIONDECOMPRESSOR_H

@@ -50,7 +50,7 @@ namespace PCore {
      * @param devicePb The pointer to be compressed in.
      * @param device The device to be compressed.
      */
-    static void compress(DevicePb* devicePb, const Device& device);
+    static void compress(DevicePb* devicePb, const Device& device) noexcept;
   };
 }
 #endif  // PCORE_CPP_DEVICECOMPRESSOR_H

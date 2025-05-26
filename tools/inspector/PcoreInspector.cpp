@@ -34,14 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PcoreInspector.h"
 #include "numeric"
 
-UnixTimestamp PcoreInspector::getFirstUnixTimestamp(const PCore::DataPb& dataPb) {
+UnixTimestamp PcoreInspector::getFirstUnixTimestamp(const PCore::DataPb& dataPb) noexcept {
   if (!dataPb.has_compressed_timestamps_container()) {
     return 0;
   }
   return dataPb.compressed_timestamps_container().first_unix_timestamp_ms();
 }
 
-UnixTimestamp PcoreInspector::getLastUnixTimestamp(const PCore::DataPb& dataPb) {
+UnixTimestamp PcoreInspector::getLastUnixTimestamp(const PCore::DataPb& dataPb) noexcept {
   if (!dataPb.has_compressed_timestamps_container()) {
     return 0;
   }
@@ -54,14 +54,14 @@ UnixTimestamp PcoreInspector::getLastUnixTimestamp(const PCore::DataPb& dataPb) 
   return lastUnixTimestamp;
 }
 
-size_t PcoreInspector::getNumberOfSections(const PCore::DataPb& dataPb) {
+size_t PcoreInspector::getNumberOfSections(const PCore::DataPb& dataPb) noexcept {
     if (!dataPb.has_compressed_timestamps_container()) {
       return 0;
     }
     return dataPb.compressed_timestamps_container().sections_sizes().size();
 }
 
-size_t PcoreInspector::getNumberOfElements(const PCore::DataPb& dataPb) {
+size_t PcoreInspector::getNumberOfElements(const PCore::DataPb& dataPb) noexcept {
   if (dataPb.sensors().empty()) {
     return 0;
   }

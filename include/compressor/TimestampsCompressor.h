@@ -49,7 +49,7 @@ namespace PCore {
      * @param compressedTimestampsContainerPb The pointer to be compressed in.
      * @param unixTimestamps The unixTimestamps to be compressed.
      */
-    static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
+    static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) noexcept;
 
    private:
     /**

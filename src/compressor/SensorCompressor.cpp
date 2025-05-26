@@ -39,7 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
+void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) noexcept {
 
   if (sensor.typeHolds<Photoplethysmograph>()) {
     auto* photoplethysmographPb = sensorPb->mutable_photoplethysmograph();

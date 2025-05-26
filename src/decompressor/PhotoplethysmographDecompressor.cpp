@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void PhotoplethysmographDecompressor::decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb) {
+void PhotoplethysmographDecompressor::decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb) noexcept {
   if (photoplethysmographPb.has_wavelength_nm()) {
     photoplethysmograph.light = photoplethysmographPb.wavelength_nm();
   }

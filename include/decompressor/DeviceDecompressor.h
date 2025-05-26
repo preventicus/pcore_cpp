@@ -50,7 +50,7 @@ namespace PCore {
      * @param device The reference to be decompressed in.
      * @param devicePb The devicePb to be decompressed.
      */
-    static void decompress(Device& device, const DevicePb& devicePb);
+    static void decompress(Device& device, const DevicePb& devicePb) noexcept;
   };
 }
 #endif  // PCORE_CPP_DEVICEDECOMPRESSOR_H

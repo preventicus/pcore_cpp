@@ -50,7 +50,7 @@ namespace PCore {
      * @param photoplethysmographPb The pointer to be compressed in.
      * @param photoplethysmograph The photoplethysmograph to be compressed.
      */
-    static void compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph);
+    static void compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph) noexcept;
   };
 }
 #endif  // PCORE_CPP_PHOTOPLETHYSMOGRAPHCOMPRESSOR_H

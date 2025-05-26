@@ -48,7 +48,7 @@ namespace PCore {
      * @param accelerometer The reference to be decompressed in.
      * @param accelerometerPb The accelerometerPb to be decompressed.
      */
-    static void decompress(Accelerometer& accelerometer, const AccelerometerPb& accelerometerPb);
+    static void decompress(Accelerometer& accelerometer, const AccelerometerPb& accelerometerPb) noexcept;
   };
 }
 #endif  // PCORE_CPP_ACCELEROMETERDECOMPRESSOR_H

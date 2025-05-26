@@ -48,7 +48,7 @@ namespace PCore {
      * @param unixTimestamps The reference to be decompressed in.
      * @param compressedTimestampsContainerPb The compressedTimestampsContainerPb to be decompressed.
      */
-    static void decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb);
+    static void decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
   };
 }
 #endif  // PCORE_CPP_TIMESTAMPSDECOMPRESSOR_H

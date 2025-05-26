@@ -50,7 +50,7 @@ namespace PCore {
      * @param sensor The reference to be decompressed in.
      * @param sensorPb The sensorPb to be decompressed.
      */
-    static void decompress(Sensor& sensor, const SensorPb& sensorPb);
+    static void decompress(Sensor& sensor, const SensorPb& sensorPb) noexcept;
   };
 }
 

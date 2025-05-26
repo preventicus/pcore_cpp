@@ -38,7 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void SensorDecompressor::decompress(Sensor& sensor, const SensorPb& sensorPb) {
+void SensorDecompressor::decompress(Sensor& sensor, const SensorPb& sensorPb) noexcept {
 
   if (sensorPb.has_photoplethysmograph()) {
     Photoplethysmograph photoplethysmograph;

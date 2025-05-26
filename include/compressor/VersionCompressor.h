@@ -49,7 +49,7 @@ namespace PCore {
      * @param versionPb The pointer to be compressed in.
      * @param version The version to be compressed.
      */
-    static void compress(VersionPb* versionPb, const Version& version);
+    static void compress(VersionPb* versionPb, const Version& version) noexcept;
   };
 }
 #endif  // PCORE_CPP_VERSIONCOMPRESSOR_H

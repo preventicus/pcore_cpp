@@ -48,7 +48,7 @@ namespace PCore {
      * @param accelerometerPb The pointer to be compressed in.
      * @param accelerometer The Accelerometers to be compressed.
      */
-    static void compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer);
+    static void compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer) noexcept;
   };
 }
 #endif  // PCORE_CPP_ACCELEROMETERCOMPRESSOR_H

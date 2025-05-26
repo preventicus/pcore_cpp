@@ -50,7 +50,7 @@ namespace PCore {
      * @param photoplethysmograph The reference to be decompressed in.
      * @param photoplethysmographPb The photoplethysmographPb to be decompressed.
      */
-    static void decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb);
+    static void decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb) noexcept;
   };
 }
 #endif  // PCORE_CPP_PHOTOPLETHYSMOGRAPHDECOMPRESSOR_H

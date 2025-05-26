@@ -33,10 +33,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compressor/VersionCompressor.h"
 using namespace PCore;
 
-void VersionCompressor::compress(VersionPb* versionPb, const Version& version) {
+void VersionCompressor::compress(VersionPb* versionPb, const Version& version) noexcept {
   versionPb->set_major(version.major);
   versionPb->set_minor(version.minor);
   versionPb->set_patch(version.patch);
 }
-
-//todo über all noexcept hinzufügen wo es nötig ist

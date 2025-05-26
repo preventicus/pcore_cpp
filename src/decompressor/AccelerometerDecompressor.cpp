@@ -35,6 +35,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void AccelerometerDecompressor::decompress(Accelerometer& accelerometer, const AccelerometerPb& accelerometerPb) {
+void AccelerometerDecompressor::decompress(Accelerometer& accelerometer, const AccelerometerPb& accelerometerPb) noexcept {
   accelerometer.type = accelerometerPb.type();
 }

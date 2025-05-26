@@ -34,7 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "decompressor/VersionDecompressor.h"
 using namespace PCore;
 
-void VersionDecompressor::decompress(Version& version, const VersionPb& versionPb) {
+void VersionDecompressor::decompress(Version& version, const VersionPb& versionPb) noexcept {
   version.major = versionPb.major();
   version.minor = versionPb.minor();
   version.patch = versionPb.patch();

@@ -38,10 +38,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/UnixTimestamp.h"
 class PcoreInspector {
  public:
-  static UnixTimestamp getFirstUnixTimestamp(const PCore::DataPb& dataPb);
-  static UnixTimestamp getLastUnixTimestamp(const PCore::DataPb& dataPb);
-  static size_t getNumberOfSections(const PCore::DataPb& dataPb);
-  static size_t getNumberOfElements(const PCore::DataPb& dataPb);
+  [[nodiscard]] static UnixTimestamp getFirstUnixTimestamp(const PCore::DataPb& dataPb) noexcept ;
+  [[nodiscard]] static UnixTimestamp getLastUnixTimestamp(const PCore::DataPb& dataPb) noexcept ;
+  [[nodiscard]] static size_t getNumberOfSections(const PCore::DataPb& dataPb) noexcept ;
+  [[nodiscard]] static size_t getNumberOfElements(const PCore::DataPb& dataPb) noexcept ;
 };
 
 #endif  // PCORE_CPP_PCOREINSPECTOR_H

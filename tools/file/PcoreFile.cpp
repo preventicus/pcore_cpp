@@ -34,7 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "PcoreFile.h"
 #include <fstream>
 
-bool PcoreFile::write(PCore::DataPb& dataPb, const std::string& path) {
+bool PcoreFile::write(PCore::DataPb& dataPb, const std::string& path) noexcept {
   std::ofstream writeStream(path, std::ios::binary);
   if (!writeStream) {
     return false;
@@ -42,7 +42,7 @@ bool PcoreFile::write(PCore::DataPb& dataPb, const std::string& path) {
   return dataPb.SerializeToOstream(&writeStream);
 }
 
-bool PcoreFile::read(PCore::DataPb& dataPb, const std::string& path) {
+bool PcoreFile::read(PCore::DataPb& dataPb, const std::string& path) noexcept {
   std::ifstream readStream(path, std::ios::binary);
   if (!readStream) {
     return false;

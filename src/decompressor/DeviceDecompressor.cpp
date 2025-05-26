@@ -36,7 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void DeviceDecompressor::decompress(Device& device, const DevicePb& devicePb) {
+void DeviceDecompressor::decompress(Device& device, const DevicePb& devicePb) noexcept {
   device.name = devicePb.name();
   device.manufacturer = devicePb.manufacturer();
   device.id = devicePb.id();

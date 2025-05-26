@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void PhotoplethysmographCompressor::compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph) {
+void PhotoplethysmographCompressor::compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph) noexcept {
   if (photoplethysmograph.lightHolds<Wavelength>()) {
     photoplethysmographPb->set_wavelength_nm(std::get<Wavelength>(*photoplethysmograph.light));
   }

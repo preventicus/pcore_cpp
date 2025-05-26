@@ -39,8 +39,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 class PcoreFile {
  public:
-  static bool write(PCore::DataPb& dataPb, const std::string& path);
-  static bool read(PCore::DataPb& dataPb, const std::string& path);
+  [[nodiscard]] static bool write(PCore::DataPb& dataPb, const std::string& path) noexcept;
+  [[nodiscard]] static bool read(PCore::DataPb& dataPb, const std::string& path) noexcept;
 };
 
 #endif  // PCORE_CPP_PCOREFILE_H
