@@ -160,13 +160,17 @@ bool operator==(const PCore::DataPb& left, const PCore::DataPb& right) {
           }
         }
       }
-
-
     }
-
-
   }
-
-
   return true;
+}
+
+template<typename T>
+void build(DataPb* dataPb, const UnixTimestamps& unixTimestamps, const T& values) {
+  Data data;
+  data.timestamps = unixTimestamps;
+  Sensor sensor;
+  sensor.values = values;
+  data.sensors.push_back(sensor);
+  DataCompressor::compress(dataPb, data);
 }
