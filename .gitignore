@@ -1,9 +1,11 @@
 .DS_Store
 CMakeLists.txt.user
 build*
-include/protobuf/*
+generated/
 .idea
 cmake-build-debug
 cmake-build-release
 cmake-build-debug-coverage
 cmake-build-default
+.vscode/
+html*

@@ -1,5 +1,4 @@
-
-# Created by Jakob Glück 2023
+# Created by Jakob Glueck 2023
 
 # Copyright © 2023 PREVENTICUS GmbH
 
@@ -30,6 +29,6 @@
 
 FROM ubuntu:22.04
 WORKDIR /workspace 
-RUN apt-get -y update && apt-get install -y && apt-get -y install git tar cmake autoconf automake libtool curl make g++ unzip clang-format 
+RUN apt-get -y update && apt-get install -y && apt-get -y install git tar cmake autoconf automake libtool curl make g++ unzip clang-format doxygen graphviz 
 RUN rm -rf /var/lib/apt/lists/*
 

@@ -1,4 +1,4 @@
-# Created by Jakob Glück 2023
+# Created by Jakob Glueck 2023
 
 # Copyright © 2023 PREVENTICUS GmbH
 
@@ -27,14 +27,17 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-make all: format unit 
+make all: format unittest
 format:
 		find src -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
 		find test/ | grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
 		find include -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
 		
-unit:
-		cd build && cmake .. && make && ctest 
+unittest:
+		mkdir -p build && cd build && cmake .. && make -j 8 && ctest 
 
-build:
-		cd build && cmake .. && make 
+debug:
+		mkdir -p build && cd build && cmake .. && make -j 8
+
+doxygen:
+		doxygen doxyConfig
