@@ -36,6 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/Values.h"
 #include "compressor/AccelerometerCompressor.h"
 #include "compressor/PhotoplethysmographCompressor.h"
+#include "compressor/ElectrocardiogramCompressor.h"
 
 using namespace PCore;
 
@@ -49,6 +50,11 @@ void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) noexce
   if (sensor.typeHolds<Accelerometer>()) {
     auto* accelerometerPb =sensorPb->mutable_accelerometer();
     AccelerometerCompressor::compress(accelerometerPb, std::get<Accelerometer>(*sensor.type));
+  }
+
+  if (sensor.typeHolds<Electrocardiogram>()) {
+    auto* electrocardiogramPb =sensorPb->mutable_electrocardiogram();
+    ElectrocardiogramCompressor::compress(electrocardiogramPb, std::get<Electrocardiogram>(*sensor.type));
   }
 
   if (sensor.valuesHolds<IntValues>()) {
