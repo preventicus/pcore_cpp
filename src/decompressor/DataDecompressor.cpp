@@ -67,11 +67,11 @@ void DataDecompressor::validate(const DataPb& dataPb) {
   // means data are empty, every thing is fine.
 
   if (dataPb.has_compressed_timestamps_container() && dataPb.sensors().empty()) {
-    throw InvalidDataException("DataDecompressor::validate", "Data must be have sensor data if its hold timestamps");
+    throw InvalidDataException("DataDecompressor::validate", "Data must have sensor data if it holds compressed timestamps");
   }
 
   if (!dataPb.has_compressed_timestamps_container() && !dataPb.sensors().empty()) {
-    throw InvalidDataException("DataDecompressor::validate", "Data must be hold timestamps if its have sensor data");
+    throw InvalidDataException("DataDecompressor::validate", "Data must hold compressed timestamps if it has sensor data");
   }
 
   if (dataPb.has_compressed_timestamps_container() && !dataPb.sensors().empty()) {
@@ -117,7 +117,7 @@ void DataDecompressor::validate(const DataPb& dataPb) {
 
     if (numberOfUnixTimestamps == 1) {
       if (innerSectionsDurations[0] != 0) {
-        throw InvalidDataException("DataDecompressor::validate", "inner_sections_durations_ms must not equal to 0 if only one unix timestamp");
+        throw InvalidDataException("DataDecompressor::validate", "inner_sections_durations_ms must equal to 0 if only one unix timestamp is set");
       }
     }
 
