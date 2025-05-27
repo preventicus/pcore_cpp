@@ -52,6 +52,9 @@ TEST(SensorCompressorTest, ACCTest) {
 
   EXPECT_FALSE(sensorPb.has_photoplethysmograph());
   EXPECT_TRUE(sensorPb.has_accelerometer());
+  EXPECT_FALSE(sensorPb.has_electrocardiogram());
+
+  EXPECT_EQ(sensorPb.accelerometer().type(), accelerometer.type);
 
   EXPECT_TRUE(sensorPb.has_int_values_container());
   EXPECT_FALSE(sensorPb.has_double_values_container());
@@ -74,12 +77,40 @@ TEST(SensorCompressorTest, PPGTest) {
 
   EXPECT_TRUE(sensorPb.has_photoplethysmograph());
   EXPECT_FALSE(sensorPb.has_accelerometer());
+  EXPECT_FALSE(sensorPb.has_electrocardiogram());
+
+  EXPECT_EQ(sensorPb.photoplethysmograph().wavelength_nm(), std::get<Wavelength>(*photoplethysmograph.light));
 
   EXPECT_FALSE(sensorPb.has_int_values_container());
   EXPECT_TRUE(sensorPb.has_double_values_container());
 
   EXPECT_EQ(sensorPb.double_values_container().values_size(), 2);
   EXPECT_THAT(sensorPb.double_values_container().values(), ElementsAre(3.1234, 4.1234));
+}
+
+TEST(SensorCompressorTest, ECGTest) {
+  Sensor sensor;
+
+  Electrocardiogram electrocardiogram;
+  electrocardiogram.channel = 2;
+  sensor.type = electrocardiogram;
+
+  sensor.values = IntValues{100, 200};
+
+  SensorPb sensorPb;
+  SensorCompressor::compress(&sensorPb, sensor);
+
+  EXPECT_TRUE(sensorPb.has_electrocardiogram());
+  EXPECT_FALSE(sensorPb.has_photoplethysmograph());
+  EXPECT_FALSE(sensorPb.has_accelerometer());
+
+  EXPECT_EQ(sensorPb.electrocardiogram().channel(), electrocardiogram.channel);
+
+  EXPECT_TRUE(sensorPb.has_int_values_container());
+  EXPECT_FALSE(sensorPb.has_double_values_container());
+
+  EXPECT_EQ(sensorPb.int_values_container().values_size(), 2);
+  EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(100, 100));
 }
 
 TEST(SensorCompressorTest, MaxValueTest) {

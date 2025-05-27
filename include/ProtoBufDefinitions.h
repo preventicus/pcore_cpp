@@ -79,6 +79,12 @@ namespace PCore {
   using AccelerometerPb = com::preventicus::pcore::Data_Sensor_Accelerometer;
 
   /**
+   * @typedef ElectrocardiogramPb
+   * @brief Short for com::preventicus::pcore::Data_Sensor_Electrocardiogram
+   */
+  using ElectrocardiogramPb = com::preventicus::pcore::Data_Sensor_Electrocardiogram;
+
+  /**
    * @typedef SensorPb
    * @brief Short for com::preventicus::pcore::Data_Sensor
    */

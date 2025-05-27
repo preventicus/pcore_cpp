@@ -33,6 +33,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "decompressor/AccelerometerDecompressor.h"
 #include "decompressor/PhotoplethysmographDecompressor.h"
+#include "decompressor/ElectrocardiogramDecompressor.h"
 #include "decompressor/SensorDecompressor.h"
 #include "models/Values.h"
 
@@ -50,6 +51,12 @@ void SensorDecompressor::decompress(Sensor& sensor, const SensorPb& sensorPb) no
     Accelerometer accelerometer;
     AccelerometerDecompressor::decompress(accelerometer, sensorPb.accelerometer());
     sensor.type = accelerometer;
+  }
+
+  if (sensorPb.has_electrocardiogram()) {
+    Electrocardiogram electrocardiogram;
+    ElectrocardiogramDecompressor::decompress(electrocardiogram, sensorPb.electrocardiogram());
+    sensor.type = electrocardiogram;
   }
 
   if (sensorPb.has_int_values_container()) {

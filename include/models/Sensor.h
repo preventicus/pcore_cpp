@@ -39,12 +39,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include "Accelerometer.h"
 #include "Photoplethysmograph.h"
+#include "Electrocardiogram.h"
 #include "Values.h"
 
 using namespace PCore;
 
 namespace PCore {
-  using SensorType = std::optional<std::variant<Accelerometer, Photoplethysmograph> >;
+  using SensorType = std::optional<std::variant<Accelerometer, Photoplethysmograph, Electrocardiogram> >;
   using Values = std::optional<std::variant<IntValues, DoubleValues> >;
 
   struct Sensor : private MultipleOptionalVariants {

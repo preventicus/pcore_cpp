@@ -49,6 +49,10 @@ TEST(SensorDecompressorTest, ACCTest) {
 
   EXPECT_TRUE(sensor.typeHolds<Accelerometer>());
   EXPECT_FALSE(sensor.typeHolds<Photoplethysmograph>());
+  EXPECT_FALSE(sensor.typeHolds<Electrocardiogram>());
+
+  const auto accelerometer = std::get<Accelerometer>(*sensor.type);
+  EXPECT_EQ(accelerometer.type, sensorPb.accelerometer().type());
 
   EXPECT_TRUE(sensor.valuesHolds<IntValues>());
   EXPECT_FALSE(sensor.valuesHolds<DoubleValues>());
@@ -69,12 +73,40 @@ TEST(SensorDecompressorTest, PPGTest) {
 
   EXPECT_TRUE(sensor.typeHolds<Photoplethysmograph>());
   EXPECT_FALSE(sensor.typeHolds<Accelerometer>());
+  EXPECT_FALSE(sensor.typeHolds<Electrocardiogram>());
+
+  const auto photoplethysmograph = std::get<Photoplethysmograph>(*sensor.type);
+  EXPECT_EQ(std::get<Wavelength>(*photoplethysmograph.light), sensorPb.photoplethysmograph().wavelength_nm());
 
   EXPECT_FALSE(sensor.valuesHolds<IntValues>());
   EXPECT_TRUE(sensor.valuesHolds<DoubleValues>());
 
   EXPECT_EQ(std::get<DoubleValues>(*sensor.values).size(), 2);
   EXPECT_THAT(std::get<DoubleValues>(*sensor.values), ElementsAre(3.1234, 4.1234));
+}
+
+TEST(SensorDecompressorTest, ECGTest) {
+
+  SensorPb sensorPb;
+  fillIntValuesPb(&sensorPb, {100,100});
+
+  sensorPb.mutable_electrocardiogram()->set_channel(2);
+
+  Sensor sensor;
+  SensorDecompressor::decompress(sensor, sensorPb);
+
+  EXPECT_FALSE(sensor.typeHolds<Photoplethysmograph>());
+  EXPECT_FALSE(sensor.typeHolds<Accelerometer>());
+  EXPECT_TRUE(sensor.typeHolds<Electrocardiogram>());
+
+  const auto electrocardiogram = std::get<Electrocardiogram>(*sensor.type);
+  EXPECT_EQ(electrocardiogram.channel, sensorPb.electrocardiogram().channel());
+
+  EXPECT_TRUE(sensor.valuesHolds<IntValues>());
+  EXPECT_FALSE(sensor.valuesHolds<DoubleValues>());
+
+  EXPECT_EQ(std::get<IntValues>(*sensor.values).size(), 2);
+  EXPECT_THAT(std::get<IntValues>(*sensor.values), ElementsAre(100, 200));
 }
 
 TEST(SensorDecompressorTest, MaxValueTest) {
