@@ -63,11 +63,11 @@ void DataCompressor::validate(const Data& data) {
   // means data are empty, every thing is fine.
 
   if (!data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
-    throw InvalidDataException("DataCompressor::validate", "Data must be hold unix timestamps if its have sensor data");
+    throw InvalidDataException("DataCompressor::validate", "Data must hold unix timestamps if it has sensor data");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()) {
-    throw InvalidDataException("DataCompressor::validate", "Data must be have sensor data if its hold unix timestamps");
+    throw InvalidDataException("DataCompressor::validate", "Data must have sensor data if it holds unix timestamps");
   }
 
   if (data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
