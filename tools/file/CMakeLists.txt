@@ -30,18 +30,18 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
-add_library(proto_file
+add_library(pcore_file
         PcoreFile.cpp
         ${PROJECT_SOURCE_DIR}/generated/pcore/pcore.pb.cc
 )
 
-target_include_directories(proto_file PRIVATE
+target_include_directories(pcore_file PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/../../include
         ${PROJECT_SOURCE_DIR}/generated/pcore
 )
 
 find_package(Protobuf REQUIRED)
-target_link_libraries(proto_file PRIVATE protobuf::libprotobuf)
+target_link_libraries(pcore_file PRIVATE protobuf::libprotobuf)
 
 #add_subdirectory(test)

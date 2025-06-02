@@ -40,8 +40,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-  using SectionSize = size_t;
-  using SectionsSizes = std::vector<SectionSize>;
+
+  /**
+   * @typedef SectionsSizes
+   * @brief Alias for a vector of type size_t data's.
+   *
+   * The `SectionsSizes` type is a vector of size_t that represents the sizes of a section.
+   */
+  using SectionsSizes = std::vector<size_t>;
+
 
   /**
    * @struct CompressedTimestamps

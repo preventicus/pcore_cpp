@@ -44,7 +44,7 @@ target_link_libraries(inspector_test
         gtest
         gtest_main
         gmock_main
-        proto_inspector
+        pcore_inspector
         protobuf::libprotobuf
 )
 

@@ -72,7 +72,7 @@ int main() {
   accelerometerX.type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE;
   sensorAccX.type = accelerometerX;
   sensorAccX.values = IntValues{0,0,0,0,10,0,0,0,10,10,0,0,0,0,0,0,-90,0};
-  dataWrite.sensors.push_back(sensorPpgColorRed);
+  dataWrite.sensors.push_back(sensorAccX);
 
   Sensor sensorAccNorm;
   Accelerometer accelerometerNorm;

@@ -33,4 +33,4 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #add_subdirectory(converter)
 add_subdirectory(inspector)
 add_subdirectory(file)
-add_subdirectory(editor)
+#add_subdirectory(editor)

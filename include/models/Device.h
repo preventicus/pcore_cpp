@@ -41,7 +41,11 @@ using namespace PCore;
 
 namespace PCore {
 
- /**
+  using Name = std::string;
+  using Manufacturer = std::string;
+  using Id = std::string;
+
+  /**
   * @brief Represents a device with identifying and firmware information.
   *
   * This struct holds information about a device including its name, manufacturer,
@@ -54,9 +58,9 @@ namespace PCore {
   * - firmwareVersion: The firmware version the device is currently running.
   */
   struct Device {
-    std::string name;
-    std::string manufacturer;
-    std::string id;
+    Name name;
+    Manufacturer manufacturer;
+    Id id;
     Version firmwareVersion = {};
   };
 }

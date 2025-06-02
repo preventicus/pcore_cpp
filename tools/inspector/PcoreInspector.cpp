@@ -46,7 +46,7 @@ UnixTimestamp PcoreInspector::getLastUnixTimestamp(const PCore::DataPb& dataPb) 
     return 0;
   }
   const auto& compressedTimestampsContainer = dataPb.compressed_timestamps_container();
-  UnixTimestamp lastUnixTimestamp = std::accumulate(compressedTimestampsContainer.outer_sections_durations_ms().begin(),
+  auto lastUnixTimestamp = std::accumulate(compressedTimestampsContainer.outer_sections_durations_ms().begin(),
                                                     compressedTimestampsContainer.outer_sections_durations_ms().end(),
                                                     compressedTimestampsContainer.first_unix_timestamp_ms());
   const auto size = compressedTimestampsContainer.inner_sections_durations_ms_size();

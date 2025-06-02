@@ -41,29 +41,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // using namespace PCore;
 namespace PCore {
   /**
-   * @typedef IntValue
-   * @brief Alias for the data type int64_t used to represent a compressed value.
-   *
-   * The `IntValue` type is an 64-bit integer that represents a compressed value of a time dependent parameter.
-   * For example this is used for ppg, acc, ecg values.
-   */
-  using IntValue = int64_t;
-
-  /**
    * @typedef IntValues
    * @brief Alias for a vector of type int64_t data's.
    *
    * The `IntValues` type is a vector of 64-bit integers that represents compressed values of a time dependent parameter.
    */
-  using IntValues = std::vector<IntValue>;
-
-  /**
-   * @typedef DoubleValue
-   * @brief Alias for the data type double used to represent a double value.
-   *
-   * The `DoubleValue` type is an double floating point value that represents a value of a time dependent parameter.
-   */
-  using DoubleValue = double;
+  using IntValues = std::vector<int64_t>;
 
   /**
    * @typedef DoubleValues
@@ -71,8 +54,7 @@ namespace PCore {
    *
    * The `DoubleValues` type is a vector of double floating point values that represents double values of a time dependent parameter.
    */
-  using DoubleValues = std::vector<DoubleValue>;
-
+  using DoubleValues = std::vector<double>;
 
 }  // namespace PCore
 #endif  // PCORE_CPP_COMPRESSEDVALUES_H
