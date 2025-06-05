@@ -43,7 +43,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace PCore {
-  using Timestamps = std::optional<std::variant<CompressedTimestamps, UnixTimestamps > >;
+  using Timestamps = std::optional<std::variant<CompressedTimestamps, UnixTimestamps > >; // todo CompressedTimestamps kann entfernt werden
 
   /**
    * @struct Data

@@ -50,32 +50,25 @@ TEST(DataCompressorTest, EmptyWithoutCompressorTest) {
 TEST(DataCompressorTest, EmptyWithCompressorTest) {
    Data data;
 
-   auto dataPb = std::make_unique<DataPb>();
-   DataCompressor::compress(dataPb.get(), data);
+   DataPb dataPb;
+   DataCompressor::compress(&dataPb, data);
 
-   EXPECT_TRUE(dataPb->has_metadata());
-   EXPECT_TRUE(dataPb->metadata().has_pcore_version());
-   EXPECT_EQ(dataPb->metadata().pcore_version().major(), PCORE_VERSION_MAJOR);
-   EXPECT_EQ(dataPb->metadata().pcore_version().minor(), PCORE_VERSION_MINOR);
-   EXPECT_EQ(dataPb->metadata().pcore_version().patch(), PCORE_VERSION_PATCH);
-   EXPECT_TRUE(dataPb->metadata().has_device());
-   EXPECT_TRUE(dataPb->metadata().device().has_firmware_version());
-   EXPECT_EQ(dataPb->metadata().device().firmware_version().major(), 0);
-   EXPECT_EQ(dataPb->metadata().device().firmware_version().minor(), 0);
-   EXPECT_EQ(dataPb->metadata().device().firmware_version().patch(), 0);
-   EXPECT_EQ(dataPb->metadata().device().name(), "");
-   EXPECT_EQ(dataPb->metadata().device().manufacturer(), "");
-   EXPECT_EQ(dataPb->metadata().device().id(), "");
-   EXPECT_FALSE(dataPb->has_compressed_timestamps_container());
-   EXPECT_EQ(dataPb->sensors().size(), 0);
+   EXPECT_TRUE(dataPb.has_metadata());
+   EXPECT_TRUE(dataPb.metadata().has_pcore_version());
+   EXPECT_EQ(dataPb.metadata().pcore_version().major(), PCORE_VERSION_MAJOR);
+   EXPECT_EQ(dataPb.metadata().pcore_version().minor(), PCORE_VERSION_MINOR);
+   EXPECT_EQ(dataPb.metadata().pcore_version().patch(), PCORE_VERSION_PATCH);
+   EXPECT_FALSE(dataPb.metadata().has_device());
+   EXPECT_FALSE(dataPb.has_compressed_timestamps_container());
+   EXPECT_EQ(dataPb.sensors().size(), 0);
 }
 
 TEST(DataCompressorTest, MissingUnixTimestampsTest) {
   Data data;
 
-  Sensor sensorPpgRed;
-  sensorPpgRed.values = IntValues{0,3,1,3,2};
-  data.sensors.push_back(sensorPpgRed);
+  Sensor sensor;
+  sensor.values = IntValues{0,3,1,3,2};
+  data.sensors.push_back(sensor);
 
   DataPb dataPb;
   EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
@@ -120,19 +113,19 @@ TEST(DataCompressorTest, DifferentNumberSensorMixedValuesTest) {
   Data data;
 
   data.timestamps = UnixTimestamps{1,2,3,4,5};
-  Sensor sensorPpgRed;
-  sensorPpgRed.values = DoubleValues {3,1,3,2,7};
-  data.sensors.push_back(sensorPpgRed);
-  Sensor sensorPpgGreen;
-  sensorPpgGreen.values = IntValues {3,1,3,2,7,6,4};
-  data.sensors.push_back(sensorPpgGreen);
+  Sensor sensorDouble;
+  sensorDouble.values = DoubleValues {3,1,3,2,7};
+  data.sensors.push_back(sensorDouble);
+  Sensor sensorInt;
+  sensorInt.values = IntValues {3,1,3,2,7,6,4};
+  data.sensors.push_back(sensorInt);
 
   DataPb dataPb;
   EXPECT_THROW(DataCompressor::compress(&dataPb, data), InvalidDataException);
 
 }
 
-TEST(DataCompressorTest, CompletTest) {
+TEST(DataCompressorTest, CompleteTest) {
 
   Data data;
 
@@ -298,4 +291,6 @@ TEST(DataCompressorTest, CompletTest) {
 
   EXPECT_THAT(dataPb.sensors(7).double_values_container().values(), ElementsAre(3.21274389,8.723849,400.782934,43.839240,64.34894));
 
+
+  // todo add ecg sensor
 }

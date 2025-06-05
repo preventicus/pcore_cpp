@@ -277,7 +277,7 @@ TEST(SensorCompressorTest, PositiveIntValuesMixedDerivationTest) {
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(1,1,1,-1,-1,-1));
 }
 
-TEST(SensorCompressorTest, MixedIntValuesmixedDerivationTest) {
+TEST(SensorCompressorTest, MixedIntValuesMixedDerivationTest) {
   Sensor sensor;
   sensor.values = IntValues {-3,-2,1,0,1,-2};
 
@@ -288,7 +288,7 @@ TEST(SensorCompressorTest, MixedIntValuesmixedDerivationTest) {
   EXPECT_THAT(sensorPb.int_values_container().values(), ElementsAre(-3,1,3,-1,1,-3));
 }
 
-TEST(SensorCompressorTest, MixedIntValuesmixedDerivationTest2) {
+TEST(SensorCompressorTest, MixedIntValuesMixedDerivationTest2) {
   Sensor sensor;
   sensor.values = IntValues {3,2,-1,0,-1,2};
 

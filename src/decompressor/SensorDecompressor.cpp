@@ -64,7 +64,7 @@ void SensorDecompressor::decompress(Sensor& sensor, const SensorPb& sensorPb) no
     const auto sizeValuesPb = valuesPb.size();
     IntValues values;
     values.resize(sizeValuesPb);
-    values[0] = valuesPb[0];
+    values[0] = valuesPb[0];  // todo überprüfen ob es hier zu einen buffer overflow kommen kann und fixen/unittest
     for (int i = 1; i < sizeValuesPb; i++) {  // int i, since protobuf works internally with int
       values[i] = valuesPb[i] + values[i-1];
     }

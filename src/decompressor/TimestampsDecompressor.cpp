@@ -31,7 +31,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include <numeric>
 #include "decompressor/TimestampsDecompressor.h"
 
 using namespace PCore;
@@ -41,12 +40,19 @@ void TimestampsDecompressor::decompress(UnixTimestamps& unixTimestamps, const Co
   const auto& outerSectionsDurationsInMsPb = compressedTimestampsContainerPb.outer_sections_durations_ms();
   const auto& innerSectionsDurationsInMsPb = compressedTimestampsContainerPb.inner_sections_durations_ms();
   const auto& sectionsSizesPb = compressedTimestampsContainerPb.sections_sizes();
-  const auto numberOfUnixTimestamps = std::accumulate(sectionsSizesPb.begin(), sectionsSizesPb.end(), static_cast<size_t>(0));
+
+  size_t numberOfUnixTimestamps = 0;
+  for (size_t i : sectionsSizesPb) {
+    numberOfUnixTimestamps += i;
+  }
+
   unixTimestamps.reserve(numberOfUnixTimestamps);
-  for (int i = 0; i < sectionsSizesPb.size(); i++) {  // int i, since protobuf works internally with int
+  for (int i = 0; i < sectionsSizesPb.size(); i++) { // int i, since protobuf works internally with int
     currentUnixTimestampInMsPb += outerSectionsDurationsInMsPb[i];
-    for (size_t j = 0; j < sectionsSizesPb[i]; j++) {
-      unixTimestamps.emplace_back(currentUnixTimestampInMsPb + j * innerSectionsDurationsInMsPb[i]);
+    const size_t sectionSizePb = sectionsSizesPb[i];
+    const auto innerSectionsDuration = innerSectionsDurationsInMsPb[i];
+    for (size_t j = 0; j < sectionSizePb; j++) {
+      unixTimestamps.push_back(currentUnixTimestampInMsPb + j * innerSectionsDuration);
     }
   }
 }

@@ -40,10 +40,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
   /**
-   * @class PcoreException
+   * @class Exception
    * @brief Base class for custom exceptions in the PCore namespace.
    */
-  class PcoreException : public std::exception {
+  class Exception : public std::exception {
    public:
     /**
      * @brief Get the error message associated with the exception.
@@ -53,10 +53,10 @@ namespace PCore {
 
    protected:
     /**
-     * @brief Construct a PcoreException with the given function name.
+     * @brief Construct a Exception with the given function name.
      * @param functionName The name of the function where the exception occurred.
      */
-    explicit PcoreException(std::string functionName) : functionName(std::move(functionName)), message() {}
+    explicit Exception(std::string functionName) : functionName(std::move(functionName)), message() {}
 
     const std::string functionName;
     std::string message;
@@ -69,14 +69,14 @@ namespace PCore {
    * The `InvalidDataException` class is used to indicate a situation where a function try to cast invalid value.
    * It includes a custom text message to provide additional details.
    */
-  class InvalidDataException : public PcoreException {
+  class InvalidDataException : public Exception {
    public:
     /**
      * @brief Construct a InvalidDataException with the given function name and variable name.
      * @param functionName The name of the function where the exception occurred.
      * @param variableName The name of the variable where the exception occurred.
      */
-    explicit InvalidDataException(const std::string& functionName, const std::string& variableName) noexcept : PcoreException(functionName), variableName(variableName) {
+    explicit InvalidDataException(const std::string& functionName, const std::string& variableName) noexcept : Exception(functionName), variableName(variableName) {
       message = "InvalidDataException: In " + functionName + " variable " + variableName + ".\n";
     }
 
@@ -91,14 +91,14 @@ namespace PCore {
    * The `WrongValueException` class is used to indicate a situation where a function receives an unexpected value.
    * It includes a custom text message to provide additional details.
    */
-  class WrongValueException : public PcoreException {
+  class WrongValueException : public Exception {
    public:
     /**
      * @brief Construct a WrongValueException with the given function name and custom text message.
      * @param functionName The name of the function where the exception occurred.
      * @param text The custom text message describing the unexpected value.
      */
-    explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
+    explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : Exception(functionName), text(text) {
       message = "Wrong Value: In " + functionName + ": " + text + "\n";
     }
 

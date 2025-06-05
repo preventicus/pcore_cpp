@@ -43,9 +43,9 @@ using namespace PCore;
 void DataDecompressor::decompress(Data& data, const DataPb& dataPb) {
   DataDecompressor::validate(dataPb);
 
-  Metadata metaData;
-  MetadataDecompressor::decompress(metaData, dataPb.metadata());
-  data.metadata = metaData;
+  Metadata metadata;
+  MetadataDecompressor::decompress(metadata, dataPb.metadata());
+  data.metadata = metadata;
 
   if (dataPb.has_compressed_timestamps_container()) {
     UnixTimestamps unixTimestamps;
