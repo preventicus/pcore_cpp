@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,24 +41,26 @@ namespace PCore {
   class DataCompressor {
    public:
     /**
-     * @brief Compress to the dataPb pointer.
+     * @brief Compresses complete data: metadata, timestamps and sensors.
      *
-     * This function compresses the given data into dataPb.
+     * The data is validated with Inspector::validateDecompressed before it is compressed.
      *
-     * @param dataPb The pointer to be compressed in.
-     * @param data The data to be compressed.
+     * @param data The decompressed data.
+     * @return The compressed data.
+     * @throws InvalidDataException If the data is structurally inconsistent (e.g. empty data or mismatching lengths).
+     * @throws WrongValueException If a single value is outside of its allowed range (e.g. a negative timestamp).
+     */
+    [[nodiscard]] static DataPb compress(const Data& data);
+
+    /**
+     * @brief Compresses complete data into dataPb, which is cleared first. See compress(const Data&).
+     * @param dataPb The protobuf message to write into.
+     * @param data The decompressed data.
+     * @throws InvalidDataException If the data is structurally inconsistent.
+     * @throws WrongValueException If a single value is outside of its allowed range.
      */
     static void compress(DataPb* dataPb, const Data& data);
-
-   private:
-    /**
-     * @brief Validate to the data reference.
-     *
-     * This function validate the given data.
-     *
-     * @param data The data to be validated.
-     */
-    static void validate(const Data& data);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_DATACOMPRESSOR_H

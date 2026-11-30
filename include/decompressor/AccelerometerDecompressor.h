@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,14 +41,12 @@ namespace PCore {
   class AccelerometerDecompressor {
    public:
     /**
-     * @brief Decompress to the accelerometer reference.
-     *
-     * This function decompresses the given accelerometerPb into accelerometer.
-     *
-     * @param accelerometer The reference to be decompressed in.
-     * @param accelerometerPb The accelerometerPb to be decompressed.
+     * @brief Reads an accelerometer (type and channel) from accelerometerPb.
+     * @param accelerometer The accelerometer to write into.
+     * @param accelerometerPb The protobuf message.
      */
     static void decompress(Accelerometer& accelerometer, const AccelerometerPb& accelerometerPb) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_ACCELEROMETERDECOMPRESSOR_H

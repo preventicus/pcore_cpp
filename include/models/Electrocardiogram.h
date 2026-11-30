@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,19 +34,19 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_ELECTROCARDIOGRAM_H
 #define PCORE_CPP_ELECTROCARDIOGRAM_H
 
-#include "MultipleOptionalVariants.h"
-
-using namespace PCore;
+#include "models/Channel.h"
 
 namespace PCore {
-  using Channel = uint32_t;
   /**
-   * @brief Represents an electrocardiogram sensor.
-   *
-   * Contains information about the channel of the electrocardiogram.
+   * @struct Electrocardiogram
+   * @brief An electrocardiogram sensor, identified by its channel (lead); valid range: 0..22 (inclusive).
    */
   struct Electrocardiogram {
     Channel channel = 0;
+
+    bool operator==(const Electrocardiogram& other) const noexcept { return channel == other.channel; }
+    bool operator!=(const Electrocardiogram& other) const noexcept { return !(*this == other); }
   };
 }  // namespace PCore
+
 #endif  // PCORE_CPP_ELECTROCARDIOGRAM_H

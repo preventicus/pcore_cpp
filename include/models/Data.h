@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,47 +34,26 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DATA_H
 #define PCORE_CPP_DATA_H
 
-#include "CompressedTimestamps.h"
-#include "Metadata.h"
-#include "MultipleOptionalVariants.h"
-#include "Sensor.h"
-#include "UnixTimestamp.h"
-
-using namespace PCore;
+#include <optional>
+#include "models/Metadata.h"
+#include "models/Sensor.h"
+#include "models/UnixTimestamp.h"
 
 namespace PCore {
-  using Timestamps = std::optional<std::variant<CompressedTimestamps, UnixTimestamps > >; // todo CompressedTimestamps kann entfernt werden
-
   /**
    * @struct Data
-   * @brief Represents data comprising of a metadata and timestamps object as well as a sensors array.
+   * @brief Decompressed data: optional metadata, the Unix timestamps and the sensors with one value per timestamp.
    *
-   * The Data struct is used to store and manipulate data. It consists of three components:
-   * - metadata: Represents the metadata information.
-   * - timestamps: Represents the timestamps information either as UnixTimestamps or as CompressedTimestamps
-   * - sensors: Represents all sensor objects which encapsulate the sensor data
-   *
-   * The metadata component provides timezone offset and software version information
+   * All sensors share the timestamps. Compressing requires at least one timestamp and at least one sensor.
    */
-  struct Data : private MultipleOptionalVariants {
-    Metadata metadata = {};
-    Timestamps timestamps = std::nullopt;
+  struct Data {
+    std::optional<Metadata> metadata = std::nullopt;
+    UnixTimestamps timestamps = {};
     Sensors sensors = {};
 
-    /**
-     * @brief Check if the Timestamps field holds a value of type T.
-     *
-     * This function checks if the Timestamps field of the Data struct holds a value
-     * and that value is of type T. If the Timestamps field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: CompressedTimestamps or UnixTimestamps
-     * @return true if the Timestamps field holds a value of type T, false otherwise.
-     */
-    template <typename T>
-    [[nodiscard]] bool timestampsHolds() const noexcept {
-      return holds<T>(timestamps);
-    }
+    bool operator==(const Data& other) const { return metadata == other.metadata && timestamps == other.timestamps && sensors == other.sensors; }
+    bool operator!=(const Data& other) const { return !(*this == other); }
   };
 }  // namespace PCore
+
 #endif  // PCORE_CPP_DATA_H

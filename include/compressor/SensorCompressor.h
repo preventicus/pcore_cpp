@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,21 +37,37 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Sensor.h"
 
-using namespace PCore;
-
 namespace PCore {
   class SensorCompressor {
    public:
     /**
-     * @brief Compress to the sensorPb pointer.
+     * @brief Writes a sensor into sensorPb: its sensor type and its compressed values.
      *
-     * This function compresses the given sensor into sensorPb.
+     * Integer values are delta encoded (CompressIntegerValues), double values are stored unchanged.
      *
-     * @param sensorPb The pointer to be compressed in.
-     * @param sensor The sensor to be compressed.
+     * @param sensorPb The protobuf message to write into.
+     * @param sensor The sensor.
      */
-    static void compress(SensorPb* sensorPb, const Sensor& sensor) noexcept;
+    static void compress(SensorPb* sensorPb, const Sensor& sensor);
+
+    /**
+     * @brief Implements the algorithm CompressIntegerValues of the pcore specification.
+     *
+     * The first value is stored as difference to zero, every other value as difference to its predecessor.
+     * The differences must fit into int64, which Inspector::validateDecompressed checks (rule 6); otherwise they wrap around.
+     *
+     * @param values The integer values.
+     * @return The differences.
+     */
+    [[nodiscard]] static IntValues compressIntValues(const IntValues& values) noexcept;
+
+    /**
+     * @brief Implements the algorithm CompressDoubleValues of the pcore specification: the values are stored unchanged.
+     * @param values The double values.
+     * @return A copy of the values.
+     */
+    [[nodiscard]] static DoubleValues compressDoubleValues(const DoubleValues& values);
   };
-}
+}  // namespace PCore
 
 #endif  // PCORE_CPP_SENSORCOMPRESSOR_H

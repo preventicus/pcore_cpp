@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -32,23 +32,19 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "compressor/MetadataCompressor.h"
-#include "Exceptions.h"
-#include "pcoreConfig.h"
+#include "PcoreVersion.h"
 #include "compressor/DeviceCompressor.h"
 #include "compressor/VersionCompressor.h"
 
 using namespace PCore;
 
-void MetadataCompressor::compress(MetadataPb* metadataPb, const Metadata& metadata) {
-  if (840 <= metadata.timezoneOffsetInMin || metadata.timezoneOffsetInMin <= -720) {
-    throw WrongValueException("MetadataCompressor::compress", "TimezoneOffset must be between -720 and 840");
+void MetadataCompressor::compress(MetadataPb* metadataPb, const std::optional<Metadata>& metadata) {
+  VersionCompressor::compress(metadataPb->mutable_pcore_version(), Version{PcoreVersion::major, PcoreVersion::minor, PcoreVersion::patch});
+  if (!metadata.has_value()) {
+    return;
   }
-  metadataPb->set_timezone_offset_min(metadata.timezoneOffsetInMin);
-
-  auto* versionPb = metadataPb->mutable_pcore_version();
-  Version version{PCORE_VERSION_MAJOR, PCORE_VERSION_MINOR, PCORE_VERSION_PATCH};
-  VersionCompressor::compress(versionPb, version);
-
-  auto* devicePb = metadataPb->mutable_device();
-  DeviceCompressor::compress(devicePb, metadata.device);
+  metadataPb->set_timezone_offset_min(metadata->timezoneOffsetInMin);
+  if (metadata->device.has_value()) {
+    DeviceCompressor::compress(metadataPb->mutable_device(), *metadata->device);
+  }
 }

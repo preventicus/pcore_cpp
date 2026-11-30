@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -32,53 +32,49 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "compressor/SensorCompressor.h"
-#include "Exceptions.h"
-#include "models/Values.h"
 #include "compressor/AccelerometerCompressor.h"
-#include "compressor/PhotoplethysmographCompressor.h"
 #include "compressor/ElectrocardiogramCompressor.h"
+#include "compressor/PhotoplethysmographCompressor.h"
 
 using namespace PCore;
 
-void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) noexcept {
-
+void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
   if (sensor.typeHolds<Photoplethysmograph>()) {
-    auto* photoplethysmographPb = sensorPb->mutable_photoplethysmograph();
-    PhotoplethysmographCompressor::compress(photoplethysmographPb, std::get<Photoplethysmograph>(*sensor.type));
+    PhotoplethysmographCompressor::compress(sensorPb->mutable_photoplethysmograph(), std::get<Photoplethysmograph>(*sensor.type));
   }
-
   if (sensor.typeHolds<Accelerometer>()) {
-    auto* accelerometerPb =sensorPb->mutable_accelerometer();
-    AccelerometerCompressor::compress(accelerometerPb, std::get<Accelerometer>(*sensor.type));
+    AccelerometerCompressor::compress(sensorPb->mutable_accelerometer(), std::get<Accelerometer>(*sensor.type));
   }
-
   if (sensor.typeHolds<Electrocardiogram>()) {
-    auto* electrocardiogramPb =sensorPb->mutable_electrocardiogram();
-    ElectrocardiogramCompressor::compress(electrocardiogramPb, std::get<Electrocardiogram>(*sensor.type));
+    ElectrocardiogramCompressor::compress(sensorPb->mutable_electrocardiogram(), std::get<Electrocardiogram>(*sensor.type));
   }
 
   if (sensor.valuesHolds<IntValues>()) {
-    const auto values = std::get<IntValues>(*sensor.values);
-    const auto sizeValues = values.size();
-    if (sizeValues == 0) {
-      return;
-    }
-    auto* intValuesContainerPb = sensorPb->mutable_int_values_container();
-    intValuesContainerPb->add_values(values[0]);
-    for (size_t i = 1; i < sizeValues; i++) {
-      const auto difference = values[i] - values[i - 1];
-      intValuesContainerPb->add_values(difference);
-    }
+    const auto compressedValues = SensorCompressor::compressIntValues(std::get<IntValues>(*sensor.values));
+    sensorPb->mutable_int_values_container()->mutable_values()->Add(compressedValues.begin(), compressedValues.end());
   }
-
   if (sensor.valuesHolds<DoubleValues>()) {
-    const auto values = std::get<DoubleValues>(*sensor.values);
-    if (values.empty()) {
-      return;
-    }
-    auto* doubleValuesContainerPb = sensorPb->mutable_double_values_container();
-    for (const auto doubleValue : values) {
-      doubleValuesContainerPb->add_values(doubleValue);
-    }
+    const auto& values = std::get<DoubleValues>(*sensor.values);
+    sensorPb->mutable_double_values_container()->mutable_values()->Add(values.begin(), values.end());
   }
+}
+
+IntValues SensorCompressor::compressIntValues(const IntValues& values) noexcept {
+  IntValues compressedValues;
+  if (values.empty()) {
+    return compressedValues;
+  }
+  compressedValues.reserve(values.size());
+  // CompressIntegerValues: the first value is stored as difference to zero
+  compressedValues.push_back(values[0]);
+  for (size_t i = 1; i < values.size(); i++) {
+    // calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behaviour
+    compressedValues.push_back(static_cast<int64_t>(static_cast<uint64_t>(values[i]) - static_cast<uint64_t>(values[i - 1])));
+  }
+  return compressedValues;
+}
+
+DoubleValues SensorCompressor::compressDoubleValues(const DoubleValues& values) {
+  // CompressDoubleValues: double values are stored unchanged
+  return values;
 }

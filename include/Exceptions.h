@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -36,75 +36,67 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <exception>
 #include <string>
-#include <utility>
 
 namespace PCore {
   /**
    * @class Exception
-   * @brief Base class for custom exceptions in the PCore namespace.
+   * @brief Base class of the exceptions that are thrown when data violates the pcore validation rules.
+   *
+   * The message has the form "<function name>: <message>".
    */
   class Exception : public std::exception {
    public:
     /**
-     * @brief Get the error message associated with the exception.
-     * @return The error message as a null-terminated character array.
+     * @brief Returns the message of the exception.
+     * @return The message as a null-terminated character array.
      */
     [[nodiscard]] const char* what() const noexcept final { return message.c_str(); }
 
+    /**
+     * @brief Returns the name of the function that threw the exception.
+     */
+    [[nodiscard]] const std::string& getFunctionName() const noexcept { return functionName; }
+
    protected:
     /**
-     * @brief Construct a Exception with the given function name.
-     * @param functionName The name of the function where the exception occurred.
+     * @brief Constructs an exception.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
      */
-    explicit Exception(std::string functionName) : functionName(std::move(functionName)), message() {}
+    Exception(const std::string& functionName, const std::string& message) : functionName(functionName), message(functionName + ": " + message) {}
 
-    const std::string functionName;
+   private:
+    std::string functionName;
     std::string message;
   };
 
   /**
    * @class InvalidDataException
-   * @brief Exception class for handling invalid cast errors.
-   *
-   * The `InvalidDataException` class is used to indicate a situation where a function try to cast invalid value.
-   * It includes a custom text message to provide additional details.
+   * @brief The data is structurally inconsistent (missing parts, mismatching lengths, timestamps that are not strictly increasing, ...).
    */
   class InvalidDataException : public Exception {
    public:
     /**
-     * @brief Construct a InvalidDataException with the given function name and variable name.
-     * @param functionName The name of the function where the exception occurred.
-     * @param variableName The name of the variable where the exception occurred.
+     * @brief Constructs an InvalidDataException.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
      */
-    explicit InvalidDataException(const std::string& functionName, const std::string& variableName) noexcept : Exception(functionName), variableName(variableName) {
-      message = "InvalidDataException: In " + functionName + " variable " + variableName + ".\n";
-    }
-
-   private:
-    const std::string variableName;
+    InvalidDataException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
   };
 
   /**
-   * @class PCore::WrongValueException
-   * @brief Exception thrown when a function receives an unexpected value.
-   *
-   * The `WrongValueException` class is used to indicate a situation where a function receives an unexpected value.
-   * It includes a custom text message to provide additional details.
+   * @class WrongValueException
+   * @brief A single value is outside of its allowed range.
    */
   class WrongValueException : public Exception {
    public:
     /**
-     * @brief Construct a WrongValueException with the given function name and custom text message.
-     * @param functionName The name of the function where the exception occurred.
-     * @param text The custom text message describing the unexpected value.
+     * @brief Constructs a WrongValueException.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
      */
-    explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : Exception(functionName), text(text) {
-      message = "Wrong Value: In " + functionName + ": " + text + "\n";
-    }
-
-   private:
-    const std::string text;
+    WrongValueException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
   };
-
 }  // namespace PCore
+
 #endif  // PCORE_CPP_EXCEPTIONS_H

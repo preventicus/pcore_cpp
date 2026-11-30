@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,21 +37,40 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Sensor.h"
 
-using namespace PCore;
-
 namespace PCore {
   class SensorDecompressor {
    public:
     /**
-     * @brief Decompress to the sensor reference.
-     *
-     * This function decompresses the given sensorPb into sensor.
-     *
-     * @param sensor The reference to be decompressed in.
-     * @param sensorPb The sensorPb to be decompressed.
+     * @brief Reads a sensor from sensorPb: its sensor type (if set) and its decompressed values.
+     * @param sensor The sensor to write into.
+     * @param sensorPb The protobuf message.
      */
-    static void decompress(Sensor& sensor, const SensorPb& sensorPb) noexcept;
+    static void decompress(Sensor& sensor, const SensorPb& sensorPb);
+
+    /**
+     * @brief Returns the sensor type of sensorPb, std::nullopt if it has none (files written before pcore 2.1.0).
+     * @param sensorPb The protobuf message.
+     * @return The sensor type.
+     */
+    [[nodiscard]] static SensorType decompressType(const SensorPb& sensorPb) noexcept;
+
+    /**
+     * @brief Implements the algorithm DecompressIntegerValues of the pcore specification: the cumulative sum of the differences, starting from zero.
+     *
+     * The sums must fit into int64, which Inspector::validateCompressed checks (rule 8); otherwise they wrap around.
+     *
+     * @param compressedValues The differences.
+     * @return The integer values.
+     */
+    [[nodiscard]] static IntValues decompressIntValues(const IntValues& compressedValues) noexcept;
+
+    /**
+     * @brief Implements the algorithm DecompressDoubleValues of the pcore specification: the values are returned unchanged.
+     * @param compressedValues The stored double values.
+     * @return A copy of the values.
+     */
+    [[nodiscard]] static DoubleValues decompressDoubleValues(const DoubleValues& compressedValues);
   };
-}
+}  // namespace PCore
 
 #endif  // PCORE_CPP_SENSORDECOMPRESSOR_H

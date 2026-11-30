@@ -1,8 +1,7 @@
 #[[
+Created by Jakob Glueck 2023
 
-Created by Steve Merschel 2025
-
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2023 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -30,5 +29,14 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
-add_subdirectory(file)
-add_subdirectory(inspector)
+
+ADD_LIBRARY(pcore_example_data STATIC ExampleData.cpp ExampleData.h)
+TARGET_INCLUDE_DIRECTORIES(pcore_example_data PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+TARGET_LINK_LIBRARIES(pcore_example_data PUBLIC libpcore_extern)
+
+FOREACH(EXAMPLE file inspector converter)
+    FILE(GLOB EXAMPLE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/${EXAMPLE}/*.cpp)
+    ADD_EXECUTABLE(pcore_${EXAMPLE}_example ${EXAMPLE_SOURCES})
+    TARGET_LINK_LIBRARIES(pcore_${EXAMPLE}_example PRIVATE pcore_example_data)
+    SET_TARGET_PROPERTIES(pcore_${EXAMPLE}_example PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+ENDFOREACH()

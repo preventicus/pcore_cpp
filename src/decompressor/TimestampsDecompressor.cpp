@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -35,24 +35,33 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void TimestampsDecompressor::decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
-  auto currentUnixTimestampInMsPb = compressedTimestampsContainerPb.first_unix_timestamp_ms();
-  const auto& outerSectionsDurationsInMsPb = compressedTimestampsContainerPb.outer_sections_durations_ms();
-  const auto& innerSectionsDurationsInMsPb = compressedTimestampsContainerPb.inner_sections_durations_ms();
-  const auto& sectionsSizesPb = compressedTimestampsContainerPb.sections_sizes();
+UnixTimestamps TimestampsDecompressor::decompress(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) {
+  UnixTimestamps unixTimestamps;
+  TimestampsDecompressor::decompress(unixTimestamps, compressedTimestampsContainerPb);
+  return unixTimestamps;
+}
 
-  size_t numberOfUnixTimestamps = 0;
-  for (size_t i : sectionsSizesPb) {
-    numberOfUnixTimestamps += i;
+void TimestampsDecompressor::decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) {
+  const auto& outerSectionsDurationsInMs = compressedTimestampsContainerPb.outer_sections_durations_ms();
+  const auto& innerSectionsDurationsInMs = compressedTimestampsContainerPb.inner_sections_durations_ms();
+  const auto& sectionsSizes = compressedTimestampsContainerPb.sections_sizes();
+
+  // 64-bit sums: in 32 bit, the sum of manipulated sections sizes could wrap around
+  uint64_t numberOfUnixTimestamps = 0;
+  for (const uint32_t sectionSize : sectionsSizes) {
+    numberOfUnixTimestamps += sectionSize;
   }
-
+  unixTimestamps.clear();
   unixTimestamps.reserve(numberOfUnixTimestamps);
-  for (int i = 0; i < sectionsSizesPb.size(); i++) { // int i, since protobuf works internally with int
-    currentUnixTimestampInMsPb += outerSectionsDurationsInMsPb[i];
-    const size_t sectionSizePb = sectionsSizesPb[i];
-    const auto innerSectionsDuration = innerSectionsDurationsInMsPb[i];
-    for (size_t j = 0; j < sectionSizePb; j++) {
-      unixTimestamps.push_back(currentUnixTimestampInMsPb + j * innerSectionsDuration);
+
+  // Calculated unsigned: the validation guarantees that every timestamp fits into int64.
+  uint64_t currentUnixTimestampInMs = compressedTimestampsContainerPb.first_unix_timestamp_ms();
+  for (int i = 0; i < sectionsSizes.size(); i++) {  // int i, since protobuf works internally with int
+    currentUnixTimestampInMs += outerSectionsDurationsInMs[i];
+    const uint64_t sectionSize = sectionsSizes[i];
+    const uint64_t innerSectionDurationInMs = innerSectionsDurationsInMs[i];
+    for (uint64_t j = 0; j < sectionSize; j++) {
+      unixTimestamps.push_back(static_cast<UnixTimestamp>(currentUnixTimestampInMs + j * innerSectionDurationInMs));
     }
   }
 }

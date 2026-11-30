@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,14 +41,12 @@ namespace PCore {
   class AccelerometerCompressor {
    public:
     /**
-     * @brief Compress to the accelerometerPb pointer.
-     *
-     * This function compresses the given Accelerometers into accelerometerPb.
-     *
-     * @param accelerometerPb The pointer to be compressed in.
-     * @param accelerometer The Accelerometers to be compressed.
+     * @brief Writes an accelerometer (type and channel) into accelerometerPb.
+     * @param accelerometerPb The protobuf message to write into.
+     * @param accelerometer The accelerometer.
      */
     static void compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_ACCELEROMETERCOMPRESSOR_H

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,40 +34,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_METADATA_H
 #define PCORE_CPP_METADATA_H
 
-#include "Version.h"
-#include "Device.h"
+#include <cstdint>
 #include <optional>
-
-using namespace PCore;
+#include "models/Device.h"
+#include "models/Version.h"
 
 namespace PCore {
-
   /**
    * @typedef TimezoneOffset
-   * @brief Alias for the data type int32_t used to represent the timezone offset in minutes.
+   * @brief Offset of the local time of the recording to UTC in minutes, e.g. 60 for UTC+01:00 and -300 for UTC-05:00.
    *
-   * The `TimezoneOffset` type is an 32-bit integer that represents the timezone offset in minutes.
-   * The value can only between -720 and 840.
+   * Valid values are between -720 and 840 (inclusive). The offset does not modify the stored timestamps.
    */
   using TimezoneOffset = int32_t;
 
   /**
    * @struct Metadata
-   * @brief Represents a metadata containing timezone offset and software version information, as well as information about the device.
+   * @brief The global data of a Data message.
    *
-   * The Metadata struct is used to store and manipulate metadata information. It has three components:
-   * - timezoneOffsetInMin: Represents the timezone offset in minutes from UTC.
-   * - pcoreVersion: Represents the software version.
-   * - device: Represents the device information.
-   *
-   * The timezoneOffsetInMin component is represented as a signed 32-bit integer.
-   * The pcoreVersion component is represented as a struct of type Version.
-   * The device component is represented as a struct of type Device.
+   * - timezoneOffsetInMin: The timezone offset of the recording in minutes.
+   * - pcoreVersion: The version of the pcore specification. When compressing, it is always set to PcoreVersion.
+   * - device: The device that recorded the data, if known.
    */
   struct Metadata {
     TimezoneOffset timezoneOffsetInMin = 0;
     std::optional<Version> pcoreVersion = std::nullopt;
-    Device device = {};
+    std::optional<Device> device = std::nullopt;
+
+    bool operator==(const Metadata& other) const { return timezoneOffsetInMin == other.timezoneOffsetInMin && pcoreVersion == other.pcoreVersion && device == other.device; }
+    bool operator!=(const Metadata& other) const { return !(*this == other); }
   };
 }  // namespace PCore
 

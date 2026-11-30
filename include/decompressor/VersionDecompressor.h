@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,14 +41,12 @@ namespace PCore {
   class VersionDecompressor {
    public:
     /**
-     * @brief Decompress to the version reference.
-     *
-     * This function decompresses the given versionPb into version.
-     *
-     * @param version The reference to be decompressed in.
-     * @param versionPb The versionPb to be decompressed.
+     * @brief Reads a version from versionPb.
+     * @param version The version to write into.
+     * @param versionPb The protobuf message.
      */
     static void decompress(Version& version, const VersionPb& versionPb) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_VERSIONDECOMPRESSOR_H

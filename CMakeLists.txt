@@ -29,124 +29,102 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
-# Minimum required version
-CMAKE_MINIMUM_REQUIRED(VERSION 3.12.0)
 
-# TODO with first release: Receive the current version from git
-#EXECUTE_PROCESS(COMMAND git describe --tags
-#    OUTPUT_VARIABLE GIT_TAG_VERSION
-#    OUTPUT_STRIP_TRAILING_WHITESPACE
-# )
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\1" PCORE_MAJOR_VERSION_GIT ${GIT_TAG_VERSION})
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\2" PCORE_MINOR_VERSION_GIT ${GIT_TAG_VERSION})
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\3" PCORE_PATCH_VERSION_GIT ${GIT_TAG_VERSION})
-# Write default version numbers. Values can be overwritten on command line.
-#SET(PCORE_MAJOR_VERSION "${PCORE_MAJOR_VERSION_GIT}" CACHE STRING "pcore major version")
-#SET(PCORE_MINOR_VERSION "${PCORE_MINOR_VERSION_GIT}" CACHE STRING "pcore minor version")
-#SET(PCORE_PATCH_VERSION "${PCORE_PATCH_VERSION_GIT}" CACHE STRING "pcore patch version")
-#SET(PCORE_PRE_RELEASE_VERSION "" CACHE STRING "pcore pre-release version")
+CMAKE_MINIMUM_REQUIRED(VERSION 3.14)
 
-SET(PCORE_MAJOR_VERSION "0" CACHE STRING "pcore major version")
-SET(PCORE_MINOR_VERSION "0" CACHE STRING "pcore minor version")
-SET(PCORE_PATCH_VERSION "1" CACHE STRING "pcore patch version")
+# Version of this library (not of the pcore specification, see .pcore-version).
+# The values can be overwritten on the command line.
+SET(PCORE_MAJOR_VERSION "0" CACHE STRING "pcore_cpp major version")
+SET(PCORE_MINOR_VERSION "0" CACHE STRING "pcore_cpp minor version")
+SET(PCORE_PATCH_VERSION "1" CACHE STRING "pcore_cpp patch version")
 STRING(CONCAT PCORE_VERSION "${PCORE_MAJOR_VERSION}.${PCORE_MINOR_VERSION}.${PCORE_PATCH_VERSION}")
 
-# Set project title
-PROJECT(pcore_cpp VERSION "${PCORE_VERSION}")
-CONFIGURE_FILE(configure/pcoreConfig.h.in include/pcoreConfig.h)
+PROJECT(pcore_cpp VERSION "${PCORE_VERSION}" LANGUAGES CXX)
 
-SET(CMAKE_CXX_FLAGS "-g -Wall")
 SET(CMAKE_CXX_STANDARD 17)
-
-INCLUDE_DIRECTORIES(${COMMON_INCLUDES})
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall")
 
 INCLUDE(FetchContent)
 
-# TODO entfernen jsoncpp
-FETCHCONTENT_DECLARE(
-        jsoncpp
-        GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
-        GIT_TAG        1.9.5
-)
-FETCHCONTENT_MAKEAVAILABLE(jsoncpp)
+#[[
+  pcore specification
 
-#Build Protobuf
+  The tag of github.com/preventicus/pcore that this library implements is named in .pcore-version.
+  The proto file is compiled from that tag, and the spec test cases (unittest/**/*.json) are read from it.
+]]
+FILE(STRINGS ${PROJECT_SOURCE_DIR}/.pcore-version PCORE_SPEC_TAG LIMIT_COUNT 1)
+STRING(STRIP "${PCORE_SPEC_TAG}" PCORE_SPEC_TAG)
+IF(NOT PCORE_SPEC_TAG MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+    MESSAGE(FATAL_ERROR ".pcore-version must contain a tag of the form vMAJOR.MINOR.PATCH, but contains '${PCORE_SPEC_TAG}'")
+ENDIF()
+SET(PCORE_SPEC_VERSION_MAJOR ${CMAKE_MATCH_1})
+SET(PCORE_SPEC_VERSION_MINOR ${CMAKE_MATCH_2})
+SET(PCORE_SPEC_VERSION_PATCH ${CMAKE_MATCH_3})
+MESSAGE(STATUS "pcore specification: ${PCORE_SPEC_TAG}")
+
+FETCHCONTENT_DECLARE(
+        pcore
+        GIT_REPOSITORY https://github.com/preventicus/pcore.git
+        GIT_TAG        ${PCORE_SPEC_TAG}
+        GIT_SHALLOW    TRUE
+)
+FETCHCONTENT_MAKEAVAILABLE(pcore)
+
+#[[
+  Protobuf
+
+  Built from the submodule external/google-protobuf into the build directory when configuring.
+]]
 SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
 SET(PROTOBUF_ROOT_BUILD ${PROJECT_BINARY_DIR}/google/protobuf_build)
-set(ENV{CMAKE_EXECUTABLE} ${CMAKE_COMMAND})
+SET(ENV{CMAKE_EXECUTABLE} ${CMAKE_COMMAND})
 EXECUTE_PROCESS(
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
-    COMMAND ./INSTALL_PROTOBUF.sh  ${PROJECT_SOURCE_DIR}/external/google-protobuf/ ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD}
+    COMMAND ./INSTALL_PROTOBUF.sh ${PROJECT_SOURCE_DIR}/external/google-protobuf/ ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD}
     RESULT_VARIABLE INSTALL_PROTOBUF_RESULT
     OUTPUT_VARIABLE INSTALL_PROTOBUF_OUTPUT
     ERROR_VARIABLE INSTALL_PROTOBUF_ERROR
 )
+IF(NOT INSTALL_PROTOBUF_RESULT EQUAL 0)
+    MESSAGE(FATAL_ERROR "INSTALL_PROTOBUF.sh failed with error: ${INSTALL_PROTOBUF_ERROR}")
+ENDIF()
 
-if(NOT INSTALL_PROTOBUF_RESULT EQUAL 0)
-    message(FATAL_ERROR "INSTALL_PROTOBUF.sh failed with error: ${INSTALL_PROTOBUF_ERROR}")
-else()
-    message(STATUS "INSTALL_PROTOBUF.sh completed successfully.")
-    message(STATUS "Output: ${INSTALL_PROTOBUF_OUTPUT}")
-endif()
+FIND_PACKAGE(Protobuf CONFIG REQUIRED PATHS ${PROTOBUF_ROOT} NO_DEFAULT_PATH)
+MESSAGE(STATUS "Protobuf version: ${Protobuf_VERSION}")
+SET(PROTOC_EXECUTABLE ${PROTOBUF_ROOT}/bin/protoc)
 
-#Include Protobuf
-LIST(APPEND CMAKE_PREFIX_PATH ${PROTOBUF_ROOT}) 
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-config.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-module.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-options.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-targets.cmake)
+#[[
+  Generated code
 
-INCLUDE(FindProtobuf)
-FIND_PACKAGE(Protobuf REQUIRED PATHS ${PROTOBUF_ROOT}/bin/lib/cmake/protobuf )
-
-if ( Protobuf_FOUND )
-    MESSAGE( STATUS "Protobuf version : ${Protobuf_VERSION}" )
-    MESSAGE( STATUS "Protobuf include path : ${Protobuf_INCLUDE_DIRS}" )
-    MESSAGE( STATUS "Protobuf libraries : ${Protobuf_LIBRARIES}" )
-    MESSAGE( STATUS "Protobuf compiler libraries : ${Protobuf_PROTOC_LIBRARIES}")
-    MESSAGE( STATUS "Protobuf lite libraries : ${Protobuf_LITE_LIBRARIES}")
-else()
-    MESSAGE( WARNING "Protobuf package not found -> specify search path via PROTOBUF_ROOT variable")
-endif()
-
-#Load Pcore-Definition-Files
-FETCHCONTENT_DECLARE(
-        pcore
-        GIT_REPOSITORY https://github.com/preventicus/pcore.git
-        GIT_TAG        main
+  pcore.pb.h/.cc and PcoreVersion.h are generated into the build directory, never into the source tree.
+]]
+SET(PCORE_GENERATED_DIR ${PROJECT_BINARY_DIR}/generated/pcore)
+FILE(MAKE_DIRECTORY ${PCORE_GENERATED_DIR})
+SET(PCORE_PROTO_DIR ${pcore_SOURCE_DIR}/protobuf_definitions)
+EXECUTE_PROCESS(
+        COMMAND ${PROTOC_EXECUTABLE} --proto_path=${PCORE_PROTO_DIR} --cpp_out=${PCORE_GENERATED_DIR} ${PCORE_PROTO_DIR}/pcore.proto
+        RESULT_VARIABLE PROTOC_RESULT
+        ERROR_VARIABLE PROTOC_ERROR
 )
-FETCHCONTENT_MAKEAVAILABLE(pcore)
+IF(NOT PROTOC_RESULT EQUAL 0)
+    MESSAGE(FATAL_ERROR "protoc failed with error: ${PROTOC_ERROR}")
+ENDIF()
+CONFIGURE_FILE(configure/PcoreVersion.h.in ${PCORE_GENERATED_DIR}/PcoreVersion.h @ONLY)
 
-#Generate Protopuf Files
-FILE(TO_NATIVE_PATH ${CMAKE_CURRENT_BINARY_DIR}/_deps/pcore-src/protobuf_definitions/ PROTOMODEL_PATH)
-FILE(TO_NATIVE_PATH ${PROJECT_SOURCE_DIR}/generated/pcore PROTOBINDING_PATH)
-FILE(MAKE_DIRECTORY ${PROTOBINDING_PATH})
-
-FILE(GLOB DATAMODEL_PROTOS ${PROTOMODEL_PATH}*.proto)
-
-FOREACH(PROTO_FILE ${DATAMODEL_PROTOS})
-    FILE(TO_NATIVE_PATH ${PROTO_FILE} PROTO_FILE_NATIVE)
-    EXECUTE_PROCESS(
-            COMMAND ${PROTOBUF_PROTOC_EXECUTABLE}
-            --proto_path=${PROTOMODEL_PATH}
-            --cpp_out=${PROTOBINDING_PATH}
-            ${PROTO_FILE_NATIVE}
-            RESULT_VARIABLE PROTOC_RESULT
-            ERROR_VARIABLE PROTOC_ERROR
-    )
-
-    if(NOT PROTOC_RESULT EQUAL 0)
-        message(FATAL_ERROR "protoc failed with error: ${PROTOC_ERROR}")
-    else()
-        message(STATUS "protoc completed successfully for : ${PROTO_FILE}")
-    endif()
-ENDFOREACH(PROTO_FILE)
-
-LIST(APPEND CMAKE_PREFIX_PATH ${PROTO_ROOT})
+#[[
+  JSON library, used by the Converter and by the spec tests
+]]
+FETCHCONTENT_DECLARE(
+        nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FETCHCONTENT_MAKEAVAILABLE(nlohmann_json)
 
 ADD_SUBDIRECTORY(src)
 
 ENABLE_TESTING()
 ADD_SUBDIRECTORY(test)
-ADD_SUBDIRECTORY(tools)
 ADD_SUBDIRECTORY(examples)

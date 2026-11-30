@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,33 +34,52 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_PHOTOPLETHYSMOGRAPH_H
 #define PCORE_CPP_PHOTOPLETHYSMOGRAPH_H
 
-#include <vector>
-#include "MultipleOptionalVariants.h"
-#include "pcore.pb.h"
-
-using namespace PCore;
+#include <cstdint>
+#include <optional>
+#include <variant>
+#include "ProtoBufDefinitions.h"
+#include "models/Channel.h"
+#include "models/OptionalVariant.h"
 
 namespace PCore {
+  /**
+   * @typedef Color
+   * @brief The protobuf enum Data.Sensor.Photoplethysmograph.Color: the color channel of a camera-based PPG.
+   */
   using Color = com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color;
+
+  /**
+   * @typedef Wavelength
+   * @brief The wavelength of the LED of an LED-based PPG in nanometers; valid range: 350..1000 (inclusive).
+   */
   using Wavelength = uint32_t;
+
+  /**
+   * @typedef Light
+   * @brief The light of a photoplethysmograph: a wavelength (LED-based) or a color (camera-based). It must be set.
+   */
   using Light = std::optional<std::variant<Wavelength, Color> >;
-  struct Photoplethysmograph : private MultipleOptionalVariants {
+
+  /**
+   * @struct Photoplethysmograph
+   * @brief A photoplethysmograph sensor, identified by its light and its channel.
+   */
+  struct Photoplethysmograph {
     Light light = std::nullopt;
+    Channel channel = 0;
 
     /**
-     * @brief Check if the Light field holds a value of type T.
-     *
-     * This function checks if the Light field of the Photoplethysmograph struct holds a value
-     * and that value is of type T. If the Light field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: Wavelength or Color
-     * @return true if the Light field holds a value of type T, false otherwise.
+     * @brief Checks whether the light holds a value of type T.
+     * @tparam T Wavelength or Color.
+     * @return true if the light is set and of type T, false otherwise.
      */
     template <typename T>
     [[nodiscard]] bool lightHolds() const noexcept {
       return holds<T>(light);
     }
+
+    bool operator==(const Photoplethysmograph& other) const noexcept { return light == other.light && channel == other.channel; }
+    bool operator!=(const Photoplethysmograph& other) const noexcept { return !(*this == other); }
   };
 }  // namespace PCore
 

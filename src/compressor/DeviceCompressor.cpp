@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -36,10 +36,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-void DeviceCompressor::compress(DevicePb* devicePb, const Device& device) noexcept {
+void DeviceCompressor::compress(DevicePb* devicePb, const Device& device) {
   devicePb->set_name(device.name);
   devicePb->set_manufacturer(device.manufacturer);
   devicePb->set_id(device.id);
-  auto* versionPb = devicePb->mutable_firmware_version();
-  VersionCompressor::compress(versionPb, device.firmwareVersion);
+  if (device.firmwareVersion.has_value()) {
+    VersionCompressor::compress(devicePb->mutable_firmware_version(), *device.firmwareVersion);
+  }
 }

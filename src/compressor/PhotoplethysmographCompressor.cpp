@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -39,8 +39,8 @@ void PhotoplethysmographCompressor::compress(PhotoplethysmographPb* photoplethys
   if (photoplethysmograph.lightHolds<Wavelength>()) {
     photoplethysmographPb->set_wavelength_nm(std::get<Wavelength>(*photoplethysmograph.light));
   }
-
   if (photoplethysmograph.lightHolds<Color>()) {
     photoplethysmographPb->set_color(std::get<Color>(*photoplethysmograph.light));
   }
+  photoplethysmographPb->set_channel(photoplethysmograph.channel);
 }

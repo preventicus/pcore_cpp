@@ -13,7 +13,6 @@ style-job:
       else
         exit 0
       fi
-    - ...
 
 test-job:
   stage: build

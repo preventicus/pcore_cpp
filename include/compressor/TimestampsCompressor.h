@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,31 +37,41 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/CompressedTimestamps.h"
 #include "models/SectionIdxs.h"
+#include "models/UnixTimestamp.h"
 
 namespace PCore {
   class TimestampsCompressor {
    public:
     /**
-     * @brief Compress to the compressedTimestampsContainerPb pointer.
+     * @brief Compresses Unix timestamps into compressedTimestampsContainerPb.
      *
-     * This function compresses the given unixTimestamps into compressedTimestampsContainerPb.
+     * The timestamps must be valid according to Inspector::validateDecompressed (strictly increasing, not negative,
+     * durations that fit into uint32).
      *
-     * @param compressedTimestampsContainerPb The pointer to be compressed in.
-     * @param unixTimestamps The unixTimestamps to be compressed.
+     * @param compressedTimestampsContainerPb The protobuf message to write into.
+     * @param unixTimestamps The strictly increasing Unix timestamps in milliseconds.
      */
-    static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) noexcept;
+    static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);
 
-   private:
     /**
-     * @brief Finds the section indexes in the given unixTimestampsInMs object.
+     * @brief Implements the algorithm CompressTimestamps of the pcore specification.
      *
-     * This function finds the section indexes in the given unixTimestampsInMs object and returns them as a SectionIdxs object.
+     * The timestamps are split into sections with a constant duration between consecutive timestamps. For each section its size,
+     * its inner section duration and its outer section duration (distance to the start of the previous section, 0 for the first
+     * section) are calculated with 64-bit integers, so that the validation can check whether they fit into uint32.
      *
-     * @param unixTimestampsInMs The unixTimestampsInMs object to find section indexes for.
-     * @return A SectionIdxs object containing the section indexes.
+     * @param unixTimestamps The strictly increasing Unix timestamps in milliseconds.
+     * @return The compressed timestamps; empty for empty input.
      */
-    [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) noexcept;
+    [[nodiscard]] static CompressedTimestamps compress(const UnixTimestamps& unixTimestamps);
 
+    /**
+     * @brief Implements the algorithm FindSectionIndices of the pcore specification.
+     * @param unixTimestampsInMs The strictly increasing Unix timestamps in milliseconds.
+     * @return The indices of the timestamps at which a new section starts; empty for empty input.
+     */
+    [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestampsInMs);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_TIMESTAMPSCOMPRESSOR_H

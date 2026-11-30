@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,37 +34,22 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_COMPRESSED_TIMESTAMPS_H
 #define PCORE_CPP_COMPRESSED_TIMESTAMPS_H
 
-#include "Durations.h"
-#include "UnixTimestamp.h"
-
-using namespace PCore;
+#include <cstdint>
+#include <vector>
+#include "models/UnixTimestamp.h"
 
 namespace PCore {
-
-  /**
-   * @typedef SectionsSizes
-   * @brief Alias for a vector of type size_t data's.
-   *
-   * The `SectionsSizes` type is a vector of size_t that represents the sizes of a section.
-   */
-  using SectionsSizes = std::vector<size_t>;
-
-
   /**
    * @struct CompressedTimestamps
-   * @brief Represents a structure for storing compressed Timestamps.
+   * @brief The result of the algorithm CompressTimestamps before it is written into a CompressedTimestampsContainer.
    *
-   * This structure contains the following members:
-   * - firstUnixTimestampInMs: The first Unix timestamp in milliseconds.
-   * - outerSectionsDurationsInMs: The Duration between outer sections in milliseconds.
-   * - innerSectionsDurationsInMs: The Duration between inner sections in milliseconds.
-   * - SectionsSizes: The size of sections.
+   * The durations are 64-bit integers, so that the validation can check that they fit into the uint32 fields of the container.
    */
   struct CompressedTimestamps {
     UnixTimestamp firstUnixTimestampInMs = 0;
-    Durations outerSectionsDurationsInMs = {};
-    Durations innerSectionsDurationsInMs = {};
-    SectionsSizes sectionsSizes = {};
+    std::vector<int64_t> outerSectionsDurationsInMs = {};
+    std::vector<int64_t> innerSectionsDurationsInMs = {};
+    std::vector<uint64_t> sectionsSizes = {};
   };
 }  // namespace PCore
 

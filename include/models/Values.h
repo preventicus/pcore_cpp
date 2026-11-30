@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,30 +31,32 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_COMPRESSEDVALUES_H
-#define PCORE_CPP_COMPRESSEDVALUES_H
+#ifndef PCORE_CPP_VALUES_H
+#define PCORE_CPP_VALUES_H
 
-#include <vector>
-#include <variant>
+#include <cstdint>
 #include <optional>
+#include <variant>
+#include <vector>
 
-// using namespace PCore;
 namespace PCore {
   /**
    * @typedef IntValues
-   * @brief Alias for a vector of type int64_t data's.
-   *
-   * The `IntValues` type is a vector of 64-bit integers that represents compressed values of a time dependent parameter.
+   * @brief Integer values of a sensor (stored as differences in the IntValuesContainer).
    */
   using IntValues = std::vector<int64_t>;
 
   /**
    * @typedef DoubleValues
-   * @brief Alias for a vector of type double data's.
-   *
-   * The `DoubleValues` type is a vector of double floating point values that represents double values of a time dependent parameter.
+   * @brief Floating-point values of a sensor (stored unchanged in the DoubleValuesContainer); they must be finite.
    */
   using DoubleValues = std::vector<double>;
 
+  /**
+   * @typedef Values
+   * @brief The values of a sensor: integer or double values.
+   */
+  using Values = std::optional<std::variant<IntValues, DoubleValues> >;
 }  // namespace PCore
-#endif  // PCORE_CPP_COMPRESSEDVALUES_H
+
+#endif  // PCORE_CPP_VALUES_H

@@ -1,0 +1,208 @@
+/*
+
+Created by Steve Merschel 2026
+
+Copyright © 2026 PREVENTICUS GmbH
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+*/
+
+#include "spec/SpecTestCase.h"
+#include <google/protobuf/util/json_util.h>
+#include <gtest/gtest.h>
+#include <fstream>
+#include "Exceptions.h"
+#include "decompressor/SensorDecompressor.h"
+
+using namespace PCore;
+using json = nlohmann::json;
+
+namespace SpecTest {
+  namespace {
+    const std::vector<std::string> SENSOR_TYPE_KEYS = {"photoplethysmograph", "accelerometer", "electrocardiogram"};
+
+    // A sensor of the test format: its sensor type (as protobuf message, may be unset) and its values
+    struct SpecSensor {
+      SensorPb typePb;
+      Values values;
+    };
+
+    // Reads the sensor type of an entry of "sensors", given in the protobuf JSON mapping, with the protobuf JSON parser
+    SensorPb parseSensorType(const json& entry) {
+      json typeJson = json::object();
+      for (const auto& key : SENSOR_TYPE_KEYS) {
+        if (entry.contains(key)) {
+          typeJson[key] = entry[key];
+        }
+      }
+      SensorPb sensorPb;
+      const auto status = google::protobuf::util::JsonStringToMessage(typeJson.dump(), &sensorPb);
+      if (!status.ok()) {
+        throw std::runtime_error("Sensor type of spec test case cannot be parsed: " + status.ToString());
+      }
+      return sensorPb;
+    }
+
+    Values parseValues(const json& entry) {
+      if (entry.contains("int_values")) {
+        return entry["int_values"].get<IntValues>();
+      }
+      if (entry.contains("double_values")) {
+        return entry["double_values"].get<DoubleValues>();
+      }
+      return std::nullopt;
+    }
+
+    /*
+     * Returns the sensors of a test case: either listed explicitly with "sensors", or given as "int_values" / "double_values",
+     * each describing one sensor with a type that is valid and unique within the test (here: an ECG with its own channel).
+     */
+    std::vector<SpecSensor> parseSensors(const json& json) {
+      std::vector<SpecSensor> sensors;
+      if (json.contains("sensors")) {
+        for (const auto& entry : json["sensors"]) {
+          sensors.push_back({parseSensorType(entry), parseValues(entry)});
+        }
+        return sensors;
+      }
+      Channel channel = 0;
+      for (const auto* key : {"int_values", "double_values"}) {
+        if (json.contains(key)) {
+          SpecSensor sensor;
+          sensor.typePb.mutable_electrocardiogram()->set_channel(channel++);
+          sensor.values = parseValues({{key, json[key]}});
+          sensors.push_back(sensor);
+        }
+      }
+      return sensors;
+    }
+
+    std::string readFile(const std::string& path) {
+      std::ifstream stream(path);
+      if (!stream) {
+        throw std::runtime_error("Spec test file cannot be read: " + path);
+      }
+      return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+    }
+  }  // namespace
+
+  void PrintTo(const SpecTestCase& testCase, std::ostream* os) {
+    *os << testCase.file << ": " << testCase.name << " (" << testCase.purpose << ")";
+  }
+
+  std::vector<SpecTestCase> load(const std::string& file, const std::string& operation) {
+    const auto content = json::parse(readFile(std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + file));
+    std::vector<SpecTestCase> testCases;
+    for (const auto& test : content.at("tests")) {
+      if (test.at("operation") != operation) {
+        continue;
+      }
+      SpecTestCase testCase;
+      testCase.file = file;
+      testCase.name = test.at("name");
+      testCase.operation = operation;
+      testCase.purpose = test.value("purpose", "");
+      testCase.input = test.at("input");
+      if (test.contains("expected")) {
+        testCase.expected = test["expected"];
+      }
+      if (test.contains("expected_error")) {
+        testCase.expectedError = test["expected_error"].is_null() ? std::optional<std::string>() : std::optional<std::string>(test["expected_error"].get<std::string>());
+      }
+      testCases.push_back(testCase);
+    }
+    if (testCases.empty()) {
+      throw std::runtime_error("No spec test cases with operation " + operation + " in " + file);
+    }
+    return testCases;
+  }
+
+  std::string testName(const testing::TestParamInfo<SpecTestCase>& info) {
+    return info.param.name;
+  }
+
+  Data toData(const json& json) {
+    Data data;
+    if (json.contains("timezone_offset_min")) {
+      data.metadata = Metadata{json["timezone_offset_min"].get<TimezoneOffset>()};
+    }
+    if (json.contains("unix_timestamps")) {
+      data.timestamps = json["unix_timestamps"].get<UnixTimestamps>();
+    }
+    for (const auto& specSensor : parseSensors(json)) {
+      data.sensors.push_back({specSensor.values, SensorDecompressor::decompressType(specSensor.typePb)});
+    }
+    return data;
+  }
+
+  DataPb toDataPb(const json& json) {
+    DataPb dataPb;
+    if (json.contains("timezone_offset_min")) {
+      dataPb.mutable_metadata()->set_timezone_offset_min(json["timezone_offset_min"].get<int32_t>());
+    }
+    const bool hasContainer =
+        json.contains("first_unix_timestamp_ms") || json.contains("sections_sizes") || json.contains("inner_sections_durations_ms") || json.contains("outer_sections_durations_ms");
+    if (hasContainer) {
+      auto* container = dataPb.mutable_compressed_timestamps_container();
+      container->set_first_unix_timestamp_ms(json.value("first_unix_timestamp_ms", uint64_t{0}));
+      for (const auto value : json.value("outer_sections_durations_ms", std::vector<uint32_t>{})) {
+        container->add_outer_sections_durations_ms(value);
+      }
+      for (const auto value : json.value("inner_sections_durations_ms", std::vector<uint32_t>{})) {
+        container->add_inner_sections_durations_ms(value);
+      }
+      for (const auto value : json.value("sections_sizes", std::vector<uint32_t>{})) {
+        container->add_sections_sizes(value);
+      }
+    }
+    for (const auto& specSensor : parseSensors(json)) {
+      auto* sensorPb = dataPb.add_sensors();
+      sensorPb->CopyFrom(specSensor.typePb);
+      if (holds<IntValues>(specSensor.values)) {
+        const auto& values = std::get<IntValues>(*specSensor.values);
+        sensorPb->mutable_int_values_container()->mutable_values()->Add(values.begin(), values.end());
+      }
+      if (holds<DoubleValues>(specSensor.values)) {
+        const auto& values = std::get<DoubleValues>(*specSensor.values);
+        sensorPb->mutable_double_values_container()->mutable_values()->Add(values.begin(), values.end());
+      }
+    }
+    return dataPb;
+  }
+
+  void expectError(const std::optional<std::string>& expectedError, const std::function<void()>& operation) {
+    if (!expectedError.has_value()) {
+      EXPECT_NO_THROW(operation());
+    } else if (*expectedError == "InvalidDataException") {
+      EXPECT_THROW(operation(), InvalidDataException);
+    } else if (*expectedError == "WrongValueException") {
+      EXPECT_THROW(operation(), WrongValueException);
+    } else {
+      FAIL() << "Unknown expected_error: " << *expectedError;
+    }
+  }
+}  // namespace SpecTest

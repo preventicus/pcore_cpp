@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,136 +31,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "ProtoBufDefinitions.h"
-#include "models/Data.h"
-#include "compressor/DataCompressor.h"
-#include "decompressor/DataDecompressor.h"
-#include "./../tools/file/PcoreFile.h"
+#include <exception>
+#include <iostream>
+#include "ExampleData.h"
+#include "Pcore.h"
 
+using namespace PCore;
+
+// Writes the example data as binary pcore file and as decompressed JSON file and reads both again.
 int main() {
+  try {
+    // writing binary
+    const auto dataWritePb = DataCompressor::compress(buildExampleData());
+    PcoreFile::writePcoreBinary(dataWritePb, "dataWrite.pcore");
 
-  /*
-   * Writing
-   */
+    // reading binary
+    const auto dataReadPb = PcoreFile::readPcoreBinary("dataWrite.pcore");
+    const auto jsonRead = Converter::convertToJson(dataReadPb, DataForm::Decompressed, 2);
+    std::cout << jsonRead << std::endl;
 
-  // Build Data Object
-  Data dataWrite;
-  dataWrite.metadata.timezoneOffsetInMin = 300;
-  dataWrite.metadata.device.name = "deviceName";
-  dataWrite.metadata.device.manufacturer = "deviceManufacturer";
-  dataWrite.metadata.device.id = "A123GBH";
-  dataWrite.metadata.device.firmwareVersion = {1,3,2};
+    // writing JSON
+    PcoreFile::writePcoreJson(jsonRead, "dataWrite.pcore.json");
 
-  dataWrite.timestamps = UnixTimestamps{1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90};
-
-  Sensor sensorPpgWaveLength;
-  Photoplethysmograph photoplethysmographWavelength;
-  photoplethysmographWavelength.light = Wavelength{400};
-  sensorPpgWaveLength.type = photoplethysmographWavelength;
-  sensorPpgWaveLength.values = IntValues{1,2,3,4,5,6,7,8,9,-1,-2,-3,-4,-5,-6,-7,-8,-9};
-  dataWrite.sensors.push_back(sensorPpgWaveLength);
-
-  Sensor sensorPpgColorRed;
-  Photoplethysmograph photoplethysmographColor;
-  photoplethysmographColor.light = Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED;
-  sensorPpgColorRed.type = photoplethysmographColor;
-  sensorPpgColorRed.values = IntValues{9,8,7,6,5,4,3,2,1,9,1,8,2,7,3,6,4,5};
-  dataWrite.sensors.push_back(sensorPpgColorRed);
-
-  Sensor sensorAccX;
-  Accelerometer accelerometerX;
-  accelerometerX.type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE;
-  sensorAccX.type = accelerometerX;
-  sensorAccX.values = IntValues{0,0,0,0,10,0,0,0,10,10,0,0,0,0,0,0,-90,0};
-  dataWrite.sensors.push_back(sensorAccX);
-
-  Sensor sensorAccNorm;
-  Accelerometer accelerometerNorm;
-  accelerometerNorm.type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_EUCLIDEAN_DIFFERENCES_NORM;
-  sensorAccNorm.type = accelerometerNorm;
-  sensorAccNorm.values = DoubleValues{1.2,2.4,3,4.0,5.6,6.7,7.8,8.9,9.0,0,0,0,0,0,0,0,0,0};
-  dataWrite.sensors.push_back(sensorAccNorm);
-
-  // Compress Data Object into dataWritePb
-  PCore::DataPb dataWritePb;
-  PCore::DataCompressor::compress(&dataWritePb, dataWrite);
-
-  // Write to file
-  if (!PcoreFile::write(dataWritePb, "dataWrite.pcore")) {
-    std::cerr << "Error during writing\n";
+    // reading JSON
+    const auto dataReadJson = PcoreFile::readPcoreJson("dataWrite.pcore.json");
+    const auto data = DataDecompressor::decompress(Converter::convertFromJson(dataReadJson));
+    std::cout << "Read " << data.timestamps.size() << " timestamps and " << data.sensors.size() << " sensors from dataWrite.pcore.json" << std::endl;
+  } catch (const std::exception& exception) {
+    std::cerr << "Error: " << exception.what() << std::endl;
+    return 1;
   }
-
-  /*
-   * Reading
-   */
-
-  // Read from file
-  PCore::DataPb dataReadPb;
-  if (!PcoreFile::read(dataReadPb, "dataWrite.pcore")) {
-    std::cerr << "Error during reading\n";
-  }
-
-  // Decompress dataReadPb
-  Data dataRead;
-  DataDecompressor::decompress(dataRead, dataReadPb);
-
-  std::cout << "Device:" << std::endl;
-  std::cout << " -Name: " << dataRead.metadata.device.name << std::endl;
-  std::cout << " -Manufacturer: " << dataRead.metadata.device.manufacturer << std::endl;
-  std::cout << " -Id: " << dataRead.metadata.device.id << std::endl;
-  std::cout << " -FirmwareVersion: " << std::endl;
-  std::cout << "   -Major: " << dataRead.metadata.device.firmwareVersion.major << std::endl;
-  std::cout << "   -Minor: " << dataRead.metadata.device.firmwareVersion.minor << std::endl;
-  std::cout << "   -Patch: " << dataRead.metadata.device.firmwareVersion.patch << std::endl;
-
-  std::cout << "TimeZoneOffSet: " << dataRead.metadata.timezoneOffsetInMin << std::endl;
-
-  std::cout << "PcoreVersion:" << std::endl;
-  std::cout << "  -Major:" << dataRead.metadata.pcoreVersion->major << std::endl;
-  std::cout << "  -Minor:" << dataRead.metadata.pcoreVersion->minor << std::endl;
-  std::cout << "  -Patch:" << dataRead.metadata.pcoreVersion->patch << std::endl;
-
-  if (dataRead.timestampsHolds<UnixTimestamps>()) {
-    const auto unixTimestamps = std::get<UnixTimestamps>(*dataRead.timestamps);
-    std::cout << "Timestamps: [";
-    for (size_t i = 0; i < unixTimestamps.size()-1; i++) {
-      std::cout << unixTimestamps[i] << ",";
-    }
-    std::cout << unixTimestamps.back() << "]" << std::endl;
-  }
-
-  for (const auto& sensor : dataRead.sensors) {
-    std::cout << "Sensor:" << std::endl;
-    if (sensor.typeHolds<Photoplethysmograph>()) {
-      std::cout << "  -Type: " << "Photoplethysmograph" << std::endl;
-      const auto sensorType= std::get<Photoplethysmograph>(*sensor.type);
-      if (sensorType.lightHolds<Wavelength>()) {
-        std::cout << "     -Light: " << std::get<Wavelength>(*sensorType.light) << std::endl;
-      }
-      if (sensorType.lightHolds<Color>()) {
-        std::cout << "     -Light: " << std::get<Color>(*sensorType.light) << std::endl;
-      }
-    }
-    if (sensor.typeHolds<Accelerometer>()) {
-      std::cout << "  -Type: " << "Accelerometer" << std::endl;
-      const auto sensorType= std::get<Accelerometer>(*sensor.type);
-      std::cout << "    -Type: " << sensorType.type << std::endl;
-    }
-    std::cout << "  -Values: [";
-    if (sensor.valuesHolds<IntValues>()) {
-      const auto values = std::get<IntValues>(*sensor.values);
-      for (size_t i = 0; i < values.size()-1; i++) {
-        std::cout << values[i] << ",";
-      }
-      std::cout << values.back();
-    }
-    if (sensor.valuesHolds<DoubleValues>()) {
-      const auto values = std::get<DoubleValues>(*sensor.values);
-      for (size_t i = 0; i < values.size()-1; i++) {
-        std::cout << values[i] << ",";
-      }
-      std::cout << values.back();
-    }
-    std::cout << "]" << std::endl;
-  }
-};
+  return 0;
+}

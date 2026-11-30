@@ -1,0 +1,148 @@
+# pcore C++ Library
+
+This C++17 library reads, writes, compresses, decompresses and validates biomedical time series data (PPG, ACC, ECG) in the
+**pcore** format, a protobuf-based file format ([specification](https://github.com/preventicus/pcore)). It implements
+pcore **2.1.0** (see `.pcore-version`) and behaves like the TypeScript implementation
+[pcore_ts](https://github.com/preventicus/pcore_ts).
+
+## Features
+
+- Read/write binary `.pcore` files (protobuf)
+- Compression and decompression of timestamps, sensor values (integer and double) and metadata
+- Validation of all rules of the specification, when compressing, decompressing, reading and writing
+- Conversion between protobuf data and JSON, compressed (protobuf JSON format) or decompressed (human-readable)
+- Builders for creating data
+
+## Public API
+
+Everything is in the namespace `PCore`; `#include "Pcore.h"` includes all of it.
+
+| Class / type                                              | Responsibility                                                          |
+|-----------------------------------------------------------|-------------------------------------------------------------------------|
+| `Data`, `Sensor`, `Metadata`, `Photoplethysmograph`, …    | Decompressed data model (`include/models/`)                             |
+| `DataBuilder`, `MetadataBuilder`, `SensorBuilder`         | Builders for creating decompressed data                                 |
+| `DataCompressor`                                          | Compresses metadata, timestamps and sensors into protobuf data          |
+| `DataDecompressor`                                        | Decompresses protobuf data into the decompressed data model             |
+| `PcoreFile`                                               | Reading/writing binary `.pcore` files and JSON files                    |
+| `Converter`, `DataForm`                                   | Converts between protobuf data and compressed or decompressed JSON      |
+| `Inspector`                                               | Reads properties of protobuf data without decompressing it, validation  |
+| `DataPb`, `SensorPb`, `MetadataPb`, …                     | Protobuf types generated from the pcore definition                      |
+| `InvalidDataException`, `WrongValueException`             | Thrown when data violates the pcore validation rules (structure / value range) |
+| `PcoreVersion`                                            | The implemented version of the specification                            |
+
+```cpp
+#include "Pcore.h"
+
+using namespace PCore;
+
+const auto sensor = SensorBuilder().withIntValues({5, 7}).withElectrocardiogramChannel(1).build();
+const auto data = DataBuilder().withTimestamps({1000, 1010}).withSensor(sensor).build();
+PcoreFile::writePcoreBinary(DataCompressor::compress(data), "output.pcore");
+
+const auto dataPb = PcoreFile::readPcoreBinary("output.pcore");
+PcoreFile::writePcoreJson(Converter::convertToJson(dataPb, DataForm::Decompressed, 2), "output.json");
+const Data decompressed = DataDecompressor::decompress(Converter::convertFromJson(PcoreFile::readPcoreJson("output.json")));
+```
+
+### Validation
+
+Data is validated wherever it enters or leaves the library: `DataCompressor::compress`, `DataDecompressor::decompress`,
+`PcoreFile::readPcoreBinary`, `PcoreFile::writePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
+`InvalidDataException` or a `WrongValueException` for invalid data. The `get…` functions of the `Inspector` therefore do not
+validate again; for a protobuf object that was built by hand, call `Inspector::validateCompressed` first.
+
+To examine a `.pcore` file that the validation rejects, switch the validation off explicitly. The file is then only decoded; a
+file that cannot be decoded at all is still rejected with an `InvalidDataException`:
+
+```cpp
+const auto dataPb = PcoreFile::readPcoreBinary("rejected.pcore", {false});
+```
+
+Errors of the file system (e.g. a missing file) are thrown as `std::system_error`.
+
+### 64-bit integers
+
+Unix timestamps (`UnixTimestamp`, milliseconds) and integer sensor values are signed 64-bit integers. The full range is
+supported; decompressed timestamps beyond `INT64_MAX` are rejected with a `WrongValueException`.
+
+### JSON forms
+
+`Converter::convertToJson` writes one of two forms, and `Converter::convertFromJson` reads both.
+
+**`DataForm::Compressed`** is the compressed data in the [protobuf JSON format](https://protobuf.dev/programming-guides/json/).
+Every protobuf implementation can read and write it with the pcore proto file. A sensor holds its values container and its sensor
+type directly, enum values are written by name, 64-bit integers as strings, and fields with their default value are omitted:
+
+```json
+{
+  "metadata": { "pcoreVersion": { "major": 2, "minor": 1 } },
+  "compressedTimestampsContainer": { "firstUnixTimestampMs": "1000", "outerSectionsDurationsMs": [0], "innerSectionsDurationsMs": [10], "sectionsSizes": [2] },
+  "sensors": [ { "intValuesContainer": { "values": ["5", "2"] }, "electrocardiogram": { "channel": 1 } } ]
+}
+```
+
+When reading, the alternatives that protobuf JSON allows are accepted as well: numbers instead of strings for 64-bit integers,
+numbers instead of names for enum values, and the field names of the proto file (`compressed_timestamps_container`).
+
+**`DataForm::Decompressed`** is the human-readable form of the pcore libraries with the decompressed timestamps and values (the
+same as in pcore_ts). It is not a protobuf JSON format:
+
+```json
+{
+  "metadata": { "timezoneOffsetMin": 0, "pcoreVersion": { "major": 2, "minor": 1, "patch": 0 } },
+  "timestamps": [1000, 1010],
+  "sensors": [ { "valuesType": "intValuesContainer", "values": [5, 7], "electrocardiogram": { "channel": 1 } } ]
+}
+```
+
+For more examples see `examples/` (`pcore_file_example`, `pcore_inspector_example`, `pcore_converter_example`).
+
+## Build and test
+
+Requirements: CMake ≥ 3.14, a C++17 compiler, git and network access to github.com when configuring.
+
+```bash
+git submodule update --init --recursive
+make unittest
+```
+
+`make unittest` configures the project (the first run builds protobuf 3.21.9 from the submodule `external/google-protobuf`),
+builds the library `libpcore_extern`, the tests and the examples, and runs all tests with `ctest`:
+
+- `build/test/bin/specTest` — the language-independent test cases of the specification (`unittest/**/*.json` of the tag in
+  `.pcore-version`), read at runtime
+- `build/test/bin/runUnitTest` — the tests of this implementation
+
+`make format` formats the sources with clang-format, `make doxygen` generates the API documentation into `html/`.
+
+To implement a new version of the specification, change the tag in `.pcore-version` and reconfigure: the proto file, the version
+stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag.
+
+## License
+
+Copyright © 2026 PREVENTICUS GmbH
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

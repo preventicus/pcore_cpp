@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -36,11 +36,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void PhotoplethysmographDecompressor::decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb) noexcept {
+  photoplethysmograph.light = std::nullopt;
   if (photoplethysmographPb.has_wavelength_nm()) {
     photoplethysmograph.light = photoplethysmographPb.wavelength_nm();
   }
-
   if (photoplethysmographPb.has_color()) {
     photoplethysmograph.light = photoplethysmographPb.color();
   }
+  photoplethysmograph.channel = photoplethysmographPb.channel();
 }

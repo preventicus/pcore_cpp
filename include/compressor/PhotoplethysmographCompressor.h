@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,20 +37,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Photoplethysmograph.h"
 
-using namespace PCore;
-
 namespace PCore {
   class PhotoplethysmographCompressor {
    public:
     /**
-     * @brief Compress to the photoplethysmographPb pointer.
-     *
-     * This function compresses the given photoplethysmograph into photoplethysmographPb.
-     *
-     * @param photoplethysmographPb The pointer to be compressed in.
-     * @param photoplethysmograph The photoplethysmograph to be compressed.
+     * @brief Writes a photoplethysmograph (light and channel) into photoplethysmographPb.
+     * @param photoplethysmographPb The protobuf message to write into.
+     * @param photoplethysmograph The photoplethysmograph.
      */
     static void compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_PHOTOPLETHYSMOGRAPHCOMPRESSOR_H

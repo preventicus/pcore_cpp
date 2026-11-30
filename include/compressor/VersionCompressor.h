@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,15 +41,12 @@ namespace PCore {
   class VersionCompressor {
    public:
     /**
-     * @brief Compress to the versionPb pointer.
-     *
-     * This function compresses the given version into versionPb.
-     * The Version is set automatically.
-     *
-     * @param versionPb The pointer to be compressed in.
-     * @param version The version to be compressed.
+     * @brief Writes a version into versionPb.
+     * @param versionPb The protobuf message to write into.
+     * @param version The version.
      */
     static void compress(VersionPb* versionPb, const Version& version) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_VERSIONCOMPRESSOR_H

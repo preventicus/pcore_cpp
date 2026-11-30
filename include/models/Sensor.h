@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,30 +37,35 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <optional>
 #include <variant>
 #include <vector>
-#include "Accelerometer.h"
-#include "Photoplethysmograph.h"
-#include "Electrocardiogram.h"
-#include "Values.h"
-
-using namespace PCore;
+#include "models/Accelerometer.h"
+#include "models/Electrocardiogram.h"
+#include "models/OptionalVariant.h"
+#include "models/Photoplethysmograph.h"
+#include "models/Values.h"
 
 namespace PCore {
+  /**
+   * @typedef SensorType
+   * @brief The sensor type of a sensor: a photoplethysmograph, an accelerometer, an electrocardiogram or none.
+   *
+   * Writers must set a sensor type; only sensors of files written before pcore 2.1.0 may have none.
+   */
   using SensorType = std::optional<std::variant<Accelerometer, Photoplethysmograph, Electrocardiogram> >;
-  using Values = std::optional<std::variant<IntValues, DoubleValues> >;
 
-  struct Sensor : private MultipleOptionalVariants {
+  /**
+   * @struct Sensor
+   * @brief A sensor with its sensor type and one value per timestamp.
+   *
+   * A sensor is identified by its sensor type including all of its fields, not by its position.
+   */
+  struct Sensor {
     Values values = std::nullopt;
     SensorType type = std::nullopt;
 
     /**
-     * @brief Check if the SensorType field holds a value of type T.
-     *
-     * This function checks if the SensorType field of the Sensor struct holds a value
-     * and that value is of type T. If the SensorType field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: Accelerometer or Photoplethysmograph
-     * @return true if the SensorType field holds a value of type T, false otherwise.
+     * @brief Checks whether the sensor type holds a value of type T.
+     * @tparam T Accelerometer, Photoplethysmograph or Electrocardiogram.
+     * @return true if the sensor type is set and of type T, false otherwise.
      */
     template <typename T>
     [[nodiscard]] bool typeHolds() const noexcept {
@@ -68,23 +73,35 @@ namespace PCore {
     }
 
     /**
-     * @brief Check if the Values field holds a value of type T.
-     *
-     * This function checks if the Values field of the Sensor struct holds a value
-     * and that value is of type T. If the Values field does not hold a value,
-     * or if the value is not of type T, the function returns false. Otherwise, it returns true.
-     *
-     * @tparam T The type to check for. Variants: IntValues or DoubleValues
-     * @return true if the Values field holds a value of type T, false otherwise.
+     * @brief Checks whether the values hold a value of type T.
+     * @tparam T IntValues or DoubleValues.
+     * @return true if the values are set and of type T, false otherwise.
      */
     template <typename T>
     [[nodiscard]] bool valuesHolds() const noexcept {
       return holds<T>(values);
     }
+
+    /**
+     * @brief Returns the number of values, regardless of whether they are integer or double values.
+     * @return The number of values, 0 if no values are set.
+     */
+    [[nodiscard]] size_t numberOfValues() const noexcept {
+      if (!values.has_value()) {
+        return 0;
+      }
+      return std::visit([](const auto& v) { return v.size(); }, *values);
+    }
+
+    bool operator==(const Sensor& other) const { return values == other.values && type == other.type; }
+    bool operator!=(const Sensor& other) const { return !(*this == other); }
   };
 
+  /**
+   * @typedef Sensors
+   * @brief The sensors of a Data message. Their order is kept when compressing and decompressing.
+   */
   using Sensors = std::vector<Sensor>;
-
-};
+}  // namespace PCore
 
 #endif  // PCORE_CPP_SENSOR_H

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,20 +37,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Device.h"
 
-using namespace PCore;
-
 namespace PCore {
   class DeviceCompressor {
    public:
     /**
-     * @brief Compress to the devicePb pointer.
-     *
-     * This function compresses the given device into devicePb.
-     *
-     * @param devicePb The pointer to be compressed in.
-     * @param device The device to be compressed.
+     * @brief Writes a device into devicePb. The firmware version is only written if it is set.
+     * @param devicePb The protobuf message to write into.
+     * @param device The device.
      */
-    static void compress(DevicePb* devicePb, const Device& device) noexcept;
+    static void compress(DevicePb* devicePb, const Device& device);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_DEVICECOMPRESSOR_H

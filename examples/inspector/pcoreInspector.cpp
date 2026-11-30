@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,64 +31,45 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "ProtoBufDefinitions.h"
-#include "models/Data.h"
-#include "compressor/DataCompressor.h"
-#include "decompressor/DataDecompressor.h"
-#include "./../tools/inspector/PcoreInspector.h"
+#include <exception>
+#include <iostream>
+#include "ExampleData.h"
+#include "Pcore.h"
 
+using namespace PCore;
+
+namespace {
+  std::string sensorTypeName(const SensorType& type) {
+    if (holds<Photoplethysmograph>(type)) {
+      return "photoplethysmograph";
+    }
+    if (holds<Accelerometer>(type)) {
+      return "accelerometer";
+    }
+    if (holds<Electrocardiogram>(type)) {
+      return "electrocardiogram";
+    }
+    return "none";
+  }
+}  // namespace
+
+// Reads properties of compressed data without decompressing it.
 int main() {
+  try {
+    const auto dataPb = DataCompressor::compress(buildExampleData());
 
-  /*
-   * Writing
-   */
-
-  // Build Data Object
-  Data data;
-  data.metadata.timezoneOffsetInMin = 300;
-  data.metadata.device.name = "deviceName";
-  data.metadata.device.manufacturer = "deviceManufacturer";
-  data.metadata.device.id = "A123GBH";
-  data.metadata.device.firmwareVersion = {1,3,2};
-
-  data.timestamps = UnixTimestamps{1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90};
-
-  Sensor sensorPpgWaveLength;
-  Photoplethysmograph photoplethysmographWavelength;
-  photoplethysmographWavelength.light = Wavelength{400};
-  sensorPpgWaveLength.type = photoplethysmographWavelength;
-  sensorPpgWaveLength.values = IntValues{1,2,3,4,5,6,7,8,9,-1,-2,-3,-4,-5,-6,-7,-8,-9};
-  data.sensors.push_back(sensorPpgWaveLength);
-
-  Sensor sensorPpgColorRed;
-  Photoplethysmograph photoplethysmographColor;
-  photoplethysmographColor.light = Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED;
-  sensorPpgColorRed.type = photoplethysmographColor;
-  sensorPpgColorRed.values = IntValues{9,8,7,6,5,4,3,2,1,9,1,8,2,7,3,6,4,5};
-  data.sensors.push_back(sensorPpgColorRed);
-
-  Sensor sensorAccX;
-  Accelerometer accelerometerX;
-  accelerometerX.type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE;
-  sensorAccX.type = accelerometerX;
-  sensorAccX.values = IntValues{0,0,0,0,10,0,0,0,10,10,0,0,0,0,0,0,-90,0};
-  data.sensors.push_back(sensorPpgColorRed);
-
-  Sensor sensorAccNorm;
-  Accelerometer accelerometerNorm;
-  accelerometerNorm.type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_EUCLIDEAN_DIFFERENCES_NORM;
-  sensorAccNorm.type = accelerometerNorm;
-  sensorAccNorm.values = DoubleValues{1.2,2.4,3,4.0,5.6,6.7,7.8,8.9,9.0,0,0,0,0,0,0,0,0,0};
-  data.sensors.push_back(sensorAccNorm);
-
-  // Compress Data Object into dataPb
-  PCore::DataPb dataPb;
-  PCore::DataCompressor::compress(&dataPb, data);
-
-  // Inspect file
-  std::cout << "NumberOfElements: " << PcoreInspector::getNumberOfElements(dataPb) << std::endl;
-  std::cout << "NumberOfSections: " << PcoreInspector::getNumberOfSections(dataPb) << std::endl;
-  std::cout << "FirstUnixTimestamp: " << PcoreInspector::getFirstUnixTimestamp(dataPb) << std::endl;
-  std::cout << "LastUnixTimestamp: " << PcoreInspector::getLastUnixTimestamp(dataPb) << std::endl;
-  
-};
+    std::cout << "Number of Elements: " << Inspector::getNumberOfElements(dataPb) << std::endl;
+    std::cout << "Number of Sections: " << Inspector::getNumberOfSections(dataPb) << std::endl;
+    std::cout << "First Unix Timestamp: " << Inspector::getFirstUnixTimestamp(dataPb) << std::endl;
+    std::cout << "Last Unix Timestamp: " << Inspector::getLastUnixTimestamp(dataPb) << std::endl;
+    std::cout << "Containing sensors:";
+    for (const auto& type : Inspector::getSensorTypes(dataPb)) {
+      std::cout << " " << sensorTypeName(type);
+    }
+    std::cout << std::endl;
+  } catch (const std::exception& exception) {
+    std::cerr << "Error: " << exception.what() << std::endl;
+    return 1;
+  }
+  return 0;
+}

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -32,59 +32,26 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "compressor/DataCompressor.h"
-#include "Exceptions.h"
 #include "compressor/MetadataCompressor.h"
 #include "compressor/SensorCompressor.h"
 #include "compressor/TimestampsCompressor.h"
+#include "tools/inspector/Inspector.h"
 
 using namespace PCore;
 
-void DataCompressor::compress(DataPb* dataPb, const Data& data) {
-  DataCompressor::validate(data);
-
-  auto* metadataPb = dataPb->mutable_metadata();
-  MetadataCompressor::compress(metadataPb, data.metadata);
-
-  if (data.timestampsHolds<UnixTimestamps>()) {
-    auto* compressedTimestampsContainerPb = dataPb->mutable_compressed_timestamps_container();
-    TimestampsCompressor::compress(compressedTimestampsContainerPb, std::get<UnixTimestamps>(*data.timestamps));
-  }
-
-  for ( const auto& sensor : data.sensors) {
-    auto* sensorPb = dataPb->add_sensors();
-    SensorCompressor::compress(sensorPb, sensor);
-  }
-
+DataPb DataCompressor::compress(const Data& data) {
+  DataPb dataPb;
+  DataCompressor::compress(&dataPb, data);
+  return dataPb;
 }
 
-void DataCompressor::validate(const Data& data) {
+void DataCompressor::compress(DataPb* dataPb, const Data& data) {
+  Inspector::validateDecompressed(data);
 
-  // case !data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()
-  // means data are empty, every thing is fine.
-
-  if (!data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
-    throw InvalidDataException("DataCompressor::validate", "Data must hold unix timestamps if it has sensor data");
-  }
-
-  if (data.timestampsHolds<UnixTimestamps>() && data.sensors.empty()) {
-    throw InvalidDataException("DataCompressor::validate", "Data must have sensor data if it holds unix timestamps");
-  }
-
-  if (data.timestampsHolds<UnixTimestamps>() && !data.sensors.empty()) {
-    const auto numberOfUnixTimestamps = std::get<UnixTimestamps>(*data.timestamps).size();
-    for ( const auto& sensor : data.sensors) {
-      if (sensor.valuesHolds<IntValues>()) {
-        const auto values = std::get<IntValues>(*sensor.values);
-        if (values.size() != numberOfUnixTimestamps) {
-          throw InvalidDataException("DataCompressor::validate", "Number of unix timestamps should be equal to the number of data points");
-        }
-      }
-      if (sensor.valuesHolds<DoubleValues>()) {
-        const auto values = std::get<DoubleValues>(*sensor.values);
-        if (values.size() != numberOfUnixTimestamps) {
-          throw InvalidDataException("DataCompressor::validate", "Number of unix timestamps should be equal to the number of data points");
-        }
-      }
-    }
+  dataPb->Clear();
+  MetadataCompressor::compress(dataPb->mutable_metadata(), data.metadata);
+  TimestampsCompressor::compress(dataPb->mutable_compressed_timestamps_container(), data.timestamps);
+  for (const auto& sensor : data.sensors) {
+    SensorCompressor::compress(dataPb->add_sensors(), sensor);
   }
 }

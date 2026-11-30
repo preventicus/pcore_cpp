@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,23 +34,21 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_SECTION_IDXS_H
 #define PCORE_CPP_SECTION_IDXS_H
 
+#include <cstddef>
 #include <vector>
 
 namespace PCore {
   /**
    * @typedef SectionIdx
-   * @brief Type alias for section index, represented as size_t.
-   *
-   * SectionIdx is used to represent the index of a section in a container.
+   * @brief The index of the timestamp at which a section starts, i.e. a position in the list of timestamps and not the number of the section.
    */
   using SectionIdx = size_t;
 
   /**
    * @typedef SectionIdxs
-   * @brief Type alias for a vector section index, represented as size_t.
-   *
-   * SectionIdxs is used to represent all the indies of all sections in a container.
+   * @brief The start indices of all sections in ascending order. The first one is 0; the list is empty if there are no timestamps.
    */
   using SectionIdxs = std::vector<SectionIdx>;
 }  // namespace PCore
+
 #endif  // PCORE_CPP_SECTION_IDXS_H

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,20 +37,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Device.h"
 
-using namespace PCore;
-
 namespace PCore {
   class DeviceDecompressor {
    public:
     /**
-     * @brief Decompress to the device reference.
-     *
-     * This function decompresses the given devicePb into device.
-     *
-     * @param device The reference to be decompressed in.
-     * @param devicePb The devicePb to be decompressed.
+     * @brief Reads a device from devicePb. The firmware version is only set if devicePb holds one.
+     * @param device The device to write into.
+     * @param devicePb The protobuf message.
      */
-    static void decompress(Device& device, const DevicePb& devicePb) noexcept;
+    static void decompress(Device& device, const DevicePb& devicePb);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_DEVICEDECOMPRESSOR_H

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,26 +31,24 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include "decompressor/DeviceDecompressor.h"
 #include "decompressor/MetadataDecompressor.h"
+#include "decompressor/DeviceDecompressor.h"
 #include "decompressor/VersionDecompressor.h"
-#include "Exceptions.h"
 
 using namespace PCore;
 
 void MetadataDecompressor::decompress(Metadata& metadata, const MetadataPb& metadataPb) {
-
-  if (840 <= metadataPb.timezone_offset_min() || metadataPb.timezone_offset_min() <= -720) {
-    throw WrongValueException("MetadataDecompressor::decompress", "TimezoneOffset must be between -720 and 840");
-  }
-
   metadata.timezoneOffsetInMin = metadataPb.timezone_offset_min();
-
-  Version pcoreVersion;
-  VersionDecompressor::decompress(pcoreVersion, metadataPb.pcore_version());
-  metadata.pcoreVersion = pcoreVersion;
-
-  Device device;
-  DeviceDecompressor::decompress(device, metadataPb.device());
-  metadata.device = device;
+  metadata.pcoreVersion = std::nullopt;
+  if (metadataPb.has_pcore_version()) {
+    Version pcoreVersion;
+    VersionDecompressor::decompress(pcoreVersion, metadataPb.pcore_version());
+    metadata.pcoreVersion = pcoreVersion;
+  }
+  metadata.device = std::nullopt;
+  if (metadataPb.has_device()) {
+    Device device;
+    DeviceDecompressor::decompress(device, metadataPb.device());
+    metadata.device = device;
+  }
 }

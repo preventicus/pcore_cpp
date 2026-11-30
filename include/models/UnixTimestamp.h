@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,30 +31,27 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#pragma once
 #ifndef PCORE_CPP_UNIXTIMESTAMP_H
 #define PCORE_CPP_UNIXTIMESTAMP_H
-#include <vector>
 
-using namespace PCore;
+#include <cstdint>
+#include <vector>
 
 namespace PCore {
   /**
    * @typedef UnixTimestamp
-   * @brief Alias for the data type uint64_t used to represent Timestamps in milliseconds in the Unix time format.
+   * @brief A Unix timestamp in milliseconds (UTC).
    *
-   * The `UnixTimestamp` type is an unsigned 64-bit integer that represents Timestamps in the Unix time format.
-   * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
+   * It is a signed 64-bit integer, because the pcore specification demands signed 64-bit arithmetic.
+   * Negative timestamps are rejected when compressing, since first_unix_timestamp_ms is a uint64.
    */
-  using UnixTimestamp = uint64_t;
+  using UnixTimestamp = int64_t;
 
   /**
    * @typedef UnixTimestamps
-   * @brief Alias for a vector of type uint64_t data's.
-   *
-   * The `UnixTimestamps` type is a vector of unsigned 64-bit integers that represents Timestamps in the Unix time format.
-   * Unix time is the number of milliseconds that have elapsed since January 1, 1970 (UTC).
+   * @brief Strictly increasing Unix timestamps in milliseconds.
    */
   using UnixTimestamps = std::vector<UnixTimestamp>;
 }  // namespace PCore
+
 #endif  // PCORE_CPP_UNIXTIMESTAMP_H

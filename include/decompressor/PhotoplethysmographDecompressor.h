@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -37,20 +37,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ProtoBufDefinitions.h"
 #include "models/Photoplethysmograph.h"
 
-using namespace PCore;
-
 namespace PCore {
   class PhotoplethysmographDecompressor {
    public:
     /**
-     * @brief Decompress to the photoplethysmograph reference.
-     *
-     * This function decompresses the given photoplethysmographPb into photoplethysmograph.
-     *
-     * @param photoplethysmograph The reference to be decompressed in.
-     * @param photoplethysmographPb The photoplethysmographPb to be decompressed.
+     * @brief Reads a photoplethysmograph (light and channel) from photoplethysmographPb.
+     * @param photoplethysmograph The photoplethysmograph to write into.
+     * @param photoplethysmographPb The protobuf message.
      */
     static void decompress(Photoplethysmograph& photoplethysmograph, const PhotoplethysmographPb& photoplethysmographPb) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_PHOTOPLETHYSMOGRAPHDECOMPRESSOR_H

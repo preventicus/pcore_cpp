@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -35,20 +35,28 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_TIMESTAMPSDECOMPRESSOR_H
 
 #include "ProtoBufDefinitions.h"
-#include "models/CompressedTimestamps.h"
+#include "models/UnixTimestamp.h"
 
 namespace PCore {
   class TimestampsDecompressor {
    public:
     /**
-     * @brief Decompress to the unixTimestamps reference.
+     * @brief Implements the algorithm DecompressTimestamps of the pcore specification.
      *
-     * This function decompresses the given unixTimestampsPb into unixTimestamps.
+     * The container must be valid according to Inspector::validateCompressed.
      *
-     * @param unixTimestamps The reference to be decompressed in.
-     * @param compressedTimestampsContainerPb The compressedTimestampsContainerPb to be decompressed.
+     * @param compressedTimestampsContainerPb The compressed timestamps.
+     * @return The Unix timestamps in milliseconds.
      */
-    static void decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
+    [[nodiscard]] static UnixTimestamps decompress(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb);
+
+    /**
+     * @brief Decompresses the timestamps into unixTimestamps, which is cleared first. See decompress(const CompressedTimestampsContainerPb&).
+     * @param unixTimestamps The Unix timestamps to write into.
+     * @param compressedTimestampsContainerPb The compressed timestamps.
+     */
+    static void decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_TIMESTAMPSDECOMPRESSOR_H

@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,14 +41,12 @@ namespace PCore {
   class MetadataDecompressor {
    public:
     /**
-     * @brief Decompress to the metadata reference.
-     *
-     * This function decompresses the given metadataPb into metadata.
-     *
-     * @param metadata The reference to be decompressed in.
-     * @param metadataPb The metadataPb to be decompressed.
+     * @brief Reads metadata from metadataPb. The pcore version and the device are only set if metadataPb holds them.
+     * @param metadata The metadata to write into.
+     * @param metadataPb The protobuf message.
      */
     static void decompress(Metadata& metadata, const MetadataPb& metadataPb);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_METADATADECOMPRESSOR_H

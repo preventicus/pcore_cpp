@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,14 +41,12 @@ namespace PCore {
   class ElectrocardiogramCompressor {
    public:
     /**
-     * @brief Compress to the electrocardiogramPb pointer.
-     *
-     * This function compresses the given Electrocardiogram into electrocardiogramPb.
-     *
-     * @param electrocardiogramPb The pointer to be compressed in.
-     * @param electrocardiogram The Electrocardiogram to be compressed.
+     * @brief Writes an electrocardiogram (channel) into electrocardiogramPb.
+     * @param electrocardiogramPb The protobuf message to write into.
+     * @param electrocardiogram The electrocardiogram.
      */
     static void compress(ElectrocardiogramPb* electrocardiogramPb, const Electrocardiogram& electrocardiogram) noexcept;
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_ELECTROCARDIOGRAMCOMPRESSOR_H

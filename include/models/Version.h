@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -36,8 +36,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <cstdint>
 
-using namespace PCore;
-
 namespace PCore {
   using Major = uint32_t;
   using Minor = uint32_t;
@@ -45,19 +43,15 @@ namespace PCore {
 
   /**
    * @struct Version
-   * @brief Represents a software version with Major, Minor, and Patch components.
-   *
-   * The Version struct is used to store and manipulate software versions. It has three components:
-   * - Major: Represents the Major version number of the software.
-   * - Minor: Represents the Minor version number of the software.
-   * - Patch: Represents the Patch version number of the software.
-   *
-   * The Major, Minor, and Patch components are represented as unsigned 32-bit integers.
+   * @brief A version with major, minor and patch number, e.g. of the pcore specification or of a device firmware.
    */
   struct Version {
     Major major = 0;
     Minor minor = 0;
     Patch patch = 0;
+
+    bool operator==(const Version& other) const noexcept { return major == other.major && minor == other.minor && patch == other.patch; }
+    bool operator!=(const Version& other) const noexcept { return !(*this == other); }
   };
 }  // namespace PCore
 

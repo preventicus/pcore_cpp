@@ -92,13 +92,13 @@ namespace PCore {
 
   /**
    * @typedef IntValuesContainerPb
-   * @brief Short for google::protobuf::RepeatedField<int64_t>
+   * @brief Short for com::preventicus::pcore::Data_Sensor_IntValuesContainer
    */
   using IntValuesContainerPb = com::preventicus::pcore::Data_Sensor_IntValuesContainer;
 
   /**
    * @typedef DoubleValuesContainerPb
-   * @brief Short for google::protobuf::RepeatedField<double>
+   * @brief Short for com::preventicus::pcore::Data_Sensor_DoubleValuesContainer
    */
   using DoubleValuesContainerPb = com::preventicus::pcore::Data_Sensor_DoubleValuesContainer;
 }  // namespace PCore

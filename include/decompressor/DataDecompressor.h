@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -41,24 +41,27 @@ namespace PCore {
   class DataDecompressor {
    public:
     /**
-     * @brief Decompress to the data reference.
+     * @brief Decompresses complete data: metadata, timestamps and sensors.
      *
-     * This function decompresses the given dataPb into data.
+     * The data is validated with Inspector::validateCompressed before it is decompressed. Sensors without sensor type
+     * and sensors with the same identification are accepted (files written before pcore 2.1.0); their order is kept.
      *
-     * @param data The reference to be decompressed in.
-     * @param dataPb The dataPb to be decompressed.
+     * @param dataPb The compressed data.
+     * @return The decompressed data.
+     * @throws InvalidDataException If the compressed data is structurally inconsistent.
+     * @throws WrongValueException If a single value is outside of its allowed range (e.g. a timezone offset of 900).
+     */
+    [[nodiscard]] static Data decompress(const DataPb& dataPb);
+
+    /**
+     * @brief Decompresses complete data into data, which is overwritten. See decompress(const DataPb&).
+     * @param data The data to write into.
+     * @param dataPb The compressed data.
+     * @throws InvalidDataException If the compressed data is structurally inconsistent.
+     * @throws WrongValueException If a single value is outside of its allowed range.
      */
     static void decompress(Data& data, const DataPb& dataPb);
-
-   private:
-    /**
-     * @brief Validate to the dataPb reference.
-     *
-     * This function validate the given dataPb.
-     *
-     * @param dataPb The dataPb to be validated.
-     */
-    static void validate(const DataPb& dataPb);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_DATADECOMPRESSOR_H

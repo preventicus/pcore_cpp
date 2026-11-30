@@ -9,3 +9,5 @@ cmake-build-debug-coverage
 cmake-build-default
 .vscode/
 html*
+*.pcore
+*.pcore.json

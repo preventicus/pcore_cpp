@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2025
+Created by Steve Merschel 2026
 
-Copyright © 2025 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -34,6 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_METADATACOMPRESSOR_H
 #define PCORE_CPP_METADATACOMPRESSOR_H
 
+#include <optional>
 #include "ProtoBufDefinitions.h"
 #include "models/Metadata.h"
 
@@ -41,14 +42,17 @@ namespace PCore {
   class MetadataCompressor {
    public:
     /**
-     * @brief Compress to the metadataPb pointer.
+     * @brief Writes metadata into metadataPb.
      *
-     * This function compresses the given metadata into metadataPb.
+     * The pcore version is always set to PcoreVersion, the version of the specification that this library implements,
+     * also if no metadata is given. The device is only written if it is set.
+     * The timezone offset is not validated here but by Inspector::validateDecompressed.
      *
-     * @param metadataPb The pointer to be compressed in.
-     * @param metadata The metadata to be compressed.
+     * @param metadataPb The protobuf message to write into.
+     * @param metadata The optional metadata.
      */
-    static void compress(MetadataPb* metadataPb, const Metadata& metadata);
+    static void compress(MetadataPb* metadataPb, const std::optional<Metadata>& metadata);
   };
-}
+}  // namespace PCore
+
 #endif  // PCORE_CPP_METADATACOMPRESSOR_H

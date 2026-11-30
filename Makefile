@@ -27,17 +27,20 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-make all: format unittest
+all: format unittest
+
+SOURCE_DIRS = src include test examples
+
 format:
-		find src -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		find test/ | grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		find include -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		
+		find $(SOURCE_DIRS) -name "*.cpp" -o -name "*.h" | xargs clang-format -i
+
 unittest:
-		mkdir -p build && cd build && cmake .. && make -j 8 && ctest 
+		mkdir -p build && cd build && cmake .. && make -j 8 && ctest --output-on-failure
 
 debug:
 		mkdir -p build && cd build && cmake .. && make -j 8
 
 doxygen:
 		doxygen doxyConfig
+
+.PHONY: all format unittest debug doxygen
