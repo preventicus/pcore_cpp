@@ -34,12 +34,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "spec/SpecTestCase.h"
 #include <google/protobuf/util/json_util.h>
 #include <gtest/gtest.h>
-#include <fstream>
+#include <stdexcept>
 #include "Exceptions.h"
 #include "decompressor/SensorDecompressor.h"
+#include "tools/file/PcoreFile.h"
 
 using namespace PCore;
-using json = nlohmann::json;
+using Json = nlohmann::json;
 
 namespace SpecTest {
   namespace {
@@ -52,8 +53,8 @@ namespace SpecTest {
     };
 
     // Reads the sensor type of an entry of "sensors", given in the protobuf JSON mapping, with the protobuf JSON parser
-    SensorPb parseSensorType(const json& entry) {
-      json typeJson = json::object();
+    SensorPb parseSensorType(const Json& entry) {
+      Json typeJson = Json::object();
       for (const auto& key : SENSOR_TYPE_KEYS) {
         if (entry.contains(key)) {
           typeJson[key] = entry[key];
@@ -67,7 +68,7 @@ namespace SpecTest {
       return sensorPb;
     }
 
-    Values parseValues(const json& entry) {
+    Values parseValues(const Json& entry) {
       if (entry.contains("int_values")) {
         return entry["int_values"].get<IntValues>();
       }
@@ -81,7 +82,7 @@ namespace SpecTest {
      * Returns the sensors of a test case: either listed explicitly with "sensors", or given as "int_values" / "double_values",
      * each describing one sensor with a type that is valid and unique within the test (here: an ECG with its own channel).
      */
-    std::vector<SpecSensor> parseSensors(const json& json) {
+    std::vector<SpecSensor> parseSensors(const Json& json) {
       std::vector<SpecSensor> sensors;
       if (json.contains("sensors")) {
         for (const auto& entry : json["sensors"]) {
@@ -100,14 +101,6 @@ namespace SpecTest {
       }
       return sensors;
     }
-
-    std::string readFile(const std::string& path) {
-      std::ifstream stream(path);
-      if (!stream) {
-        throw std::runtime_error("Spec test file cannot be read: " + path);
-      }
-      return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
-    }
   }  // namespace
 
   void PrintTo(const SpecTestCase& testCase, std::ostream* os) {
@@ -115,7 +108,7 @@ namespace SpecTest {
   }
 
   std::vector<SpecTestCase> load(const std::string& file, const std::string& operation) {
-    const auto content = json::parse(readFile(std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + file));
+    const auto content = Json::parse(PcoreFile::readPcoreJson(std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + file));
     std::vector<SpecTestCase> testCases;
     for (const auto& test : content.at("tests")) {
       if (test.at("operation") != operation) {
@@ -145,7 +138,7 @@ namespace SpecTest {
     return info.param.name;
   }
 
-  Data toData(const json& json) {
+  Data toData(const Json& json) {
     Data data;
     if (json.contains("timezone_offset_min")) {
       data.metadata = Metadata{json["timezone_offset_min"].get<TimezoneOffset>()};
@@ -159,7 +152,7 @@ namespace SpecTest {
     return data;
   }
 
-  DataPb toDataPb(const json& json) {
+  DataPb toDataPb(const Json& json) {
     DataPb dataPb;
     if (json.contains("timezone_offset_min")) {
       dataPb.mutable_metadata()->set_timezone_offset_min(json["timezone_offset_min"].get<int32_t>());
@@ -167,16 +160,16 @@ namespace SpecTest {
     const bool hasContainer =
         json.contains("first_unix_timestamp_ms") || json.contains("sections_sizes") || json.contains("inner_sections_durations_ms") || json.contains("outer_sections_durations_ms");
     if (hasContainer) {
-      auto* container = dataPb.mutable_compressed_timestamps_container();
-      container->set_first_unix_timestamp_ms(json.value("first_unix_timestamp_ms", uint64_t{0}));
+      auto* containerPb = dataPb.mutable_compressed_timestamps_container();
+      containerPb->set_first_unix_timestamp_ms(json.value("first_unix_timestamp_ms", uint64_t{0}));
       for (const auto value : json.value("outer_sections_durations_ms", std::vector<uint32_t>{})) {
-        container->add_outer_sections_durations_ms(value);
+        containerPb->add_outer_sections_durations_ms(value);
       }
       for (const auto value : json.value("inner_sections_durations_ms", std::vector<uint32_t>{})) {
-        container->add_inner_sections_durations_ms(value);
+        containerPb->add_inner_sections_durations_ms(value);
       }
       for (const auto value : json.value("sections_sizes", std::vector<uint32_t>{})) {
-        container->add_sections_sizes(value);
+        containerPb->add_sections_sizes(value);
       }
     }
     for (const auto& specSensor : parseSensors(json)) {

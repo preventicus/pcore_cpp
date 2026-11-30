@@ -32,6 +32,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "helpers/TestData.h"
+#include <gtest/gtest.h>
+#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
@@ -49,17 +51,25 @@ namespace TestData {
     return DataBuilder().withMetadata(metadata).withSensor(sensorEcg).withSensor(sensorPpgBlue).withSensor(sensorPpg700).withSensor(sensorAcc).withTimestamps({10, 20, 30}).build();
   }
 
-  DataPb buildDataPb(const uint64_t firstUnixTimestampMs,
-                     const std::vector<uint32_t>& sectionsSizes,
-                     const std::vector<uint32_t>& innerSectionsDurationsMs,
-                     const std::vector<uint32_t>& outerSectionsDurationsMs,
-                     const std::vector<int64_t>& compressedIntValues) {
+  DataPb buildTimestampsDataPb(const uint64_t firstUnixTimestampInMs,
+                               const std::vector<uint32_t>& sectionsSizes,
+                               const std::vector<uint32_t>& innerSectionsDurationsInMs,
+                               const std::vector<uint32_t>& outerSectionsDurationsInMs) {
     DataPb dataPb;
-    auto* container = dataPb.mutable_compressed_timestamps_container();
-    container->set_first_unix_timestamp_ms(firstUnixTimestampMs);
-    container->mutable_sections_sizes()->Add(sectionsSizes.begin(), sectionsSizes.end());
-    container->mutable_inner_sections_durations_ms()->Add(innerSectionsDurationsMs.begin(), innerSectionsDurationsMs.end());
-    container->mutable_outer_sections_durations_ms()->Add(outerSectionsDurationsMs.begin(), outerSectionsDurationsMs.end());
+    auto* containerPb = dataPb.mutable_compressed_timestamps_container();
+    containerPb->set_first_unix_timestamp_ms(firstUnixTimestampInMs);
+    containerPb->mutable_sections_sizes()->Add(sectionsSizes.begin(), sectionsSizes.end());
+    containerPb->mutable_inner_sections_durations_ms()->Add(innerSectionsDurationsInMs.begin(), innerSectionsDurationsInMs.end());
+    containerPb->mutable_outer_sections_durations_ms()->Add(outerSectionsDurationsInMs.begin(), outerSectionsDurationsInMs.end());
+    return dataPb;
+  }
+
+  DataPb buildDataPb(const uint64_t firstUnixTimestampInMs,
+                     const std::vector<uint32_t>& sectionsSizes,
+                     const std::vector<uint32_t>& innerSectionsDurationsInMs,
+                     const std::vector<uint32_t>& outerSectionsDurationsInMs,
+                     const std::vector<int64_t>& compressedIntValues) {
+    DataPb dataPb = buildTimestampsDataPb(firstUnixTimestampInMs, sectionsSizes, innerSectionsDurationsInMs, outerSectionsDurationsInMs);
     auto* sensorPb = dataPb.add_sensors();
     sensorPb->mutable_electrocardiogram()->set_channel(1);
     sensorPb->mutable_int_values_container()->mutable_values()->Add(compressedIntValues.begin(), compressedIntValues.end());
@@ -69,5 +79,11 @@ namespace TestData {
   DataPb compressedEcgData() {
     const auto sensor = SensorBuilder().withIntValues({1, 2, 3}).withElectrocardiogramChannel(1).build();
     return DataCompressor::compress(DataBuilder().withSensor(sensor).withTimestamps({10, 20, 30}).build());
+  }
+
+  void expectCurrentPcoreVersion(const VersionPb& versionPb) {
+    EXPECT_EQ(versionPb.major(), PcoreVersion::major);
+    EXPECT_EQ(versionPb.minor(), PcoreVersion::minor);
+    EXPECT_EQ(versionPb.patch(), PcoreVersion::patch);
   }
 }  // namespace TestData

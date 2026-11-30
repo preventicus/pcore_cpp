@@ -75,7 +75,7 @@ IntValues SensorDecompressor::decompressIntValues(const IntValues& compressedVal
   IntValues values;
   values.reserve(compressedValues.size());
   // DecompressIntegerValues: cumulative sum of the differences, starting from zero.
-  // Calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behaviour.
+  // Calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behavior.
   uint64_t cumulativeSum = 0;
   for (const auto difference : compressedValues) {
     cumulativeSum += static_cast<uint64_t>(difference);

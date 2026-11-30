@@ -37,7 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstdint>
 #include <optional>
 #include <variant>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Channel.h"
 #include "models/OptionalVariant.h"
 

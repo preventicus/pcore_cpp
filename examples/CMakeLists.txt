@@ -32,7 +32,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ADD_LIBRARY(pcore_example_data STATIC ExampleData.cpp ExampleData.h)
 TARGET_INCLUDE_DIRECTORIES(pcore_example_data PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-TARGET_LINK_LIBRARIES(pcore_example_data PUBLIC libpcore_extern)
+TARGET_LINK_LIBRARIES(pcore_example_data PUBLIC pcore_extern)
 
 FOREACH(EXAMPLE file inspector converter)
     FILE(GLOB EXAMPLE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/${EXAMPLE}/*.cpp)

@@ -35,17 +35,21 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_METADATACOMPRESSOR_H
 
 #include <optional>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Metadata.h"
 
 namespace PCore {
+  /**
+   * @class MetadataCompressor
+   * @brief Writes Metadata into its protobuf message and stamps it with the implemented pcore version.
+   */
   class MetadataCompressor {
    public:
     /**
      * @brief Writes metadata into metadataPb.
      *
      * The pcore version is always set to PcoreVersion, the version of the specification that this library implements,
-     * also if no metadata is given. The device is only written if it is set.
+     * even if no metadata is given. The device is only written if it is set.
      * The timezone offset is not validated here but by Inspector::validateDecompressed.
      *
      * @param metadataPb The protobuf message to write into.

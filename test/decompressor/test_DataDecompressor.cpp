@@ -73,7 +73,7 @@ TEST(DataDecompressorTest, MetaDataTest) {
 
   ASSERT_TRUE(data.metadata.has_value());
   EXPECT_EQ(data.metadata->timezoneOffsetInMin, 400);
-  EXPECT_EQ(data.metadata->pcoreVersion, (Version{PcoreVersion::major, PcoreVersion::minor, PcoreVersion::patch}));
+  EXPECT_EQ(data.metadata->pcoreVersion, PcoreVersion::asVersion());
   ASSERT_TRUE(data.metadata->device.has_value());
   EXPECT_EQ(data.metadata->device->name, "ABC");
   EXPECT_EQ(data.metadata->device->manufacturer, "XYZ");
@@ -111,7 +111,7 @@ TEST(DataDecompressorTest, UnixTimestampBeyondInt64Test) {
   EXPECT_THROW((void)DataDecompressor::decompress(TestData::buildDataPb(max - 20, {1, 1}, {0, 0}, {0, 21}, {1, 1})), WrongValueException);
 }
 
-TEST(DataDecompressorTest, LargeTimestampsContainerTest) {
+TEST(DataDecompressorTest, LargestUint32ValuesDoNotOverflowTest) {
   // the arithmetic of the validation does not overflow for the largest uint32 values
   constexpr auto uint32Max = std::numeric_limits<uint32_t>::max();
   EXPECT_THROW((void)DataDecompressor::decompress(TestData::buildDataPb(0, {uint32Max, uint32Max}, {uint32Max, uint32Max}, {0, uint32Max}, {1})), InvalidDataException);

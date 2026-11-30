@@ -33,6 +33,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #ifndef PCORE_CPP_PROTOBUFDEFINITIONS_H
 #define PCORE_CPP_PROTOBUFDEFINITIONS_H
+
 #include "pcore.pb.h"
 
 namespace PCore {
@@ -102,4 +103,5 @@ namespace PCore {
    */
   using DoubleValuesContainerPb = com::preventicus::pcore::Data_Sensor_DoubleValuesContainer;
 }  // namespace PCore
+
 #endif  // PCORE_CPP_PROTOBUFDEFINITIONS_H

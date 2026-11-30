@@ -37,6 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_PCOREVERSION_H
 
 #include <cstdint>
+#include "models/Version.h"
 
 namespace PCore {
   /**
@@ -48,6 +49,12 @@ namespace PCore {
     static constexpr uint32_t major = @PCORE_SPEC_VERSION_MAJOR@;
     static constexpr uint32_t minor = @PCORE_SPEC_VERSION_MINOR@;
     static constexpr uint32_t patch = @PCORE_SPEC_VERSION_PATCH@;
+
+    /**
+     * @brief Returns the version as a Version, as it is stored in Metadata::pcoreVersion.
+     * @return The version of the pcore specification that this library implements.
+     */
+    [[nodiscard]] static constexpr Version asVersion() noexcept { return Version{major, minor, patch}; }
   };
 }  // namespace PCore
 

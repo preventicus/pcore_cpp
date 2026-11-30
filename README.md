@@ -107,11 +107,11 @@ make unittest
 ```
 
 `make unittest` configures the project (the first run builds protobuf 3.21.9 from the submodule `external/google-protobuf`),
-builds the library `libpcore_extern`, the tests and the examples, and runs all tests with `ctest`:
+builds the library `pcore_extern` (`libpcore_extern.a`), the tests and the examples, and runs all tests with `ctest`:
 
 - `build/test/bin/specTest` — the language-independent test cases of the specification (`unittest/**/*.json` of the tag in
   `.pcore-version`), read at runtime
-- `build/test/bin/runUnitTest` — the tests of this implementation
+- `build/test/bin/unitTest` — the tests of this implementation
 
 `make format` formats the sources with clang-format, `make doxygen` generates the API documentation into `html/`.
 

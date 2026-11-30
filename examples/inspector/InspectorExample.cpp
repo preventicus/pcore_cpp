@@ -62,7 +62,7 @@ int main() {
     std::cout << "Number of Sections: " << Inspector::getNumberOfSections(dataPb) << std::endl;
     std::cout << "First Unix Timestamp: " << Inspector::getFirstUnixTimestamp(dataPb) << std::endl;
     std::cout << "Last Unix Timestamp: " << Inspector::getLastUnixTimestamp(dataPb) << std::endl;
-    std::cout << "Containing sensors:";
+    std::cout << "Sensor types:";
     for (const auto& type : Inspector::getSensorTypes(dataPb)) {
       std::cout << " " << sensorTypeName(type);
     }

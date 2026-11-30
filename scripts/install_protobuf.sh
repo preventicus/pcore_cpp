@@ -29,9 +29,9 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# $1 Protobuf-Main-Directory
-# $2 Protobuf-Install_Directory
-# $3 Protobuf-Build Directory
+# $1 protobuf source directory
+# $2 protobuf install directory
+# $3 protobuf build directory
 
 set +x
 

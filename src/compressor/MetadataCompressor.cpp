@@ -39,7 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void MetadataCompressor::compress(MetadataPb* metadataPb, const std::optional<Metadata>& metadata) {
-  VersionCompressor::compress(metadataPb->mutable_pcore_version(), Version{PcoreVersion::major, PcoreVersion::minor, PcoreVersion::patch});
+  VersionCompressor::compress(metadataPb->mutable_pcore_version(), PcoreVersion::asVersion());
   if (!metadata.has_value()) {
     return;
   }

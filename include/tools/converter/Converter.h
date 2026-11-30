@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_CONVERTER_H
 
 #include <string>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "tools/converter/DataForm.h"
 
 namespace PCore {

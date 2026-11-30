@@ -54,8 +54,8 @@ void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
     sensorPb->mutable_int_values_container()->mutable_values()->Add(compressedValues.begin(), compressedValues.end());
   }
   if (sensor.valuesHolds<DoubleValues>()) {
-    const auto& values = std::get<DoubleValues>(*sensor.values);
-    sensorPb->mutable_double_values_container()->mutable_values()->Add(values.begin(), values.end());
+    const auto compressedValues = SensorCompressor::compressDoubleValues(std::get<DoubleValues>(*sensor.values));
+    sensorPb->mutable_double_values_container()->mutable_values()->Add(compressedValues.begin(), compressedValues.end());
   }
 }
 
@@ -68,7 +68,7 @@ IntValues SensorCompressor::compressIntValues(const IntValues& values) noexcept 
   // CompressIntegerValues: the first value is stored as difference to zero
   compressedValues.push_back(values[0]);
   for (size_t i = 1; i < values.size(); i++) {
-    // calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behaviour
+    // calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behavior
     compressedValues.push_back(static_cast<int64_t>(static_cast<uint64_t>(values[i]) - static_cast<uint64_t>(values[i - 1])));
   }
   return compressedValues;

@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DEVICEDECOMPRESSOR_H
 #define PCORE_CPP_DEVICEDECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Device.h"
 
 namespace PCore {
+  /**
+   * @class DeviceDecompressor
+   * @brief Reads a Device from its protobuf message.
+   */
   class DeviceDecompressor {
    public:
     /**

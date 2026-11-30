@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_PHOTOPLETHYSMOGRAPHCOMPRESSOR_H
 #define PCORE_CPP_PHOTOPLETHYSMOGRAPHCOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Photoplethysmograph.h"
 
 namespace PCore {
+  /**
+   * @class PhotoplethysmographCompressor
+   * @brief Writes a Photoplethysmograph into its protobuf message.
+   */
   class PhotoplethysmographCompressor {
    public:
     /**

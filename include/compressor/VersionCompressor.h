@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_VERSIONCOMPRESSOR_H
 #define PCORE_CPP_VERSIONCOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Version.h"
 
 namespace PCore {
+  /**
+   * @class VersionCompressor
+   * @brief Writes a Version into its protobuf message.
+   */
   class VersionCompressor {
    public:
     /**

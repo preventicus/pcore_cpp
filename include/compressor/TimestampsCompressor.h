@@ -34,12 +34,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
 #define PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/CompressedTimestamps.h"
 #include "models/SectionIdxs.h"
 #include "models/UnixTimestamp.h"
 
 namespace PCore {
+  /**
+   * @class TimestampsCompressor
+   * @brief Compresses Unix timestamps into sections (algorithms FindSectionIndices and CompressTimestamps of the pcore specification).
+   */
   class TimestampsCompressor {
    public:
     /**
@@ -67,10 +71,10 @@ namespace PCore {
 
     /**
      * @brief Implements the algorithm FindSectionIndices of the pcore specification.
-     * @param unixTimestampsInMs The strictly increasing Unix timestamps in milliseconds.
+     * @param unixTimestamps The strictly increasing Unix timestamps in milliseconds.
      * @return The indices of the timestamps at which a new section starts; empty for empty input.
      */
-    [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestampsInMs);
+    [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestamps);
   };
 }  // namespace PCore
 

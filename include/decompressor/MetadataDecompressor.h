@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_METADATADECOMPRESSOR_H
 #define PCORE_CPP_METADATADECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Metadata.h"
 
 namespace PCore {
+  /**
+   * @class MetadataDecompressor
+   * @brief Reads Metadata from its protobuf message.
+   */
   class MetadataDecompressor {
    public:
     /**

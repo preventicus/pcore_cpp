@@ -39,8 +39,22 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/Version.h"
 
 namespace PCore {
+  /**
+   * @typedef Name
+   * @brief The (marketing) name of a device.
+   */
   using Name = std::string;
+
+  /**
+   * @typedef Manufacturer
+   * @brief The manufacturer of a device.
+   */
   using Manufacturer = std::string;
+
+  /**
+   * @typedef Id
+   * @brief The id of a device.
+   */
   using Id = std::string;
 
   /**

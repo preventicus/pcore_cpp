@@ -37,10 +37,10 @@ format:
 unittest:
 		mkdir -p build && cd build && cmake .. && make -j 8 && ctest --output-on-failure
 
-debug:
+build:
 		mkdir -p build && cd build && cmake .. && make -j 8
 
 doxygen:
 		doxygen doxyConfig
 
-.PHONY: all format unittest debug doxygen
+.PHONY: all format unittest build doxygen

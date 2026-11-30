@@ -36,7 +36,7 @@ build: ## Build the container
 		docker build --platform=linux/amd64 --tag $(DOCKER_NAME) .
 		docker tag $(DOCKER_NAME) $(DOCKER_REPO)/$(DOCKER_NAME):$(VERSION)
 
-run: ## Run container on port configured in `config.env`
+run: ## Run the container interactively with the repository mounted at /workspace
 		docker run --platform=linux/amd64 -it -v $(PWD)/..:/workspace $(DOCKER_NAME)
 
 stop: ## Stop and remove a running container

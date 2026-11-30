@@ -34,7 +34,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <gtest/gtest.h>
 #include <limits>
 #include "Exceptions.h"
-#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
@@ -52,12 +51,6 @@ namespace {
   Data dataWithDoubleValues(const DoubleValues& values) {
     return DataBuilder().withTimestamps({1, 2, 3}).withSensor(SensorBuilder().withDoubleValues(values).withElectrocardiogramChannel(1).build()).build();
   }
-
-  void expectCurrentPcoreVersion(const VersionPb& versionPb) {
-    EXPECT_EQ(versionPb.major(), PcoreVersion::major);
-    EXPECT_EQ(versionPb.minor(), PcoreVersion::minor);
-    EXPECT_EQ(versionPb.patch(), PcoreVersion::patch);
-  }
 }  // namespace
 
 TEST(DataCompressorTest, NonFiniteDoubleValueTest) {
@@ -68,11 +61,11 @@ TEST(DataCompressorTest, NonFiniteDoubleValueTest) {
   EXPECT_NO_THROW((void)DataCompressor::compress(dataWithDoubleValues({1, std::numeric_limits<double>::max(), -0.0})));
 }
 
-TEST(DataCompressorTest, SetsCurrentPcoreVersionTest) {
+TEST(DataCompressorTest, CompressesMetadataWithCurrentPcoreVersionTest) {
   auto data = TestData::buildNormalData();
   const auto dataPb = DataCompressor::compress(data);
 
-  expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 400);
   EXPECT_EQ(dataPb.metadata().device().name(), "xyz");
   EXPECT_EQ(dataPb.metadata().device().manufacturer(), "ABC");
@@ -90,7 +83,7 @@ TEST(DataCompressorTest, OverwritesOutdatedPcoreVersionTest) {
 
   const auto dataPb = DataCompressor::compress(data);
 
-  expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 60);
   EXPECT_FALSE(dataPb.metadata().has_device());
 }
@@ -101,7 +94,7 @@ TEST(DataCompressorTest, SetsPcoreVersionWithoutMetadataTest) {
   const auto dataPb = DataCompressor::compress(data);
 
   ASSERT_TRUE(dataPb.has_metadata());
-  expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 0);
   EXPECT_FALSE(dataPb.metadata().has_device());
 }

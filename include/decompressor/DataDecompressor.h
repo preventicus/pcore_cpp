@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DATADECOMPRESSOR_H
 #define PCORE_CPP_DATADECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Data.h"
 
 namespace PCore {
+  /**
+   * @class DataDecompressor
+   * @brief Validates a DataPb and decompresses it into Data. This is the entry point of the decompression.
+   */
   class DataDecompressor {
    public:
     /**

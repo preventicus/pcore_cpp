@@ -2,13 +2,13 @@
 
 ## Stand (2026-11-27)
 
-Phasen 0–7 sind umgesetzt, noch nicht committet. `ctest`: 240 Tests grün (165 Spec-Fälle in `specTest`, 75 eigene in `runUnitTest`).
+Phasen 0–7 sind umgesetzt und als `04f4feb` (FOR-926) committet. `ctest`: 240 Tests grün (165 Spec-Fälle in `specTest`, 75 eigene in `unitTest`, damals noch `runUnitTest`).
 Interop mit pcore_ts in beide Richtungen geprüft (Binärdateien byte-identisch, beide JSON-Formen gegenseitig lesbar).
 
 Abweichungen vom Plan:
 - Phasen 1–6 wurden zusammen umgesetzt, weil Modelle, (De-)Kompressoren und Tests ohnehin komplett neu geschrieben wurden; ein
   Zwischenstand „alter Code gegen Proto 2.1.0“ wurde daher nicht separat gebaut.
-- `models/CompressedTimestamps.h` bleibt, aber als 64-bit-Zwischenergebnis von `TimestampsCompressor::compress` (Regel 5 prüft
+- `models/CompressedTimestamps.h` bleibt, aber als 64-Bit-Zwischenergebnis von `TimestampsCompressor::compress` (Regel 5 prüft
   darauf, ob die Dauern in uint32 passen).
 - Die alten handgeschriebenen Tests (v2.0.0) wurden entfernt; die Spec-Fälle laufen über `specTest`, `runUnitTest` enthält nur Fälle
   ohne Spec-Gegenstück (u. a. die aus pcore_ts portierten Converter-/PcoreFile-/Inspector-Tests).
@@ -20,7 +20,7 @@ Die Spezifikation `preventicus/pcore` liegt jetzt in **v2.1.0** vor (Tag; Siblin
 
 **Ist-Stand C++ (Branch FOR_138):**
 - Generierter Code entspricht **v2.0.0** (keine `channel`-Felder an PPG/ACC); CMake holt die Spec per `FetchContent GIT_TAG main` → ungepinnt. `include/pcoreConfig.h` ist von Hand auf 2.0.0 gesetzt, das konfigurierte `pcoreConfig.h.in` (0.0.1) wird nie benutzt.
-- Validierung nur fragmentarisch (in `DataCompressor::validate`, `DataDecompressor::validate`, `MetadataCompressor/Decompressor`): es fehlen u.a. strikt steigende Timestamps, uint32-Dauern, int64-Overflow, endliche Doubles, Sensortyp gesetzt, eindeutige Identifikation, PPG-Licht, erlaubte Sensorwerte, Überlappungsregel 6, Regel 7 allgemein.
+- Validierung nur fragmentarisch (in `DataCompressor::validate`, `DataDecompressor::validate`, `MetadataCompressor/Decompressor`): es fehlen u. a. strikt steigende Timestamps, uint32-Dauern, int64-Overflow, endliche Doubles, Sensortyp gesetzt, eindeutige Identifikation, PPG-Licht, erlaubte Sensorwerte, Überlappungsregel 6, Regel 7 allgemein.
 - Bugs: Timezone off-by-one (`MetadataCompressor.cpp:43`, `MetadataDecompressor.cpp:43` lehnen −720/840 ab), Out-of-bounds-Write bei leerem Int-Container (`SensorDecompressor.cpp:67`, erreichbar durch frühes `return` in `DataDecompressor.cpp:91`), `PcoreInspector::getLastUnixTimestamp` (leerer Container, uint32-Overflow), falscher Sensor im Inspector-Example, `EmptyWithCompressorTest` vermutlich rot (Device wird immer angelegt).
 - Tests (~119 gtests) sind handgeschrieben nach v2.0.0-Markdown; die 165 JSON-Spec-Fälle werden nicht genutzt. jsoncpp wird geholt, aber nie verwendet. README leer, keine CLAUDE.md.
 - `tools/editor` (PcoreEditor/split) ist unfertig, nicht im Build, ohne TS-Gegenstück.
@@ -28,9 +28,9 @@ Die Spezifikation `preventicus/pcore` liegt jetzt in **v2.1.0** vor (Tag; Siblin
 **Entscheidungen (mit dir geklärt):** Hybrid-API (C++-Modelle mit `std::variant/optional` behalten, Struktur wie TS: zentraler Inspector, Builder, PcoreFile mit Validierung, Converter) · Spec-Tests lesen die JSON-Dateien zur Laufzeit · PcoreEditor jetzt entfernen · Build moderat modernisieren (Protobuf 3.21.9 bleibt vorerst).
 
 **Weitere Festlegungen:**
-- `UnixTimestamp` wird `int64_t` (Spec verlangt vorzeichenbehaftete 64-bit-Arithmetik; Spec-Fall `NegativeUnixTimestampTest` braucht negative Werte). Beim Dekomprimieren: `first_unix_timestamp_ms > INT64_MAX` bzw. Overflow des letzten Timestamps → `WrongValueException` (C++-spezifisch, analog zu den Safe-Integer-Checks in TS, mit Kommentar markiert).
+- `UnixTimestamp` wird `int64_t` (Spec verlangt vorzeichenbehaftete 64-Bit-Arithmetik; Spec-Fall `NegativeUnixTimestampTest` braucht negative Werte). Beim Dekomprimieren: `first_unix_timestamp_ms > INT64_MAX` bzw. Overflow des letzten Timestamps → `WrongValueException` (C++-spezifisch, analog zu den Safe-Integer-Checks in TS, mit Kommentar markiert).
 - Alle Klassen in `namespace PCore`; Inspector, PcoreFile, Converter wandern in die Kernbibliothek (DataCompressor braucht den Inspector).
-- Arbeit auf Branch `FOR_138`; Commits nur auf Zuruf, Prefix `FOR-138`.
+- Arbeit auf Branch `FOR_138`; Commits nur auf Zuruf, Präfix `FOR-138`.
 
 ## Reihenfolge der Schritte
 
@@ -52,7 +52,7 @@ Jede Phase endet mit grünem Build (`make unittest`); Abhängigkeiten: 0 → 1 �
 ### Phase 2 – Spec-Testharness (vor der Implementierung, als Fortschrittsmesser)
 - Neues Test-Executable `specTest` (`test/spec/`), Pfad zu `${pcore_SOURCE_DIR}/unittest` per Compile-Definition.
 - Loader mit nlohmann/json (int64/uint64 exakt), parametrisierte gtests (`INSTANTIATE_TEST_SUITE_P`, Testname = Spec-`name`) je Operation: `compress_timestamps`, `decompress_timestamps`, `compress_/decompress_int_values`, `…_double_values`, `compress_data`, `decompress_data` (mit `expected` bzw. `expected_error` ∈ {`InvalidDataException`, `WrongValueException`, `null`}).
-- Sensor-Eingaben: Kurzform `int_values`/`double_values` → Sensor mit gültigem, eindeutigem Typ (z. B. ECG channel i); Langform `sensors[]` → Typ-Teil über `google::protobuf::util::JsonStringToMessage` in das jeweilige Pb-Message parsen (deckt `wavelengthNm`, Enum-Namen, Defaults ab). Vergleich bei Data-Tests: gleiche Sensoren, gleiche Reihenfolge, Typ inkl. aller Felder, Werte, Timezone nur falls gelistet.
+- Sensor-Eingaben: Kurzform `int_values`/`double_values` → Sensor mit gültigem, eindeutigem Typ (z. B. ECG channel i); Langform `sensors[]` → Typ-Teil über `google::protobuf::util::JsonStringToMessage` in die jeweilige Pb-Message parsen (deckt `wavelengthNm`, Enum-Namen, Defaults ab). Vergleich bei Data-Tests: gleiche Sensoren, gleiche Reihenfolge, Typ inkl. aller Felder, Werte, Timezone nur falls gelistet.
 - Erwartung: anfangs viele rote Fälle; sie werden in Phase 3–5 grün.
 
 ### Phase 3 – Datenmodell auf 2.1.0
@@ -73,12 +73,12 @@ Jede Phase endet mit grünem Build (`make unittest`); Abhängigkeiten: 0 → 1 �
 - Overflow-sicher: Summe `sections_sizes` und Produkte in `uint64_t`/`__int128` bzw. mit Overflow-Builtins (Spec-Fälle `SectionsSizesSumOverflowTest`, `OverlappingSectionsOverflowTest`, `IntValueOverflowTest`); Regel 5 nutzt die Dauern aus `TimestampsCompressor`, damit die Formel nur einmal existiert.
 - Sensor-Identifikation (Regel 10) über Schlüssel aus Typ + allen Feldern; Regeln 11/12 in beide Richtungen; Sensortyp/Eindeutigkeit nur beim Komprimieren (Legacy-Dateien).
 - C++-spezifische Checks (markiert): `first_unix_timestamp_ms`/letzter Timestamp ≤ INT64_MAX.
-- `DataCompressor::compress` / `DataDecompressor::decompress` rufen als erstes die Validierung auf; verstreute Checks in Data-/Metadata-(De)Kompressoren entfernen.
+- `DataCompressor::compress` / `DataDecompressor::decompress` rufen als Erstes die Validierung auf; verstreute Checks in Data-/Metadata-(De)Kompressoren entfernen.
 - Eigene Tests für Regeln ohne Spec-Fall: NaN/±Inf (Regeln 7/9), C++-Grenzfälle.
 - Ziel: `dataValidation.json`, `compressionData.json`, `decompressionData.json` grün → **alle 165 Spec-Fälle grün**.
 
 ### Phase 6 – Tools-Parität
-- **Inspector-Getter** (`getFirstUnixTimestamp`, `getLastUnixTimestamp` in 64 bit, `getNumberOfSections`, `getNumberOfElements`, `getSensorTypes`), bisherige `PcoreInspector`-Bugs beheben; `tools/inspector` → Kernbibliothek.
+- **Inspector-Getter** (`getFirstUnixTimestamp`, `getLastUnixTimestamp` in 64 Bit, `getNumberOfSections`, `getNumberOfElements`, `getSensorTypes`), bisherige `PcoreInspector`-Bugs beheben; `tools/inspector` → Kernbibliothek.
 - **PcoreFile**: `writePcoreBinary(dataPb, path)` validiert; `readPcoreBinary(path, ReadPcoreBinaryOptions{.validate=true})` validiert nach dem Parsen; Dekodierfehler → `InvalidDataException`, Dateisystemfehler → `std::system_error`; `writePcoreJson`/`readPcoreJson`.
 - **Converter + DataForm**: `convertToJson(dataPb, DataForm, indent)` / `convertFromJson(json)`. Compressed = protobuf-JSON (`MessageToJsonString`/`JsonStringToMessage`, `ignore_unknown_fields`); Decompressed = exakt das TS-Format (`timestamps`, `sensors[{valuesType, values, <typ>{…}}]`, Enum-Namen ohne Präfix, z. B. `"GREEN"`), per nlohmann/json; Formerkennung über `compressedTimestampsContainer`/`compressed_timestamps_container`; Fehler → `InvalidDataException`.
 - Tests portieren aus `../pcore_ts/tests/tools/**`, `tests/builder/**` (gleiche Namen); bestehende handgeschriebene C++-Tests, die Spec-Fälle duplizieren, entfernen, übrige auf neue API migrieren.
@@ -93,8 +93,8 @@ Jede Phase endet mit grünem Build (`make unittest`); Abhängigkeiten: 0 → 1 �
 - Protobuf-Upgrade (aktuelle Version mit Abseil bzw. `find_package(Protobuf)`).
 
 ## Kritische Dateien
-- `CMakeLists.txt`, `src/CMakeLists.txt`, `test/CMakeLists.txt`, `tools/CMakeLists.txt`, `examples/CMakeLists.txt`
-- `include/models/*.h`, `include/Exceptions.h`, `include/ProtoBufDefinitions.h`
+- `CMakeLists.txt`, `src/CMakeLists.txt`, `test/CMakeLists.txt`, `examples/CMakeLists.txt` (`tools/CMakeLists.txt` ist mit Phase 6 entfallen)
+- `include/models/*.h`, `include/Exceptions.h`, `include/ProtobufDefinitions.h`
 - `src/compressor/*.cpp`, `src/decompressor/*.cpp` (v. a. `DataCompressor.cpp`, `DataDecompressor.cpp`, `SensorDecompressor.cpp`, `Metadata*.cpp`, `Timestamps*.cpp`)
 - `tools/inspector/*`, `tools/file/*` → Kernbibliothek; neu: Converter, Builder, `test/spec/*`
 - Vorlagen: `../pcore/README.md` (Pseudocode, Regeln), `../pcore/unittest/**/*.json`, `../pcore_ts/src/**` (v. a. `Inspector.ts`, `Converter.ts`, `JsonStructure.ts`, `PcoreFile.ts`, Builder)
@@ -102,5 +102,5 @@ Jede Phase endet mit grünem Build (`make unittest`); Abhängigkeiten: 0 → 1 �
 ## Verifikation
 - `make unittest` (bzw. `cmake -S . -B build && cmake --build build -j && ctest --test-dir build --output-on-failure`): `runUnitTest` und `specTest` grün; `specTest` meldet 165 Spec-Fälle.
 - `make format` erzeugt keinen Diff.
-- Examples laufen (`build/bin/proto_file_example`, …).
+- Examples laufen (`build/bin/pcore_file_example`, …).
 - Interop: von C++ geschriebene `.pcore`/JSON mit `../pcore_ts` (`PcoreFile.readPcoreBinary`, `Converter.convertFromJson`) lesen und umgekehrt; Ergebnis identisch.

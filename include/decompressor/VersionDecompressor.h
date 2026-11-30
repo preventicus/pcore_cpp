@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_VERSIONDECOMPRESSOR_H
 #define PCORE_CPP_VERSIONDECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Version.h"
 
 namespace PCore {
+  /**
+   * @class VersionDecompressor
+   * @brief Reads a Version from its protobuf message.
+   */
   class VersionDecompressor {
    public:
     /**

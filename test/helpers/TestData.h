@@ -34,9 +34,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_TESTDATA_H
 #define PCORE_CPP_TESTDATA_H
 
-#include <string>
+#include <cstdint>
 #include <vector>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Data.h"
 
 namespace TestData {
@@ -47,15 +47,24 @@ namespace TestData {
    */
   PCore::Data buildNormalData();
 
+  // Compressed data that only holds the given timestamps container and no sensor (not valid, for the Inspector getters)
+  PCore::DataPb buildTimestampsDataPb(uint64_t firstUnixTimestampInMs,
+                                      const std::vector<uint32_t>& sectionsSizes,
+                                      const std::vector<uint32_t>& innerSectionsDurationsInMs,
+                                      const std::vector<uint32_t>& outerSectionsDurationsInMs);
+
   // Compressed data with the given timestamps container and an ECG sensor (channel 1) with the given compressed int values
-  PCore::DataPb buildDataPb(uint64_t firstUnixTimestampMs,
+  PCore::DataPb buildDataPb(uint64_t firstUnixTimestampInMs,
                             const std::vector<uint32_t>& sectionsSizes,
-                            const std::vector<uint32_t>& innerSectionsDurationsMs,
-                            const std::vector<uint32_t>& outerSectionsDurationsMs,
+                            const std::vector<uint32_t>& innerSectionsDurationsInMs,
+                            const std::vector<uint32_t>& outerSectionsDurationsInMs,
                             const std::vector<int64_t>& compressedIntValues);
 
   // Compressed data with the timestamps [10, 20, 30] and an ECG sensor (channel 1) with the values [1, 2, 3]
   PCore::DataPb compressedEcgData();
+
+  // Expects that versionPb is the version of the pcore specification that this library implements
+  void expectCurrentPcoreVersion(const PCore::VersionPb& versionPb);
 }  // namespace TestData
 
 #endif  // PCORE_CPP_TESTDATA_H

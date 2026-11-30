@@ -32,24 +32,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <gtest/gtest.h>
-#include <limits>
 #include "builder/SensorBuilder.h"
 #include "compressor/SensorCompressor.h"
+#include "helpers/TestData.h"
 #include "tools/inspector/Inspector.h"
 
 using namespace PCore;
 
 namespace {
-  DataPb dataPbWithContainer(const uint64_t first, const std::vector<uint32_t>& inner, const std::vector<uint32_t>& outer, const std::vector<uint32_t>& sizes) {
-    DataPb dataPb;
-    auto* container = dataPb.mutable_compressed_timestamps_container();
-    container->set_first_unix_timestamp_ms(first);
-    container->mutable_inner_sections_durations_ms()->Add(inner.begin(), inner.end());
-    container->mutable_outer_sections_durations_ms()->Add(outer.begin(), outer.end());
-    container->mutable_sections_sizes()->Add(sizes.begin(), sizes.end());
-    return dataPb;
-  }
-
   DataPb dataPbWithSensors(const std::vector<Sensor>& sensors) {
     DataPb dataPb;
     for (const auto& sensor : sensors) {
@@ -64,7 +54,7 @@ TEST(InspectorTest, GetFirstUnixTimestampEmptyTest) {
 }
 
 TEST(InspectorTest, GetFirstUnixTimestampTest) {
-  EXPECT_EQ(Inspector::getFirstUnixTimestamp(dataPbWithContainer(1000, {}, {}, {})), 1000);
+  EXPECT_EQ(Inspector::getFirstUnixTimestamp(TestData::buildTimestampsDataPb(1000, {}, {}, {})), 1000);
 }
 
 TEST(InspectorTest, GetLastUnixTimestampEmptyTest) {
@@ -72,28 +62,28 @@ TEST(InspectorTest, GetLastUnixTimestampEmptyTest) {
 }
 
 TEST(InspectorTest, GetLastUnixTimestampTest) {
-  EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPbWithContainer(1000, {10, 20}, {0, 50}, {4, 2})), 1070);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {4, 2}, {10, 20}, {0, 50})), 1070);
 }
 
 TEST(InspectorTest, GetLastUnixTimestampLastSectionWithSingleTimestampTest) {
-  EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPbWithContainer(1000, {10, 0}, {0, 50}, {4, 1})), 1050);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {4, 1}, {10, 0}, {0, 50})), 1050);
 }
 
 TEST(InspectorTest, GetLastUnixTimestampOneSectionTest) {
-  EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPbWithContainer(1000, {10}, {0}, {4})), 1030);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {4}, {10}, {0})), 1030);
 }
 
 TEST(InspectorTest, GetLastUnixTimestampEmptyContainerTest) {
   // a container without sections is not valid data, but it must not read beyond the vectors
-  const auto dataPb = dataPbWithContainer(1000, {}, {}, {});
+  const auto dataPb = TestData::buildTimestampsDataPb(1000, {}, {}, {});
   EXPECT_EQ(Inspector::getFirstUnixTimestamp(dataPb), 1000);
   EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPb), 1000);
 }
 
 TEST(InspectorTest, GetLastUnixTimestampLargeProductTest) {
-  // C++-specific: the product of inner section duration and sections size is calculated with 64 bit
+  // C++-specific: the product of inner section duration and section size does not fit into 32 bit
   constexpr uint32_t twoPower20 = 1u << 20;
-  EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPbWithContainer(5, {twoPower20}, {0}, {twoPower20 + 1})), 5 + (int64_t{1} << 40));
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(5, {twoPower20 + 1}, {twoPower20}, {0})), 5 + (int64_t{1} << 40));
 }
 
 TEST(InspectorTest, GetNumberOfSectionsEmptyTest) {
@@ -101,7 +91,7 @@ TEST(InspectorTest, GetNumberOfSectionsEmptyTest) {
 }
 
 TEST(InspectorTest, GetNumberOfSectionsTest) {
-  EXPECT_EQ(Inspector::getNumberOfSections(dataPbWithContainer(1000, {10, 20, 0}, {0, 50, 50}, {4, 1, 5})), 3u);
+  EXPECT_EQ(Inspector::getNumberOfSections(TestData::buildTimestampsDataPb(1000, {4, 1, 5}, {10, 20, 0}, {0, 50, 50})), 3u);
 }
 
 TEST(InspectorTest, GetNumberOfElementsEmptyTest) {

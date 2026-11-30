@@ -76,16 +76,16 @@ CompressedTimestamps TimestampsCompressor::compress(const UnixTimestamps& unixTi
   return compressedTimestamps;
 }
 
-SectionIdxs TimestampsCompressor::findSectionIdxs(const UnixTimestamps& unixTimestampsInMs) {
+SectionIdxs TimestampsCompressor::findSectionIdxs(const UnixTimestamps& unixTimestamps) {
   SectionIdxs sectionIdxs;
-  if (unixTimestampsInMs.empty()) {
+  if (unixTimestamps.empty()) {
     return sectionIdxs;
   }
   int64_t referenceTimeDurationInMs = 0;
   bool isNewSection = true;
   sectionIdxs.push_back(0);
-  for (size_t i = 1; i < unixTimestampsInMs.size(); i++) {
-    const int64_t timeDurationInMs = unixTimestampsInMs[i] - unixTimestampsInMs[i - 1];
+  for (size_t i = 1; i < unixTimestamps.size(); i++) {
+    const int64_t timeDurationInMs = unixTimestamps[i] - unixTimestamps[i - 1];
     if (isNewSection) {
       referenceTimeDurationInMs = timeDurationInMs;
       isNewSection = false;

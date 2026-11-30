@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_SENSORCOMPRESSOR_H
 #define PCORE_CPP_SENSORCOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Sensor.h"
 
 namespace PCore {
+  /**
+   * @class SensorCompressor
+   * @brief Compresses a Sensor (its sensor type and its values) into its protobuf message.
+   */
   class SensorCompressor {
    public:
     /**

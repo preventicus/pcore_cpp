@@ -15,7 +15,7 @@ style-job:
       fi
 
 test-job:
-  stage: build
+  stage: test
   script:
     - make unittest
 

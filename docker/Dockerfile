@@ -28,7 +28,8 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 FROM ubuntu:22.04
-WORKDIR /workspace 
-RUN apt-get -y update && apt-get install -y && apt-get -y install git tar cmake autoconf automake libtool curl make g++ unzip clang-format doxygen graphviz 
-RUN rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+RUN apt-get -y update \
+    && apt-get -y install git tar cmake autoconf automake libtool curl make g++ unzip clang-format doxygen graphviz \
+    && rm -rf /var/lib/apt/lists/*
 

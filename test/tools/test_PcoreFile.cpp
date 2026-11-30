@@ -32,11 +32,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <gtest/gtest.h>
+#include <unistd.h>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <system_error>
 #include "Exceptions.h"
-#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
@@ -69,11 +70,6 @@ class PcoreFileTest : public testing::Test {
     stream << raw;
   }
 
-  static DataPb ecgDataPb() {
-    const auto sensor = SensorBuilder().withIntValues({7, 8, 9}).withElectrocardiogramChannel(1).build();
-    return DataCompressor::compress(DataBuilder().withTimestamps({1, 2, 3}).withSensor(sensor).build());
-  }
-
   static inline fs::path directory;
 };
 
@@ -92,10 +88,10 @@ TEST_F(PcoreFileTest, PcoreReadEmptyFileTest) {
 TEST_F(PcoreFileTest, PcoreReadInvalidDataTest) {
   // a file that can be decoded but holds invalid data is rejected when reading; the files are written without
   // PcoreFile::writePcoreBinary, which would reject them
-  auto inconsistentDataPb = ecgDataPb();
+  auto inconsistentDataPb = TestData::compressedEcgData();
   inconsistentDataPb.mutable_compressed_timestamps_container()->add_inner_sections_durations_ms(1);
   writeRaw("inconsistentTest.pcore", inconsistentDataPb.SerializeAsString());
-  auto wrongValueDataPb = ecgDataPb();
+  auto wrongValueDataPb = TestData::compressedEcgData();
   wrongValueDataPb.mutable_metadata()->set_timezone_offset_min(900);
   writeRaw("wrongValueTest.pcore", wrongValueDataPb.SerializeAsString());
 
@@ -105,7 +101,7 @@ TEST_F(PcoreFileTest, PcoreReadInvalidDataTest) {
 
 TEST_F(PcoreFileTest, PcoreReadWithoutValidationTest) {
   // a file that the validation rejects can still be read for examining it, if the validation is switched off explicitly
-  auto invalidDataPb = ecgDataPb();
+  auto invalidDataPb = TestData::compressedEcgData();
   invalidDataPb.mutable_metadata()->set_timezone_offset_min(900);
   const auto raw = invalidDataPb.SerializeAsString();
   writeRaw("withoutValidationTest.pcore", raw);
@@ -116,11 +112,11 @@ TEST_F(PcoreFileTest, PcoreReadWithoutValidationTest) {
   EXPECT_THROW((void)PcoreFile::readPcoreBinary(path("withoutValidationTest.pcore"), {}), WrongValueException);
   EXPECT_THROW((void)PcoreFile::readPcoreBinary(path("withoutValidationTest.pcore"), {true}), WrongValueException);
 
-  const auto dataPbRead = PcoreFile::readPcoreBinary(path("withoutValidationTest.pcore"), {false});
-  EXPECT_EQ(dataPbRead.SerializeAsString(), raw);
-  EXPECT_EQ(dataPbRead.metadata().timezone_offset_min(), 900);
+  const auto dataReadPb = PcoreFile::readPcoreBinary(path("withoutValidationTest.pcore"), {false});
+  EXPECT_EQ(dataReadPb.SerializeAsString(), raw);
+  EXPECT_EQ(dataReadPb.metadata().timezone_offset_min(), 900);
   // the data stays invalid for everything that validates
-  EXPECT_THROW((void)DataDecompressor::decompress(dataPbRead), WrongValueException);
+  EXPECT_THROW((void)DataDecompressor::decompress(dataReadPb), WrongValueException);
   // a file that cannot be decoded is rejected in any case
   EXPECT_THROW((void)PcoreFile::readPcoreBinary(path("withoutValidationTruncatedTest.pcore"), {false}), InvalidDataException);
 }
@@ -128,22 +124,20 @@ TEST_F(PcoreFileTest, PcoreReadWithoutValidationTest) {
 TEST_F(PcoreFileTest, PcoreMinimalDataTest) {
   // empty data cannot be compressed since pcore 2.1.0, so the smallest valid data has one timestamp and one sensor
   const auto sensor = SensorBuilder().withIntValues({7}).withElectrocardiogramChannel(1).build();
-  const auto dataPbWrite = DataCompressor::compress(DataBuilder().withTimestamps({1}).withSensor(sensor).build());
+  const auto dataWritePb = DataCompressor::compress(DataBuilder().withTimestamps({1}).withSensor(sensor).build());
 
-  EXPECT_NO_THROW(PcoreFile::writePcoreBinary(dataPbWrite, path("minimalTest.pcore")));
+  EXPECT_NO_THROW(PcoreFile::writePcoreBinary(dataWritePb, path("minimalTest.pcore")));
   ASSERT_TRUE(fs::exists(path("minimalTest.pcore")));
   EXPECT_GT(fs::file_size(path("minimalTest.pcore")), 0u);
 
-  const auto dataPbRead = PcoreFile::readPcoreBinary(path("minimalTest.pcore"));
-  EXPECT_EQ(dataPbRead.SerializeAsString(), dataPbWrite.SerializeAsString());
-  EXPECT_EQ(dataPbRead.metadata().pcore_version().major(), PcoreVersion::major);
-  EXPECT_EQ(dataPbRead.metadata().pcore_version().minor(), PcoreVersion::minor);
-  EXPECT_EQ(dataPbRead.metadata().pcore_version().patch(), PcoreVersion::patch);
+  const auto dataReadPb = PcoreFile::readPcoreBinary(path("minimalTest.pcore"));
+  EXPECT_EQ(dataReadPb.SerializeAsString(), dataWritePb.SerializeAsString());
+  TestData::expectCurrentPcoreVersion(dataReadPb.metadata().pcore_version());
 }
 
 TEST_F(PcoreFileTest, PcoreTruncatedFileTest) {
   // a file that ends too early, e.g. after an aborted download
-  const auto raw = ecgDataPb().SerializeAsString();
+  const auto raw = TestData::compressedEcgData().SerializeAsString();
   writeRaw("truncatedFileTest.pcore", raw.substr(0, raw.size() - 1));
   EXPECT_THROW((void)PcoreFile::readPcoreBinary(path("truncatedFileTest.pcore")), InvalidDataException);
 }
@@ -163,22 +157,22 @@ TEST_F(PcoreFileTest, PcoreMissingFileTest) {
     EXPECT_EQ(error.code(), std::errc::no_such_file_or_directory);
   }
   EXPECT_THROW((void)PcoreFile::readPcoreJson(path("missingFileTest.json")), std::system_error);
-  EXPECT_THROW(PcoreFile::writePcoreBinary(ecgDataPb(), path("missingDirectory/test.pcore")), std::system_error);
+  EXPECT_THROW(PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("missingDirectory/test.pcore")), std::system_error);
 }
 
 TEST_F(PcoreFileTest, PcoreNormalDataTest) {
-  const auto dataPbWrite = DataCompressor::compress(TestData::buildNormalData());
-  PcoreFile::writePcoreBinary(dataPbWrite, path("normalTest.pcore"));
+  const auto dataWritePb = DataCompressor::compress(TestData::buildNormalData());
+  PcoreFile::writePcoreBinary(dataWritePb, path("normalTest.pcore"));
 
-  const auto dataPbRead = PcoreFile::readPcoreBinary(path("normalTest.pcore"));
+  const auto dataReadPb = PcoreFile::readPcoreBinary(path("normalTest.pcore"));
 
-  EXPECT_EQ(dataPbRead.SerializeAsString(), dataPbWrite.SerializeAsString());
-  ASSERT_EQ(dataPbRead.sensors_size(), 4);
-  EXPECT_EQ(dataPbRead.sensors(0).electrocardiogram().channel(), 1u);
-  EXPECT_EQ(dataPbRead.sensors(1).photoplethysmograph().color(), Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE);
-  EXPECT_EQ(dataPbRead.sensors(2).photoplethysmograph().wavelength_nm(), 700u);
-  EXPECT_EQ(dataPbRead.sensors(3).accelerometer().type(), AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Z_COORDINATE);
-  EXPECT_TRUE(DataDecompressor::decompress(dataPbRead) == TestData::buildNormalData());
+  EXPECT_EQ(dataReadPb.SerializeAsString(), dataWritePb.SerializeAsString());
+  ASSERT_EQ(dataReadPb.sensors_size(), 4);
+  EXPECT_EQ(dataReadPb.sensors(0).electrocardiogram().channel(), 1u);
+  EXPECT_EQ(dataReadPb.sensors(1).photoplethysmograph().color(), Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE);
+  EXPECT_EQ(dataReadPb.sensors(2).photoplethysmograph().wavelength_nm(), 700u);
+  EXPECT_EQ(dataReadPb.sensors(3).accelerometer().type(), AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Z_COORDINATE);
+  EXPECT_TRUE(DataDecompressor::decompress(dataReadPb) == TestData::buildNormalData());
 }
 
 TEST_F(PcoreFileTest, PcoreJsonTest) {

@@ -37,8 +37,22 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstdint>
 
 namespace PCore {
+  /**
+   * @typedef Major
+   * @brief The major number of a version.
+   */
   using Major = uint32_t;
+
+  /**
+   * @typedef Minor
+   * @brief The minor number of a version.
+   */
   using Minor = uint32_t;
+
+  /**
+   * @typedef Patch
+   * @brief The patch number of a version.
+   */
   using Patch = uint32_t;
 
   /**

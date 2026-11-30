@@ -31,35 +31,48 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#include <exception>
-#include <iostream>
-#include "ExampleData.h"
-#include "Pcore.h"
+#include "builder/MetadataBuilder.h"
+#include "PcoreVersion.h"
 
 using namespace PCore;
 
-// Writes the example data as binary pcore file and as decompressed JSON file and reads both again.
-int main() {
-  try {
-    // writing binary
-    const auto dataWritePb = DataCompressor::compress(buildExampleData());
-    PcoreFile::writePcoreBinary(dataWritePb, "dataWrite.pcore");
+MetadataBuilder& MetadataBuilder::withTimezoneOffset(const TimezoneOffset offsetInMin) {
+  timezoneOffsetInMin = offsetInMin;
+  return *this;
+}
 
-    // reading binary
-    const auto dataReadPb = PcoreFile::readPcoreBinary("dataWrite.pcore");
-    const auto jsonRead = Converter::convertToJson(dataReadPb, DataForm::Decompressed, 2);
-    std::cout << jsonRead << std::endl;
+MetadataBuilder& MetadataBuilder::withDeviceName(const Name& name) {
+  hasDevice = true;
+  device.name = name;
+  return *this;
+}
 
-    // writing JSON
-    PcoreFile::writePcoreJson(jsonRead, "dataWrite.pcore.json");
+MetadataBuilder& MetadataBuilder::withDeviceId(const Id& id) {
+  hasDevice = true;
+  device.id = id;
+  return *this;
+}
 
-    // reading JSON
-    const auto dataReadJson = PcoreFile::readPcoreJson("dataWrite.pcore.json");
-    const auto data = DataDecompressor::decompress(Converter::convertFromJson(dataReadJson));
-    std::cout << "Read " << data.timestamps.size() << " timestamps and " << data.sensors.size() << " sensors from dataWrite.pcore.json" << std::endl;
-  } catch (const std::exception& exception) {
-    std::cerr << "Error: " << exception.what() << std::endl;
-    return 1;
+MetadataBuilder& MetadataBuilder::withDeviceManufacturer(const Manufacturer& manufacturer) {
+  hasDevice = true;
+  device.manufacturer = manufacturer;
+  return *this;
+}
+
+MetadataBuilder& MetadataBuilder::withDeviceFirmwareVersion(const Major major, const Minor minor, const Patch patch) {
+  hasDevice = true;
+  deviceFirmwareVersion = Version{major, minor, patch};
+  return *this;
+}
+
+Metadata MetadataBuilder::build() const {
+  Metadata metadata;
+  metadata.timezoneOffsetInMin = timezoneOffsetInMin;
+  metadata.pcoreVersion = PcoreVersion::asVersion();
+  if (hasDevice) {
+    Device builtDevice = device;
+    builtDevice.firmwareVersion = deviceFirmwareVersion;
+    metadata.device = builtDevice;
   }
-  return 0;
+  return metadata;
 }

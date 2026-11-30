@@ -41,6 +41,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "compressor/DataCompressor.h"
 #include "helpers/TestData.h"
 #include "tools/converter/Converter.h"
+#include "tools/inspector/Inspector.h"
 
 using namespace PCore;
 using google::protobuf::util::MessageDifferencer;
@@ -106,9 +107,9 @@ TEST(ConverterTest, CompressedJsonIsProtobufJsonTest) {
   const auto json = Converter::convertToJson(dataPb, DataForm::Compressed);
 
   // read back by the standard JSON reader of the protobuf library instead of the Converter
-  DataPb dataPbRead;
-  ASSERT_TRUE(google::protobuf::util::JsonStringToMessage(json, &dataPbRead).ok());
-  EXPECT_TRUE(MessageDifferencer::Equals(dataPbRead, dataPb));
+  DataPb dataReadPb;
+  ASSERT_TRUE(google::protobuf::util::JsonStringToMessage(json, &dataReadPb).ok());
+  EXPECT_TRUE(MessageDifferencer::Equals(dataReadPb, dataPb));
   const auto parsedJson = Json::parse(json);
   // a sensor holds its values container and its sensor type directly
   EXPECT_EQ(parsedJson["sensors"][1], (Json{{"intValuesContainer", {{"values", {"1", "1", "1"}}}}, {"photoplethysmograph", {{"color", "COLOR_BLUE"}, {"channel", 1}}}}));
@@ -173,7 +174,7 @@ TEST(ConverterTest, ConvertToJsonErrorInSensorValuesTest) {
   EXPECT_THROW((void)Converter::convertToJson(dataPb, DataForm::Compressed), InvalidDataException);
 }
 
-TEST(ConverterTest, ConvertToJsonErrorInPPGLightTest) {
+TEST(ConverterTest, ConvertToJsonErrorInPpgLightTest) {
   auto dataPb = compressedPpgData();
   dataPb.mutable_sensors(0)->mutable_photoplethysmograph()->clear_light();
   EXPECT_THROW((void)Converter::convertToJson(dataPb, DataForm::Decompressed), InvalidDataException);
@@ -269,6 +270,25 @@ TEST(ConverterTest, ConvertFromDecompressedJsonWithoutChannelTest) {
   EXPECT_EQ(dataPb.sensors(1).accelerometer().channel(), 0u);
   EXPECT_TRUE(dataPb.sensors(2).has_electrocardiogram());
   EXPECT_EQ(dataPb.sensors(2).electrocardiogram().channel(), 0u);
+}
+
+TEST(ConverterTest, ConvertFromDecompressedJsonNamingTheTimestampsContainerTest) {
+  // only a key of the top-level object marks the compressed form, not the same text in a value or in a nested object
+  const Json sensors = {{{"valuesType", "intValuesContainer"}, {"values", {1, 2, 3}}, {"electrocardiogram", {{"channel", 1}}}}};
+  const Json asValue = {{"metadata", {{"device", {{"name", "compressedTimestampsContainer"}}}}}, {"timestamps", {10, 20, 30}}, {"sensors", sensors}};
+  const Json asNestedKey = {{"metadata", {{"compressed_timestamps_container", 5}}}, {"timestamps", {10, 20, 30}}, {"sensors", sensors}};
+
+  const auto dataPbFromValue = Converter::convertFromJson(asValue.dump());
+  EXPECT_EQ(dataPbFromValue.metadata().device().name(), "compressedTimestampsContainer");
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPbFromValue), 30);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(Converter::convertFromJson(asNestedKey.dump())), 30);
+}
+
+TEST(ConverterTest, ConvertFromJsonTimestampsContainerNotInObjectTest) {
+  // the timestamps container inside of an array is not compressed data, and an array is neither of the two forms
+  EXPECT_THROW((void)Converter::convertFromJson("[{\"compressedTimestampsContainer\": {}}]"), InvalidDataException);
+  // invalid JSON that names the timestamps container
+  EXPECT_THROW((void)Converter::convertFromJson("{\"compressedTimestampsContainer\": {"), InvalidDataException);
 }
 
 TEST(ConverterTest, ConvertFromCompressedJsonWithoutChannelTest) {

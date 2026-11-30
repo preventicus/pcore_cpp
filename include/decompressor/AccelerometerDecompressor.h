@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_ACCELEROMETERDECOMPRESSOR_H
 #define PCORE_CPP_ACCELEROMETERDECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Accelerometer.h"
 
 namespace PCore {
+  /**
+   * @class AccelerometerDecompressor
+   * @brief Reads an Accelerometer from its protobuf message.
+   */
   class AccelerometerDecompressor {
    public:
     /**

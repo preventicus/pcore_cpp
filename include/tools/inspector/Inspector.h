@@ -36,8 +36,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <cstddef>
 #include <vector>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Data.h"
+#include "models/Metadata.h"
 #include "models/Sensor.h"
 #include "models/UnixTimestamp.h"
 
@@ -113,6 +114,37 @@ namespace PCore {
      * @throws WrongValueException If a single value is outside of its allowed range.
      */
     static void validateCompressed(const DataPb& dataPb);
+
+   private:
+    /**
+     * @brief Checks that every double value is finite (compression rule 7, decompression rule 9).
+     * @tparam DoubleRange A range of doubles: DoubleValues or the values of a DoubleValuesContainerPb.
+     * @param values The double values.
+     * @throws WrongValueException If a value is NaN or infinite.
+     */
+    template <typename DoubleRange>
+    static void checkDoubleValuesFinite(const DoubleRange& values);
+
+    /**
+     * @brief Checks that the timezone offset is between -720 and 840 minutes (compression rule 8, decompression rule 10).
+     * @param timezoneOffsetInMin The timezone offset in minutes.
+     * @throws WrongValueException If the timezone offset is out of range.
+     */
+    static void checkTimezoneOffset(TimezoneOffset timezoneOffsetInMin);
+
+    /**
+     * @brief Checks that a photoplethysmograph has its light set, as color or as wavelength (rule 11).
+     * @param type The sensor type; other sensor types and sensors without sensor type are not checked.
+     * @throws InvalidDataException If the light of a photoplethysmograph is not set.
+     */
+    static void checkPhotoplethysmographLight(const SensorType& type);
+
+    /**
+     * @brief Checks the allowed values of a sensor type (rule 12, section "Allowed sensor values" of the pcore specification).
+     * @param type The sensor type; sensors without sensor type are not checked.
+     * @throws WrongValueException If a value of the sensor type is not allowed.
+     */
+    static void checkSensorTypeValues(const SensorType& type);
   };
 }  // namespace PCore
 

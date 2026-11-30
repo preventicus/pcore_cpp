@@ -46,13 +46,8 @@ void TimestampsDecompressor::decompress(UnixTimestamps& unixTimestamps, const Co
   const auto& innerSectionsDurationsInMs = compressedTimestampsContainerPb.inner_sections_durations_ms();
   const auto& sectionsSizes = compressedTimestampsContainerPb.sections_sizes();
 
-  // 64-bit sums: in 32 bit, the sum of manipulated sections sizes could wrap around
-  uint64_t numberOfUnixTimestamps = 0;
-  for (const uint32_t sectionSize : sectionsSizes) {
-    numberOfUnixTimestamps += sectionSize;
-  }
   unixTimestamps.clear();
-  unixTimestamps.reserve(numberOfUnixTimestamps);
+  unixTimestamps.reserve(TimestampsDecompressor::numberOfUnixTimestamps(compressedTimestampsContainerPb));
 
   // Calculated unsigned: the validation guarantees that every timestamp fits into int64.
   uint64_t currentUnixTimestampInMs = compressedTimestampsContainerPb.first_unix_timestamp_ms();
@@ -64,4 +59,12 @@ void TimestampsDecompressor::decompress(UnixTimestamps& unixTimestamps, const Co
       unixTimestamps.push_back(static_cast<UnixTimestamp>(currentUnixTimestampInMs + j * innerSectionDurationInMs));
     }
   }
+}
+
+uint64_t TimestampsDecompressor::numberOfUnixTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept {
+  uint64_t numberOfUnixTimestamps = 0;
+  for (const uint32_t sectionSize : compressedTimestampsContainerPb.sections_sizes()) {
+    numberOfUnixTimestamps += sectionSize;
+  }
+  return numberOfUnixTimestamps;
 }

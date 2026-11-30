@@ -35,7 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_PCOREFILE_H
 
 #include <string>
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 
 namespace PCore {
   /**

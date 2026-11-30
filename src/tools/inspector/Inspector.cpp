@@ -39,14 +39,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Exceptions.h"
 #include "compressor/TimestampsCompressor.h"
 #include "decompressor/SensorDecompressor.h"
+#include "decompressor/TimestampsDecompressor.h"
 
 using namespace PCore;
 
 namespace {
   constexpr int64_t UINT32_MAX_VALUE = std::numeric_limits<uint32_t>::max();
   constexpr int64_t INT64_MAX_VALUE = std::numeric_limits<int64_t>::max();
-  constexpr TimezoneOffset MIN_TIMEZONE_OFFSET_MIN = -720;
-  constexpr TimezoneOffset MAX_TIMEZONE_OFFSET_MIN = 840;
+  constexpr TimezoneOffset MIN_TIMEZONE_OFFSET_IN_MIN = -720;
+  constexpr TimezoneOffset MAX_TIMEZONE_OFFSET_IN_MIN = 840;
   constexpr Wavelength MIN_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM = 350;
   constexpr Wavelength MAX_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM = 1000;
   constexpr Channel MAX_ELECTROCARDIOGRAM_CHANNEL = 22;
@@ -59,56 +60,6 @@ namespace {
       return sensorPb.double_values_container().values_size();
     }
     return 0;
-  }
-
-  template <typename DoubleRange>
-  void checkDoubleValuesFinite(const DoubleRange& values) {
-    for (const double value : values) {
-      if (!std::isfinite(value)) {
-        throw WrongValueException("Inspector::checkDoubleValuesFinite", "Double values must be finite");
-      }
-    }
-  }
-
-  void checkTimezoneOffset(const TimezoneOffset timezoneOffsetInMin) {
-    if (timezoneOffsetInMin < MIN_TIMEZONE_OFFSET_MIN || timezoneOffsetInMin > MAX_TIMEZONE_OFFSET_MIN) {
-      throw WrongValueException("Inspector::checkTimezoneOffset", "TimezoneOffset must be between -720 and 840");
-    }
-  }
-
-  void checkPhotoplethysmographLight(const SensorType& type) {
-    if (holds<Photoplethysmograph>(type) && !std::get<Photoplethysmograph>(*type).light.has_value()) {
-      throw InvalidDataException("Inspector::checkPhotoplethysmographLight", "Photoplethysmograph light must be color or wavelength");
-    }
-  }
-
-  /*
-   * Checks the allowed values of a sensor type as defined in the section "Allowed sensor values" of the pcore specification.
-   * Sensors without sensor type are not checked.
-   */
-  void checkSensorTypeValues(const SensorType& type) {
-    if (holds<Photoplethysmograph>(type)) {
-      const auto& photoplethysmograph = std::get<Photoplethysmograph>(*type);
-      if (photoplethysmograph.lightHolds<Color>()) {
-        const auto color = std::get<Color>(*photoplethysmograph.light);
-        if (color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED && color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_GREEN &&
-            color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE) {
-          throw WrongValueException("Inspector::checkSensorTypeValues", "Photoplethysmograph color should be RED, GREEN or BLUE");
-        }
-      }
-      if (photoplethysmograph.lightHolds<Wavelength>()) {
-        const auto wavelengthNm = std::get<Wavelength>(*photoplethysmograph.light);
-        if (wavelengthNm < MIN_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM || wavelengthNm > MAX_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM) {
-          throw WrongValueException("Inspector::checkSensorTypeValues", "Photoplethysmograph wavelength should be between 350 and 1000");
-        }
-      }
-    }
-    if (holds<Accelerometer>(type) && std::get<Accelerometer>(*type).type == AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED) {
-      throw WrongValueException("Inspector::checkSensorTypeValues", "Accelerometer type must not be UNSPECIFIED");
-    }
-    if (holds<Electrocardiogram>(type) && std::get<Electrocardiogram>(*type).channel > MAX_ELECTROCARDIOGRAM_CHANNEL) {
-      throw WrongValueException("Inspector::checkSensorTypeValues", "Electrocardiogram channel should be smaller or equal to 22");
-    }
   }
 
   /*
@@ -137,7 +88,79 @@ namespace {
     // unreachable, since rule 9 rejects sensors without sensor type before
     return "none";
   }
+
+  /*
+   * Returns the last Unix timestamp of a timestamps container whose three vectors have the same length (decompression rule 2);
+   * without sections it is the first Unix timestamp. This is the only place that holds the formula: getLastUnixTimestamp
+   * and validateCompressed both use it.
+   * It is calculated with 128 bit, which cannot overflow: at most 2^31 sections contribute less than 2^64 each.
+   */
+  unsigned __int128 calculateLastUnixTimestampInMs(const CompressedTimestampsContainerPb& containerPb) noexcept {
+    const int numberOfSections = containerPb.sections_sizes_size();
+    unsigned __int128 lastUnixTimestampInMs = containerPb.first_unix_timestamp_ms();
+    if (numberOfSections == 0) {
+      return lastUnixTimestampInMs;
+    }
+    // the start of the last section: every outer section duration is the distance to the start of the previous section
+    for (int i = 1; i < numberOfSections; i++) {
+      lastUnixTimestampInMs += containerPb.outer_sections_durations_ms(i);
+    }
+    // Sections sizes are at least 1 in valid data. Calculated unsigned, so that a size of 0 wraps around instead of being undefined.
+    const uint32_t numberOfStepsInLastSection = containerPb.sections_sizes(numberOfSections - 1) - 1;
+    lastUnixTimestampInMs += static_cast<unsigned __int128>(containerPb.inner_sections_durations_ms(numberOfSections - 1)) * numberOfStepsInLastSection;
+    return lastUnixTimestampInMs;
+  }
 }  // namespace
+
+template <typename DoubleRange>
+void Inspector::checkDoubleValuesFinite(const DoubleRange& values) {
+  for (const double value : values) {
+    if (!std::isfinite(value)) {
+      throw WrongValueException("Inspector::checkDoubleValuesFinite", "Double values must be finite");
+    }
+  }
+}
+
+void Inspector::checkTimezoneOffset(const TimezoneOffset timezoneOffsetInMin) {
+  if (timezoneOffsetInMin < MIN_TIMEZONE_OFFSET_IN_MIN || timezoneOffsetInMin > MAX_TIMEZONE_OFFSET_IN_MIN) {
+    throw WrongValueException("Inspector::checkTimezoneOffset", "Timezone offset must be between -720 and 840");
+  }
+}
+
+void Inspector::checkPhotoplethysmographLight(const SensorType& type) {
+  if (holds<Photoplethysmograph>(type) && !std::get<Photoplethysmograph>(*type).light.has_value()) {
+    throw InvalidDataException("Inspector::checkPhotoplethysmographLight", "Photoplethysmograph light must be color or wavelength");
+  }
+}
+
+/*
+ * Checks the allowed values of a sensor type as defined in the section "Allowed sensor values" of the pcore specification.
+ * Sensors without sensor type are not checked.
+ */
+void Inspector::checkSensorTypeValues(const SensorType& type) {
+  if (holds<Photoplethysmograph>(type)) {
+    const auto& photoplethysmograph = std::get<Photoplethysmograph>(*type);
+    if (photoplethysmograph.lightHolds<Color>()) {
+      const auto color = std::get<Color>(*photoplethysmograph.light);
+      if (color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED && color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_GREEN &&
+          color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE) {
+        throw WrongValueException("Inspector::checkSensorTypeValues", "Photoplethysmograph color must be RED, GREEN or BLUE");
+      }
+    }
+    if (photoplethysmograph.lightHolds<Wavelength>()) {
+      const auto wavelengthNm = std::get<Wavelength>(*photoplethysmograph.light);
+      if (wavelengthNm < MIN_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM || wavelengthNm > MAX_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM) {
+        throw WrongValueException("Inspector::checkSensorTypeValues", "Photoplethysmograph wavelength must be between 350 and 1000");
+      }
+    }
+  }
+  if (holds<Accelerometer>(type) && std::get<Accelerometer>(*type).type == AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED) {
+    throw WrongValueException("Inspector::checkSensorTypeValues", "Accelerometer type must not be UNSPECIFIED");
+  }
+  if (holds<Electrocardiogram>(type) && std::get<Electrocardiogram>(*type).channel > MAX_ELECTROCARDIOGRAM_CHANNEL) {
+    throw WrongValueException("Inspector::checkSensorTypeValues", "Electrocardiogram channel must be less than or equal to 22");
+  }
+}
 
 UnixTimestamp Inspector::getFirstUnixTimestamp(const DataPb& dataPb) noexcept {
   if (!dataPb.has_compressed_timestamps_container()) {
@@ -150,18 +173,8 @@ UnixTimestamp Inspector::getLastUnixTimestamp(const DataPb& dataPb) noexcept {
   if (!dataPb.has_compressed_timestamps_container()) {
     return 0;
   }
-  const auto& container = dataPb.compressed_timestamps_container();
-  const int numberOfSections = container.sections_sizes_size();
-  uint64_t lastUnixTimestamp = container.first_unix_timestamp_ms();
-  if (numberOfSections == 0) {
-    return static_cast<UnixTimestamp>(lastUnixTimestamp);
-  }
-  // 64-bit arithmetic: the product of two uint32 values does not fit into 32 bit
-  for (int i = 1; i < numberOfSections; i++) {
-    lastUnixTimestamp += container.outer_sections_durations_ms(i);
-  }
-  lastUnixTimestamp += static_cast<uint64_t>(container.inner_sections_durations_ms(numberOfSections - 1)) * (static_cast<uint64_t>(container.sections_sizes(numberOfSections - 1)) - 1);
-  return static_cast<UnixTimestamp>(lastUnixTimestamp);
+  // for valid data the result fits into int64 (see validateCompressed); for other data it is truncated to 64 bit
+  return static_cast<UnixTimestamp>(static_cast<uint64_t>(calculateLastUnixTimestampInMs(dataPb.compressed_timestamps_container())));
 }
 
 size_t Inspector::getNumberOfSections(const DataPb& dataPb) noexcept {
@@ -188,40 +201,40 @@ std::vector<SensorType> Inspector::getSensorTypes(const DataPb& dataPb) {
 }
 
 void Inspector::validateDecompressed(const Data& data) {
-  const auto& timestamps = data.timestamps;
-  const auto numberOfUnixTimestamps = timestamps.size();
+  const auto& unixTimestamps = data.timestamps;
+  const auto numberOfUnixTimestamps = unixTimestamps.size();
 
-  // Rule 1: at least one unix timestamp and at least one sensor
+  // Rule 1: at least one Unix timestamp and at least one sensor
   if (numberOfUnixTimestamps == 0 || data.sensors.empty()) {
-    throw InvalidDataException("Inspector::validateDecompressed", "Data must hold at least one unix timestamp and at least one sensor");
+    throw InvalidDataException("Inspector::validateDecompressed", "Data must hold at least one Unix timestamp and at least one sensor");
   }
 
-  // Rule 2: every sensor has as many values as there are unix timestamps
+  // Rule 2: every sensor has as many values as there are Unix timestamps
   for (const auto& sensor : data.sensors) {
     if (sensor.numberOfValues() != numberOfUnixTimestamps) {
-      throw InvalidDataException("Inspector::validateDecompressed", "Number of unix timestamps should be equal to the number of data points");
+      throw InvalidDataException("Inspector::validateDecompressed", "Every sensor must hold as many values as there are Unix timestamps");
     }
   }
 
-  // Rule 3: unix timestamps are strictly increasing
+  // Rule 3: Unix timestamps are strictly increasing
   for (size_t i = 1; i < numberOfUnixTimestamps; i++) {
-    if (!(timestamps[i] > timestamps[i - 1])) {
+    if (!(unixTimestamps[i] > unixTimestamps[i - 1])) {
       throw InvalidDataException("Inspector::validateDecompressed", "Unix timestamps must be strictly increasing");
     }
   }
 
-  // Rule 4: no unix timestamp is negative. The timestamps are strictly increasing, so checking the first one is sufficient.
-  if (timestamps[0] < 0) {
+  // Rule 4: no Unix timestamp is negative. The timestamps are strictly increasing, so checking the first one is sufficient.
+  if (unixTimestamps[0] < 0) {
     throw WrongValueException("Inspector::validateDecompressed", "Unix timestamps must not be negative");
   }
 
   // Rule 5: every resulting inner and outer section duration fits into uint32.
   // The durations are taken from the compressor, so that the formula of the specification exists only once.
   // They cannot overflow int64, since the timestamps are strictly increasing and not negative (rules 3 and 4).
-  const auto compressedTimestamps = TimestampsCompressor::compress(timestamps);
-  for (const auto& sectionsDurations : {compressedTimestamps.innerSectionsDurationsInMs, compressedTimestamps.outerSectionsDurationsInMs}) {
-    for (const auto sectionDuration : sectionsDurations) {
-      if (sectionDuration > UINT32_MAX_VALUE) {
+  const auto compressedTimestamps = TimestampsCompressor::compress(unixTimestamps);
+  for (const auto& sectionsDurationsInMs : {compressedTimestamps.innerSectionsDurationsInMs, compressedTimestamps.outerSectionsDurationsInMs}) {
+    for (const auto sectionDurationInMs : sectionsDurationsInMs) {
+      if (sectionDurationInMs > UINT32_MAX_VALUE) {
         throw WrongValueException("Inspector::validateDecompressed", "Section durations must fit into uint32");
       }
     }
@@ -285,26 +298,23 @@ void Inspector::validateCompressed(const DataPb& dataPb) {
     throw InvalidDataException("Inspector::validateCompressed", "Data must hold compressed timestamps with at least one section and at least one sensor");
   }
 
-  const auto& container = dataPb.compressed_timestamps_container();
-  const auto& outerSectionsDurations = container.outer_sections_durations_ms();
-  const auto& innerSectionsDurations = container.inner_sections_durations_ms();
-  const auto& sectionsSizes = container.sections_sizes();
+  const auto& containerPb = dataPb.compressed_timestamps_container();
+  const auto& outerSectionsDurationsInMs = containerPb.outer_sections_durations_ms();
+  const auto& innerSectionsDurationsInMs = containerPb.inner_sections_durations_ms();
+  const auto& sectionsSizes = containerPb.sections_sizes();
   const int numberOfSections = sectionsSizes.size();
 
   // Rule 2: the three vectors of the timestamps container have the same length
-  if (outerSectionsDurations.size() != numberOfSections || innerSectionsDurations.size() != numberOfSections) {
+  if (outerSectionsDurationsInMs.size() != numberOfSections || innerSectionsDurationsInMs.size() != numberOfSections) {
     throw InvalidDataException("Inspector::validateCompressed", "Vectors in compressed_timestamps_container must have the same length");
   }
 
   // Rule 3: every sensor has as many values as the sum of sections_sizes.
   // The sum is calculated with 64 bit, since in 32 bit manipulated sections sizes could wrap around to a small number.
-  uint64_t numberOfUnixTimestamps = 0;
-  for (const uint32_t sectionSize : sectionsSizes) {
-    numberOfUnixTimestamps += sectionSize;
-  }
+  const uint64_t numberOfUnixTimestamps = TimestampsDecompressor::numberOfUnixTimestamps(containerPb);
   for (const auto& sensorPb : dataPb.sensors()) {
     if (numberOfValues(sensorPb) != numberOfUnixTimestamps) {
-      throw InvalidDataException("Inspector::validateCompressed", "Number of unix timestamps should be equal to the number of data points");
+      throw InvalidDataException("Inspector::validateCompressed", "Every sensor must hold as many values as there are Unix timestamps");
     }
   }
 
@@ -316,36 +326,31 @@ void Inspector::validateCompressed(const DataPb& dataPb) {
   }
 
   // Rule 5: the first outer section duration is 0
-  if (outerSectionsDurations[0] != 0) {
+  if (outerSectionsDurationsInMs[0] != 0) {
     throw InvalidDataException("Inspector::validateCompressed", "First value in outer_sections_durations_ms must always be 0");
   }
 
   // Rule 6: sections do not overlap, i.e. every other outer section duration is greater than the duration covered by the
   // previous section. The product is calculated with 64 bit, the sections sizes are greater than 0 (rule 4).
   for (int i = 1; i < numberOfSections; i++) {
-    const uint64_t previousSectionDuration = (static_cast<uint64_t>(sectionsSizes[i - 1]) - 1) * innerSectionsDurations[i - 1];
-    if (!(outerSectionsDurations[i] > previousSectionDuration)) {
+    const uint64_t previousSectionDurationInMs = (static_cast<uint64_t>(sectionsSizes[i - 1]) - 1) * innerSectionsDurationsInMs[i - 1];
+    if (!(outerSectionsDurationsInMs[i] > previousSectionDurationInMs)) {
       throw InvalidDataException("Inspector::validateCompressed", "Sections in compressed_timestamps_container must not overlap");
     }
   }
 
   // Rule 7: an inner section duration is 0 if and only if its section consists of a single timestamp
   for (int i = 0; i < numberOfSections; i++) {
-    if ((innerSectionsDurations[i] == 0) != (sectionsSizes[i] == 1)) {
+    if ((innerSectionsDurationsInMs[i] == 0) != (sectionsSizes[i] == 1)) {
       throw InvalidDataException("Inspector::validateCompressed", "inner_sections_durations_ms must be 0 exactly for sections with a single timestamp");
     }
   }
 
-  // C++-specific: every decompressed unix timestamp fits into the signed 64-bit UnixTimestamp.
+  // C++-specific: every decompressed Unix timestamp fits into the signed 64-bit UnixTimestamp.
   // The timestamps are strictly increasing (rules 5 to 7), so checking the last one is sufficient. It is calculated with
-  // 128 bit, which cannot overflow: at most 2^31 sections contribute at most 2^64 each.
-  unsigned __int128 lastUnixTimestamp = container.first_unix_timestamp_ms();
-  for (int i = 1; i < numberOfSections; i++) {
-    lastUnixTimestamp += outerSectionsDurations[i];
-  }
-  lastUnixTimestamp += static_cast<unsigned __int128>(innerSectionsDurations[numberOfSections - 1]) * (sectionsSizes[numberOfSections - 1] - 1);
-  if (lastUnixTimestamp > static_cast<unsigned __int128>(INT64_MAX_VALUE)) {
-    throw WrongValueException("Inspector::validateCompressed", "Decompressed unix timestamps must fit into int64");
+  // 128 bit by calculateLastUnixTimestampInMs.
+  if (calculateLastUnixTimestampInMs(containerPb) > static_cast<unsigned __int128>(INT64_MAX_VALUE)) {
+    throw WrongValueException("Inspector::validateCompressed", "Decompressed Unix timestamps must fit into int64");
   }
 
   // Rule 8: every decompressed integer value fits into int64

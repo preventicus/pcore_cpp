@@ -54,6 +54,7 @@ namespace PCore {
 
     /**
      * @brief Returns the name of the function that threw the exception.
+     * @return The function name, e.g. "Inspector::validateCompressed".
      */
     [[nodiscard]] const std::string& getFunctionName() const noexcept { return functionName; }
 

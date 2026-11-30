@@ -33,8 +33,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "tools/converter/Converter.h"
 #include <google/protobuf/util/json_util.h>
+#include <algorithm>
 #include <limits>
 #include <nlohmann/json.hpp>
+#include <optional>
+#include <string>
+#include <utility>
 #include "Exceptions.h"
 #include "compressor/DataCompressor.h"
 #include "decompressor/DataDecompressor.h"
@@ -46,8 +50,13 @@ using Json = nlohmann::json;
 using OrderedJson = nlohmann::ordered_json;
 
 namespace {
+  const char* const CONVERT_TO_JSON_FUNCTION_NAME = "Converter::convertToJson";
+  const char* const CONVERT_FROM_JSON_FUNCTION_NAME = "Converter::convertFromJson";
+
   const std::string ACCELEROMETER_TYPE_PREFIX = "TYPE_";
   const std::string COLOR_PREFIX = "COLOR_";
+  const std::string COMPRESSED_TIMESTAMPS_CONTAINER = "compressedTimestampsContainer";
+  const std::string COMPRESSED_TIMESTAMPS_CONTAINER_PROTO_NAME = "compressed_timestamps_container";
   const std::string INT_VALUES_CONTAINER = "intValuesContainer";
   const std::string DOUBLE_VALUES_CONTAINER = "doubleValuesContainer";
 
@@ -95,7 +104,7 @@ namespace {
       json["values"] = std::get<DoubleValues>(*sensor.values);
     } else {
       // unreachable, since the validation rejects sensors without values before
-      throw InvalidDataException("Converter::convertToJson", "Sensor values must be intValuesContainer or doubleValuesContainer");
+      throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "Sensor values must be intValuesContainer or doubleValuesContainer");
     }
 
     if (sensor.typeHolds<Accelerometer>()) {
@@ -134,81 +143,77 @@ namespace {
    * Reading the decompressed form
    */
 
-  const char* const READ_FUNCTION = "Converter::convertFromJson";
-
   bool isNumberArray(const Json& json) {
     return json.is_array() && std::all_of(json.begin(), json.end(), [](const Json& element) { return element.is_number(); });
   }
 
-  bool isOptional(const Json& object, const char* key, const Json::value_t type) {
-    if (!object.contains(key)) {
-      return true;
-    }
-    const auto& value = object[key];
-    if (type == Json::value_t::number_integer) {
-      return value.is_number();
-    }
-    return value.type() == type;
+  bool isAbsentOrString(const Json& object, const char* key) {
+    return !object.contains(key) || object[key].is_string();
+  }
+
+  // Every JSON number is accepted here; whether it is an integer of the right size is checked when it is read (toUint32).
+  bool isAbsentOrNumber(const Json& object, const char* key) {
+    return !object.contains(key) || object[key].is_number();
   }
 
   /*
    * Checks that the timestamps and sensors of decompressed JSON have the shape written by convertToJson.
    * The metadata is read with the protobuf JSON parser.
    */
-  void checkDecompressed(const Json& json) {
+  void checkDecompressedJsonShape(const Json& json) {
     if (!json.contains("timestamps") || !isNumberArray(json["timestamps"])) {
-      throw InvalidDataException(READ_FUNCTION, "timestamps must be an array of numbers");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Timestamps must be an array of numbers");
     }
     if (!json.contains("sensors") || !json["sensors"].is_array()) {
-      throw InvalidDataException(READ_FUNCTION, "sensors must be an array");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Sensors must be an array");
     }
     for (const auto& sensor : json["sensors"]) {
       if (!sensor.is_object() || !sensor.contains("valuesType") || !sensor["valuesType"].is_string() || !sensor.contains("values") || !isNumberArray(sensor["values"])) {
-        throw InvalidDataException(READ_FUNCTION, "every sensor must hold valuesType and an array of numbers as values");
+        throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Every sensor must hold valuesType and an array of numbers as values");
       }
       const auto numberOfSensorTypes = sensor.count("photoplethysmograph") + sensor.count("accelerometer") + sensor.count("electrocardiogram");
       if (numberOfSensorTypes > 1) {
-        throw InvalidDataException(READ_FUNCTION, "a sensor must not hold more than one sensor type");
+        throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "A sensor must not hold more than one sensor type");
       }
       if (sensor.contains("photoplethysmograph")) {
         const auto& photoplethysmograph = sensor["photoplethysmograph"];
-        if (!photoplethysmograph.is_object() || !isOptional(photoplethysmograph, "color", Json::value_t::string) || !isOptional(photoplethysmograph, "wavelengthNm", Json::value_t::number_integer) ||
-            !isOptional(photoplethysmograph, "channel", Json::value_t::number_integer)) {
-          throw InvalidDataException(READ_FUNCTION, "photoplethysmograph is malformed");
+        if (!photoplethysmograph.is_object() || !isAbsentOrString(photoplethysmograph, "color") || !isAbsentOrNumber(photoplethysmograph, "wavelengthNm") ||
+            !isAbsentOrNumber(photoplethysmograph, "channel")) {
+          throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Photoplethysmograph is malformed");
         }
         if (photoplethysmograph.contains("color") && photoplethysmograph.contains("wavelengthNm")) {
-          throw InvalidDataException(READ_FUNCTION, "photoplethysmograph must not hold both color and wavelengthNm");
+          throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Photoplethysmograph must not hold both color and wavelengthNm");
         }
       }
       if (sensor.contains("accelerometer")) {
         const auto& accelerometer = sensor["accelerometer"];
-        if (!accelerometer.is_object() || !isOptional(accelerometer, "type", Json::value_t::string) || !isOptional(accelerometer, "channel", Json::value_t::number_integer)) {
-          throw InvalidDataException(READ_FUNCTION, "accelerometer is malformed");
+        if (!accelerometer.is_object() || !isAbsentOrString(accelerometer, "type") || !isAbsentOrNumber(accelerometer, "channel")) {
+          throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Accelerometer is malformed");
         }
       }
       if (sensor.contains("electrocardiogram")) {
         const auto& electrocardiogram = sensor["electrocardiogram"];
-        if (!electrocardiogram.is_object() || !isOptional(electrocardiogram, "channel", Json::value_t::number_integer)) {
-          throw InvalidDataException(READ_FUNCTION, "electrocardiogram is malformed");
+        if (!electrocardiogram.is_object() || !isAbsentOrNumber(electrocardiogram, "channel")) {
+          throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Electrocardiogram is malformed");
         }
       }
     }
   }
 
   // C++-specific: a JSON number is not limited to the types of this library, so integers are checked when they are read
-  int64_t toInt64(const Json& value, const std::string& what) {
+  int64_t toInt64(const Json& value, const std::string& valueName) {
     if (value.is_number_unsigned() && value.get<uint64_t>() > static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
-      throw WrongValueException(READ_FUNCTION, what + " must fit into int64");
+      throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must fit into int64");
     }
     if (!value.is_number_integer()) {
-      throw WrongValueException(READ_FUNCTION, what + " must be integers");
+      throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be integers");
     }
     return value.get<int64_t>();
   }
 
-  uint32_t toUint32(const Json& value, const std::string& what) {
+  uint32_t toUint32(const Json& value, const std::string& valueName) {
     if (!value.is_number_unsigned() || value.get<uint64_t>() > std::numeric_limits<uint32_t>::max()) {
-      throw WrongValueException(READ_FUNCTION, what + " must be an unsigned 32-bit integer");
+      throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be an unsigned 32-bit integer");
     }
     return value.get<uint32_t>();
   }
@@ -224,19 +229,24 @@ namespace {
     return value;
   }
 
+  // Reads protobuf JSON into messagePb. Unknown fields are ignored, so that JSON of a newer version of the format can be read.
+  auto parseProtobufJson(const std::string& json, google::protobuf::Message* messagePb) {
+    google::protobuf::util::JsonParseOptions options;
+    options.ignore_unknown_fields = true;
+    return google::protobuf::util::JsonStringToMessage(json, messagePb, options);
+  }
+
   std::optional<Metadata> parseMetadata(const Json& json) {
     if (!json.contains("metadata")) {
       return std::nullopt;
     }
     if (!json["metadata"].is_object()) {
-      throw InvalidDataException(READ_FUNCTION, "metadata must be an object");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata must be an object");
     }
     MetadataPb metadataPb;
-    google::protobuf::util::JsonParseOptions options;
-    options.ignore_unknown_fields = true;
-    const auto status = google::protobuf::util::JsonStringToMessage(json["metadata"].dump(), &metadataPb, options);
+    const auto status = parseProtobufJson(json["metadata"].dump(), &metadataPb);
     if (!status.ok()) {
-      throw InvalidDataException(READ_FUNCTION, "metadata is malformed (" + status.ToString() + ")");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata is malformed (" + status.ToString() + ")");
     }
     Metadata metadata;
     MetadataDecompressor::decompress(metadata, metadataPb);
@@ -249,23 +259,24 @@ namespace {
     const auto& valuesType = json["valuesType"].get_ref<const std::string&>();
     if (valuesType == INT_VALUES_CONTAINER) {
       IntValues values;
+      values.reserve(json["values"].size());
       for (const auto& value : json["values"]) {
-        values.push_back(toInt64(value, "Integer values"));
+        values.push_back(toInt64(value, "Values of an intValuesContainer"));
       }
-      sensor.values = values;
+      sensor.values = std::move(values);
     } else if (valuesType == DOUBLE_VALUES_CONTAINER) {
       sensor.values = json["values"].get<DoubleValues>();
     } else {
-      throw InvalidDataException(READ_FUNCTION, "Unsupported sensor value type: " + valuesType);
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Unsupported valuesType: " + valuesType);
     }
 
-    const auto channel = [](const Json& typeJson) { return typeJson.contains("channel") ? toUint32(typeJson["channel"], "Sensor channel") : Channel{0}; };
+    const auto readChannel = [](const Json& typeJson) { return typeJson.contains("channel") ? toUint32(typeJson["channel"], "Sensor channel") : Channel{0}; };
     if (json.contains("accelerometer")) {
       const auto& accelerometerJson = json["accelerometer"];
       const auto type = accelerometerJson.value("type", std::string());
-      sensor.type = Accelerometer{parseEnum<AccelerometerType>(type, ACCELEROMETER_TYPE_PREFIX, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Parse), channel(accelerometerJson)};
+      sensor.type = Accelerometer{parseEnum<AccelerometerType>(type, ACCELEROMETER_TYPE_PREFIX, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Parse), readChannel(accelerometerJson)};
     } else if (json.contains("electrocardiogram")) {
-      sensor.type = Electrocardiogram{channel(json["electrocardiogram"])};
+      sensor.type = Electrocardiogram{readChannel(json["electrocardiogram"])};
     } else if (json.contains("photoplethysmograph")) {
       const auto& photoplethysmographJson = json["photoplethysmograph"];
       Photoplethysmograph photoplethysmograph;
@@ -274,14 +285,34 @@ namespace {
       } else if (photoplethysmographJson.contains("wavelengthNm")) {
         photoplethysmograph.light = toUint32(photoplethysmographJson["wavelengthNm"], "Photoplethysmograph wavelength");
       }
-      photoplethysmograph.channel = channel(photoplethysmographJson);
+      photoplethysmograph.channel = readChannel(photoplethysmographJson);
       sensor.type = photoplethysmograph;
     }
     return sensor;
   }
 
-  bool isCompressed(const Json& json) {
-    return json.contains("compressedTimestampsContainer") || json.contains("compressed_timestamps_container");
+  /*
+   * Returns whether json holds the compressed form, i.e. is an object with the timestamps container as one of its keys.
+   * Compressed JSON is read by the protobuf JSON reader, so it is not stored a second time here.
+   * Throws Json::parse_error if the string is not valid JSON.
+   */
+  bool isCompressed(const std::string& json) {
+    // Decompressed JSON does not name the timestamps container at all, which a text search shows without reading the JSON.
+    if (json.find(COMPRESSED_TIMESTAMPS_CONTAINER) == std::string::npos && json.find(COMPRESSED_TIMESTAMPS_CONTAINER_PROTO_NAME) == std::string::npos) {
+      return false;
+    }
+    // The name occurs somewhere: read the JSON once, look only at the keys of the top-level object and store nothing below it.
+    bool hasTimestampsContainerKey = false;
+    const Json::parser_callback_t readTopLevelKeys = [&hasTimestampsContainerKey](const int depth, const Json::parse_event_t event, Json& parsed) {
+      if (depth == 0) {
+        return true;  // the top-level value itself
+      }
+      if (depth == 1 && event == Json::parse_event_t::key && (parsed == COMPRESSED_TIMESTAMPS_CONTAINER || parsed == COMPRESSED_TIMESTAMPS_CONTAINER_PROTO_NAME)) {
+        hasTimestampsContainerKey = true;
+      }
+      return false;
+    };
+    return Json::parse(json, readTopLevelKeys).is_object() && hasTimestampsContainerKey;
   }
 }  // namespace
 
@@ -293,7 +324,7 @@ std::string Converter::convertToJson(const DataPb& dataPb, const DataForm dataFo
       const auto status = google::protobuf::util::MessageToJsonString(dataPb, &json);
       if (!status.ok()) {
         // unreachable: every message can be written as protobuf JSON
-        throw InvalidDataException("Converter::convertToJson", "The data cannot be written as JSON (" + status.ToString() + ")");
+        throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "The data cannot be written as JSON (" + status.ToString() + ")");
       }
       // re-indented with nlohmann/json, since protobuf only knows one fixed indentation
       return indent > 0 ? dump(OrderedJson::parse(json), indent) : json;
@@ -313,38 +344,42 @@ std::string Converter::convertToJson(const DataPb& dataPb, const DataForm dataFo
     }
   }
   // unreachable, all enum values are handled above
-  throw InvalidDataException("Converter::convertToJson", "Unknown data form");
+  throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "Unknown data form");
 }
 
 DataPb Converter::convertFromJson(const std::string& json) {
-  Json parsedJson;
+  bool isCompressedForm = false;
+  Json parsedJson;  // only filled for the decompressed form
   try {
-    parsedJson = Json::parse(json);
+    isCompressedForm = isCompressed(json);
+    if (!isCompressedForm) {
+      parsedJson = Json::parse(json);
+    }
   } catch (const Json::parse_error&) {
-    throw InvalidDataException(READ_FUNCTION, "json is not valid JSON");
-  }
-  if (!parsedJson.is_object()) {
-    throw InvalidDataException(READ_FUNCTION, "json must be an object");
+    throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The string is not valid JSON");
   }
 
-  if (isCompressed(parsedJson)) {
+  if (isCompressedForm) {
     DataPb dataPb;
-    google::protobuf::util::JsonParseOptions options;
-    options.ignore_unknown_fields = true;
-    const auto status = google::protobuf::util::JsonStringToMessage(json, &dataPb, options);
+    const auto status = parseProtobufJson(json, &dataPb);
     if (!status.ok()) {
-      throw InvalidDataException(READ_FUNCTION, "json is not compressed pcore data in the protobuf JSON format (" + status.ToString() + ")");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON is not compressed pcore data in the protobuf JSON format (" + status.ToString() + ")");
     }
     Inspector::validateCompressed(dataPb);
     return dataPb;
   }
 
-  checkDecompressed(parsedJson);
+  if (!parsedJson.is_object()) {
+    throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON must be an object");
+  }
+  checkDecompressedJsonShape(parsedJson);
   Data data;
   data.metadata = parseMetadata(parsedJson);
+  data.timestamps.reserve(parsedJson["timestamps"].size());
   for (const auto& timestamp : parsedJson["timestamps"]) {
     data.timestamps.push_back(toInt64(timestamp, "Unix timestamps"));
   }
+  data.sensors.reserve(parsedJson["sensors"].size());
   for (const auto& sensor : parsedJson["sensors"]) {
     data.sensors.push_back(sensorFromJson(sensor));
   }

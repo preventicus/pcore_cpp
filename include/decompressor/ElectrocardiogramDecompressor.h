@@ -34,10 +34,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_ELECTROCARDIOGRAMDECOMPRESSOR_H
 #define PCORE_CPP_ELECTROCARDIOGRAMDECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "models/Electrocardiogram.h"
 
 namespace PCore {
+  /**
+   * @class ElectrocardiogramDecompressor
+   * @brief Reads an Electrocardiogram from its protobuf message.
+   */
   class ElectrocardiogramDecompressor {
    public:
     /**

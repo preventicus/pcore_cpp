@@ -31,8 +31,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#ifndef PCORE_CPP_SECTION_IDXS_H
-#define PCORE_CPP_SECTION_IDXS_H
+#ifndef PCORE_CPP_SECTIONIDXS_H
+#define PCORE_CPP_SECTIONIDXS_H
 
 #include <cstddef>
 #include <vector>
@@ -51,4 +51,4 @@ namespace PCore {
   using SectionIdxs = std::vector<SectionIdx>;
 }  // namespace PCore
 
-#endif  // PCORE_CPP_SECTION_IDXS_H
+#endif  // PCORE_CPP_SECTIONIDXS_H

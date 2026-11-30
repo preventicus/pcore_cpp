@@ -34,10 +34,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_TIMESTAMPSDECOMPRESSOR_H
 #define PCORE_CPP_TIMESTAMPSDECOMPRESSOR_H
 
-#include "ProtoBufDefinitions.h"
+#include <cstdint>
+#include "ProtobufDefinitions.h"
 #include "models/UnixTimestamp.h"
 
 namespace PCore {
+  /**
+   * @class TimestampsDecompressor
+   * @brief Decompresses the sections of a timestamps container into Unix timestamps (algorithm DecompressTimestamps of the pcore specification).
+   */
   class TimestampsDecompressor {
    public:
     /**
@@ -56,6 +61,17 @@ namespace PCore {
      * @param compressedTimestampsContainerPb The compressed timestamps.
      */
     static void decompress(UnixTimestamps& unixTimestamps, const CompressedTimestampsContainerPb& compressedTimestampsContainerPb);
+
+    /**
+     * @brief Returns the number of Unix timestamps that a timestamps container describes, i.e. the sum of its sections sizes.
+     *
+     * It is calculated with 64 bit, since in 32 bit the sum of manipulated sections sizes could wrap around to a small number.
+     * The container does not have to be valid.
+     *
+     * @param compressedTimestampsContainerPb The compressed timestamps.
+     * @return The number of Unix timestamps.
+     */
+    [[nodiscard]] static uint64_t numberOfUnixTimestamps(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb) noexcept;
   };
 }  // namespace PCore
 

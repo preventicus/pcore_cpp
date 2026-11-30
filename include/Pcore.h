@@ -38,7 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Exceptions.h"
 #include "PcoreVersion.h"
-#include "ProtoBufDefinitions.h"
+#include "ProtobufDefinitions.h"
 #include "builder/DataBuilder.h"
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
