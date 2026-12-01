@@ -36,7 +36,8 @@
 # $3 protobuf build directory
 # $4 build type, e.g. Release (optional)
 #
-# The environment variable CMAKE_EXECUTABLE names the cmake to use (optional, default: cmake).
+# The environment variable CMAKE_EXECUTABLE names the cmake to use (optional, default: cmake). CXX, CMAKE_TOOLCHAIN_FILE and
+# SDKROOT are taken by cmake from the environment as usual.
 # The install and the build directory are owned by this script: they are removed before protobuf is built again.
 
 # -e: stop at the first failing command, -u: an unset variable is an error, pipefail: a pipeline fails if one of its commands fails
@@ -58,15 +59,15 @@ if [ ! -f "$SOURCE_DIR/CMakeLists.txt" ]; then
     exit 1
 fi
 
-# The stamp names what is installed: the commit of the protobuf sources and the build type. It is written as the very last
-# step, so an interrupted build leaves no stamp, and a submodule update or another build type makes it differ. In both
-# cases protobuf is built again instead of silently keeping an old or incomplete installation.
+# The stamp names what is installed: the commit of the protobuf sources, the build type and the compiler. It is written as
+# the very last step, so an interrupted build leaves no stamp, and a submodule update, another build type or another
+# compiler makes it differ. In these cases protobuf is built again instead of silently keeping an old or unfitting one.
 SOURCE_COMMIT=unknown
 # --show-prefix is empty only at the top of a repository, i.e. if the sources are a git checkout of their own (the submodule)
 if [ "$(git -C "$SOURCE_DIR" rev-parse --show-prefix 2>/dev/null || echo not-a-repository)" = "" ]; then
     SOURCE_COMMIT=$(git -C "$SOURCE_DIR" rev-parse HEAD)
 fi
-STAMP="protobuf commit: $SOURCE_COMMIT, build type: ${BUILD_TYPE:-none}"
+STAMP="protobuf commit: $SOURCE_COMMIT, build type: ${BUILD_TYPE:-none}, compiler: ${CXX:-default}"
 STAMP_FILE="$INSTALL_DIR/.install_protobuf_stamp"
 
 if [ -f "$STAMP_FILE" ] && [ "$(cat "$STAMP_FILE")" = "$STAMP" ]; then

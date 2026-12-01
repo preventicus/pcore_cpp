@@ -16,7 +16,7 @@ This repo is **one implementation of a language-agnostic format spec**. Two sibl
 ## Commands
 
 ```bash
-make unittest                       # mkdir build, cmake, make -j 8, ctest (= CI test-job)
+make unittest                       # mkdir build, cmake, make -j 8, ctest (= CI test-job); Release unless -DCMAKE_BUILD_TYPE is given
 make format                         # clang-format -i on src, include, test, examples (= CI style-job, must leave no diff)
 make doxygen                        # html/ from include/
 make sanitize                       # tests with AddressSanitizer + UndefinedBehaviorSanitizer in build-sanitize/ (= CI sanitizer-job)

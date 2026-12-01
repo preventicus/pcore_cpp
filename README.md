@@ -126,7 +126,8 @@ git submodule update --init --recursive
 make unittest
 ```
 
-`make unittest` configures the project (the first run builds protobuf 3.21.9 from the submodule `external/google-protobuf`),
+`make unittest` configures the project as an optimized `Release` build (another type with `cmake -DCMAKE_BUILD_TYPE=Debug`;
+the first run builds protobuf 3.21.9 from the submodule `external/google-protobuf` with the same type and compiler),
 builds the library `pcore_extern` (`libpcore_extern.a`), the tests and the examples, and runs all tests with `ctest`:
 
 - `build/test/bin/specTest` — the language-independent test cases of the specification (`unittest/**/*.json` of the tag in

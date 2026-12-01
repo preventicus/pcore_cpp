@@ -46,6 +46,14 @@ PROJECT(pcore_cpp VERSION "${PCORE_CPP_VERSION}" LANGUAGES CXX)
 SET(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Without a build type, CMake compiles without any optimization. A build of its own therefore defaults to Release; a
+# project that includes this one decides itself. Debug or RelWithDebInfo (both with debug information) can be chosen with
+# -DCMAKE_BUILD_TYPE=...; the type is passed on to the build of protobuf.
+IF(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    SET(CMAKE_BUILD_TYPE Release CACHE STRING "Build type: Release, Debug, RelWithDebInfo or MinSizeRel" FORCE)
+ENDIF()
+MESSAGE(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
+
 #[[
   Use in another project
 
@@ -56,7 +64,7 @@ SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 ]]
 OPTION(PCORE_BUILD_TESTS "Build and register the tests of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
 OPTION(PCORE_BUILD_EXAMPLES "Build the examples of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
-SET(PCORE_COMPILE_OPTIONS -g -Wall)
+SET(PCORE_COMPILE_OPTIONS -Wall)
 
 INCLUDE(FetchContent)
 
@@ -94,7 +102,15 @@ FETCHCONTENT_MAKEAVAILABLE(pcore)
 ]]
 SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
 SET(PROTOBUF_ROOT_BUILD ${PROJECT_BINARY_DIR}/google/protobuf_build)
+# protobuf is built with the same cmake, compiler, toolchain and SDK as this project, so that the libraries fit together
 SET(ENV{CMAKE_EXECUTABLE} ${CMAKE_COMMAND})
+SET(ENV{CXX} ${CMAKE_CXX_COMPILER})
+IF(CMAKE_TOOLCHAIN_FILE)
+    SET(ENV{CMAKE_TOOLCHAIN_FILE} ${CMAKE_TOOLCHAIN_FILE})
+ENDIF()
+IF(CMAKE_OSX_SYSROOT)
+    SET(ENV{SDKROOT} ${CMAKE_OSX_SYSROOT})
+ENDIF()
 EXECUTE_PROCESS(
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
     COMMAND ./install_protobuf.sh ${PROJECT_SOURCE_DIR}/external/google-protobuf ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD} "${CMAKE_BUILD_TYPE}"
