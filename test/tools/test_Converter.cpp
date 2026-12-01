@@ -213,6 +213,40 @@ TEST(ConverterTest, ConvertFromJsonUnknownAccelerometerTypeTest) {
   EXPECT_THROW((void)Converter::convertFromJson(json.dump()), WrongValueException);
 }
 
+TEST(ConverterTest, ConvertUnknownAccelerometerTypeNumberTest) {
+  // An accelerometer type without name in this library (e.g. of a newer version of the specification) is valid, since the
+  // specification only forbids TYPE_UNSPECIFIED. The decompressed form writes it as number, so that it is read back unchanged.
+  const auto sensor = SensorBuilder().withIntValues({1, 2, 3}).withAccelerometerType(static_cast<AccelerometerType>(99), 2).build();
+  const auto dataPb = DataCompressor::compress(DataBuilder().withTimestamps({10, 20, 30}).withSensor(sensor).build());
+
+  const auto json = Converter::convertToJson(dataPb, DataForm::Decompressed);
+  EXPECT_EQ(Json::parse(json)["sensors"][0]["accelerometer"], (Json{{"type", 99}, {"channel", 2}}));
+  EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(json), dataPb));
+  // known values stay names
+  EXPECT_EQ(Json::parse(Converter::convertToJson(TestData::compressedEcgData(), DataForm::Decompressed))["sensors"][0].count("accelerometer"), 0u);
+  EXPECT_EQ(Json::parse(Converter::convertToJson(DataCompressor::compress(TestData::buildNormalData()), DataForm::Decompressed))["sensors"][3]["accelerometer"]["type"], "Z_COORDINATE");
+}
+
+TEST(ConverterTest, ConvertFromDecompressedJsonEnumNumbersTest) {
+  // enum values may also be given as numbers, as written for values without name
+  const auto sensors = [](const Json& accelerometerType, const Json& color) {
+    return Json{{"timestamps", {10, 20}},
+                {"sensors",
+                 {{{"valuesType", "intValuesContainer"}, {"values", {1, 2}}, {"accelerometer", {{"type", accelerometerType}}}},
+                  {{"valuesType", "intValuesContainer"}, {"values", {1, 2}}, {"photoplethysmograph", {{"color", color}}}}}}}
+        .dump();
+  };
+  EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(sensors(1, 2)), Converter::convertFromJson(sensors("X_COORDINATE", "RED"))));
+  EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(sensors(1.0, 2)), Converter::convertFromJson(sensors("X_COORDINATE", "RED"))));
+  EXPECT_EQ(Converter::convertFromJson(sensors(-5, 2)).sensors(0).accelerometer().type(), -5);
+
+  EXPECT_THROW((void)Converter::convertFromJson(sensors(0, 2)), WrongValueException);           // TYPE_UNSPECIFIED
+  EXPECT_THROW((void)Converter::convertFromJson(sensors(1, 99)), WrongValueException);          // not an allowed color
+  EXPECT_THROW((void)Converter::convertFromJson(sensors(1.5, 2)), WrongValueException);         // not an integer
+  EXPECT_THROW((void)Converter::convertFromJson(sensors(2147483648, 2)), WrongValueException);  // beyond int32
+  EXPECT_THROW((void)Converter::convertFromJson(sensors(Json::array(), 2)), InvalidDataException);
+}
+
 TEST(ConverterTest, ConvertFromJsonUnknownValuesTypeTest) {
   const Json json = {{"timestamps", {10, 20, 30}}, {"sensors", {{{"valuesType", "stringValuesContainer"}, {"values", {1, 2, 3}}, {"electrocardiogram", {{"channel", 1}}}}}}};
   EXPECT_THROW((void)Converter::convertFromJson(json.dump()), InvalidDataException);

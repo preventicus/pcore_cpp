@@ -77,6 +77,19 @@ namespace {
     return name.rfind(prefix, 0) == 0 ? name.substr(prefix.size()) : name;
   }
 
+  /*
+   * Returns an enum value for the decompressed form: its name without prefix, or its number if it has no name. A value
+   * without name comes from a newer version of the specification (e.g. an accelerometer type 99); it is valid as long as
+   * the specification does not restrict it, and writing it as number keeps it, as the protobuf JSON format does.
+   */
+  template <typename Enum>
+  OrderedJson enumToJson(const Enum value, const std::string& name, const std::string& prefix) {
+    if (name.empty()) {
+      return static_cast<int32_t>(value);
+    }
+    return withoutPrefix(name, prefix);
+  }
+
   OrderedJson versionToJson(const Version& version) {
     return OrderedJson{{"major", version.major}, {"minor", version.minor}, {"patch", version.patch}};
   }
@@ -113,11 +126,7 @@ namespace {
     if (sensor.typeHolds<Accelerometer>()) {
       const auto& accelerometer = std::get<Accelerometer>(*sensor.type);
       OrderedJson accelerometerJson;
-      const auto& typeName = com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Name(accelerometer.type);
-      // an enum value unknown to this library has no name and is left out, as in pcore_ts
-      if (!typeName.empty()) {
-        accelerometerJson["type"] = withoutPrefix(typeName, ACCELEROMETER_TYPE_PREFIX);
-      }
+      accelerometerJson["type"] = enumToJson(accelerometer.type, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Name(accelerometer.type), ACCELEROMETER_TYPE_PREFIX);
       accelerometerJson["channel"] = accelerometer.channel;
       json["accelerometer"] = accelerometerJson;
     }
@@ -128,10 +137,8 @@ namespace {
         photoplethysmographJson["wavelengthNm"] = std::get<Wavelength>(*photoplethysmograph.light);
       }
       if (photoplethysmograph.lightHolds<Color>()) {
-        const auto& colorName = com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Name(std::get<Color>(*photoplethysmograph.light));
-        if (!colorName.empty()) {
-          photoplethysmographJson["color"] = withoutPrefix(colorName, COLOR_PREFIX);
-        }
+        const auto color = std::get<Color>(*photoplethysmograph.light);
+        photoplethysmographJson["color"] = enumToJson(color, com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Name(color), COLOR_PREFIX);
       }
       photoplethysmographJson["channel"] = photoplethysmograph.channel;
       json["photoplethysmograph"] = photoplethysmographJson;
@@ -150,11 +157,12 @@ namespace {
     return json.is_array() && std::all_of(json.begin(), json.end(), [](const Json& element) { return element.is_number(); });
   }
 
-  bool isAbsentOrString(const Json& object, const char* key) {
-    return !object.contains(key) || object[key].is_string();
+  // Every JSON number is accepted here; whether it is an integer of the right size is checked when it is read (toUint32).
+  // an enum value is a name or, if it has no name in this library, a number
+  bool isAbsentOrEnumValue(const Json& object, const char* key) {
+    return !object.contains(key) || object[key].is_string() || object[key].is_number();
   }
 
-  // Every JSON number is accepted here; whether it is an integer of the right size is checked when it is read (toUint32).
   bool isAbsentOrNumber(const Json& object, const char* key) {
     return !object.contains(key) || object[key].is_number();
   }
@@ -180,7 +188,7 @@ namespace {
       }
       if (sensor.contains("photoplethysmograph")) {
         const auto& photoplethysmograph = sensor["photoplethysmograph"];
-        if (!photoplethysmograph.is_object() || !isAbsentOrString(photoplethysmograph, "color") || !isAbsentOrNumber(photoplethysmograph, "wavelengthNm") ||
+        if (!photoplethysmograph.is_object() || !isAbsentOrEnumValue(photoplethysmograph, "color") || !isAbsentOrNumber(photoplethysmograph, "wavelengthNm") ||
             !isAbsentOrNumber(photoplethysmograph, "channel")) {
           throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Photoplethysmograph is malformed");
         }
@@ -190,7 +198,7 @@ namespace {
       }
       if (sensor.contains("accelerometer")) {
         const auto& accelerometer = sensor["accelerometer"];
-        if (!accelerometer.is_object() || !isAbsentOrString(accelerometer, "type") || !isAbsentOrNumber(accelerometer, "channel")) {
+        if (!accelerometer.is_object() || !isAbsentOrEnumValue(accelerometer, "type") || !isAbsentOrNumber(accelerometer, "channel")) {
           throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Accelerometer is malformed");
         }
       }
@@ -257,6 +265,20 @@ namespace {
       return static_cast<Enum>(0);
     }
     return value;
+  }
+
+  // Reads an enum value of the decompressed form: a name as for parseEnum, or the number of a value (see enumToJson).
+  template <typename Enum, typename ParseFunction>
+  Enum enumFromJson(const Json& value, const std::string& prefix, ParseFunction parse, const std::string& valueName) {
+    if (value.is_string()) {
+      return parseEnum<Enum>(value.get<std::string>(), prefix, parse);
+    }
+    const auto number = toInt64(value, valueName);
+    if (number < std::numeric_limits<int32_t>::min() || number > std::numeric_limits<int32_t>::max()) {
+      throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be a name or a 32-bit integer");
+    }
+    // protobuf enums are open: every int32 is a value of the enum type
+    return static_cast<Enum>(number);
   }
 
   /*
@@ -361,15 +383,18 @@ namespace {
     const auto readChannel = [](const Json& typeJson) { return typeJson.contains("channel") ? toUint32(typeJson["channel"], "Sensor channel") : Channel{0}; };
     if (json.contains("accelerometer")) {
       const auto& accelerometerJson = json["accelerometer"];
-      const auto type = accelerometerJson.value("type", std::string());
-      sensor.type = Accelerometer{parseEnum<AccelerometerType>(type, ACCELEROMETER_TYPE_PREFIX, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Parse), readChannel(accelerometerJson)};
+      const auto type = accelerometerJson.contains("type")
+                            ? enumFromJson<AccelerometerType>(accelerometerJson["type"], ACCELEROMETER_TYPE_PREFIX, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Parse, "Accelerometer type")
+                            : AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
+      sensor.type = Accelerometer{type, readChannel(accelerometerJson)};
     } else if (json.contains("electrocardiogram")) {
       sensor.type = Electrocardiogram{readChannel(json["electrocardiogram"])};
     } else if (json.contains("photoplethysmograph")) {
       const auto& photoplethysmographJson = json["photoplethysmograph"];
       Photoplethysmograph photoplethysmograph;
       if (photoplethysmographJson.contains("color")) {
-        photoplethysmograph.light = parseEnum<Color>(photoplethysmographJson["color"].get<std::string>(), COLOR_PREFIX, com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Parse);
+        photoplethysmograph.light =
+            enumFromJson<Color>(photoplethysmographJson["color"], COLOR_PREFIX, com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Parse, "Photoplethysmograph color");
       } else if (photoplethysmographJson.contains("wavelengthNm")) {
         photoplethysmograph.light = toUint32(photoplethysmographJson["wavelengthNm"], "Photoplethysmograph wavelength");
       }
