@@ -54,7 +54,7 @@ namespace PCore {
    * The get... functions expect valid compressed data and do not validate it themselves, so that they stay cheap.
    * Data returned by PcoreFile::readPcoreBinary (unless its validation was switched off), Converter::convertFromJson and
    * DataCompressor::compress is valid. A DataPb from any other source has to be checked with validateCompressed first;
-   * for invalid data the results of the get... functions are meaningless.
+   * for invalid data the results of the get... functions are meaningless, but they never read outside of the data and never throw.
    */
   class Inspector {
    public:
@@ -69,7 +69,8 @@ namespace PCore {
      * @brief Returns the last Unix timestamp of compressed data.
      * @param dataPb Valid compressed data.
      * @return The last Unix timestamp in milliseconds, 0 if there is no timestamps container,
-     *         or the first Unix timestamp if the container holds no sections.
+     *         or the first Unix timestamp if the container holds no sections or its three vectors differ in length
+     *         (invalid data, which is not rejected here).
      */
     [[nodiscard]] static UnixTimestamp getLastUnixTimestamp(const DataPb& dataPb) noexcept;
 

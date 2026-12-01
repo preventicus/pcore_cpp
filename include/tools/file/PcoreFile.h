@@ -47,7 +47,8 @@ namespace PCore {
      * @brief Whether the decoded data is validated with Inspector::validateCompressed. Defaults to true.
      *
      * Set it to false only to examine a file that the validation rejects, e.g. to find out what is wrong with it.
-     * The returned data is then not checked: the get... functions of the Inspector may return meaningless results for it,
+     * The returned data is then not checked: the get... functions of the Inspector may return meaningless results for it
+     * (but they are safe to call),
      * and decompressing or converting it still fails.
      */
     bool validate = true;

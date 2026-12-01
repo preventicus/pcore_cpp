@@ -32,6 +32,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <gtest/gtest.h>
+#include <limits>
 #include "builder/SensorBuilder.h"
 #include "compressor/SensorCompressor.h"
 #include "helpers/TestData.h"
@@ -78,6 +79,30 @@ TEST(InspectorTest, GetLastUnixTimestampEmptyContainerTest) {
   const auto dataPb = TestData::buildTimestampsDataPb(1000, {}, {}, {});
   EXPECT_EQ(Inspector::getFirstUnixTimestamp(dataPb), 1000);
   EXPECT_EQ(Inspector::getLastUnixTimestamp(dataPb), 1000);
+}
+
+TEST(InspectorTest, GetLastUnixTimestampVectorsOfDifferentLengthTest) {
+  // invalid data (decompression rule 2), e.g. read without validation: the first Unix timestamp instead of reading beyond the vectors
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {1, 1, 1}, {}, {0})), 1000);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {1, 1, 1}, {10, 10, 10}, {0})), 1000);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {1, 1, 1}, {0}, {0, 10, 10})), 1000);
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(TestData::buildTimestampsDataPb(1000, {2}, {10, 10}, {0, 10})), 1000);
+}
+
+TEST(InspectorTest, GettersOnInvalidDataTest) {
+  // the getters never throw and never read outside of the data, whatever the data holds
+  const std::vector<DataPb> invalidData = {
+      TestData::buildTimestampsDataPb(1000, {0}, {10}, {0}),  // a section of size 0
+      TestData::buildTimestampsDataPb(std::numeric_limits<uint64_t>::max(), {3}, {std::numeric_limits<uint32_t>::max()}, {0}),
+      TestData::buildDataPb(1000, {1, 1}, {0}, {0, 10, 20}, {}),  // vectors of different length, sensor without values
+  };
+  for (const auto& dataPb : invalidData) {
+    (void)Inspector::getFirstUnixTimestamp(dataPb);
+    (void)Inspector::getLastUnixTimestamp(dataPb);
+    (void)Inspector::getNumberOfSections(dataPb);
+    (void)Inspector::getNumberOfElements(dataPb);
+    (void)Inspector::getSensorTypes(dataPb);
+  }
 }
 
 TEST(InspectorTest, GetLastUnixTimestampLargeProductTest) {

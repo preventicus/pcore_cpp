@@ -173,8 +173,15 @@ UnixTimestamp Inspector::getLastUnixTimestamp(const DataPb& dataPb) noexcept {
   if (!dataPb.has_compressed_timestamps_container()) {
     return 0;
   }
+  const auto& containerPb = dataPb.compressed_timestamps_container();
+  // The getters do not validate, but they must not read beyond the vectors of data that the validation would reject
+  // (e.g. read with PcoreFile::readPcoreBinary and switched off validation). Rule 2 is the only rule the formula relies on.
+  const int numberOfSections = containerPb.sections_sizes_size();
+  if (containerPb.outer_sections_durations_ms_size() != numberOfSections || containerPb.inner_sections_durations_ms_size() != numberOfSections) {
+    return static_cast<UnixTimestamp>(containerPb.first_unix_timestamp_ms());
+  }
   // for valid data the result fits into int64 (see validateCompressed); for other data it is truncated to 64 bit
-  return static_cast<UnixTimestamp>(static_cast<uint64_t>(calculateLastUnixTimestampInMs(dataPb.compressed_timestamps_container())));
+  return static_cast<UnixTimestamp>(static_cast<uint64_t>(calculateLastUnixTimestampInMs(containerPb)));
 }
 
 size_t Inspector::getNumberOfSections(const DataPb& dataPb) noexcept {
