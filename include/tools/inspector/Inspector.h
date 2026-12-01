@@ -35,6 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_INSPECTOR_H
 
 #include <cstddef>
+#include <string>
 #include <vector>
 #include "ProtobufDefinitions.h"
 #include "models/Data.h"
@@ -97,6 +98,9 @@ namespace PCore {
 
     /**
      * @brief Validates decompressed data before it is compressed (compression rules 1 to 12 of the pcore specification).
+     *
+     * In addition (C++-specific), the strings of the device must be valid UTF-8, see checkDeviceStrings.
+     *
      * @param data The decompressed data.
      * @throws InvalidDataException If the data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.
@@ -108,7 +112,7 @@ namespace PCore {
      *
      * Sensor types and the uniqueness of sensor identifications are intentionally not checked, so that files written before
      * the channel fields existed can be read. In addition (C++-specific), every decompressed Unix timestamp must fit into the
-     * signed 64-bit UnixTimestamp.
+     * signed 64-bit UnixTimestamp, and the strings of the device must be valid UTF-8 (see checkDeviceStrings).
      *
      * @param dataPb The compressed data.
      * @throws InvalidDataException If the compressed data is structurally inconsistent.
@@ -146,6 +150,20 @@ namespace PCore {
      * @throws WrongValueException If a value of the sensor type is not allowed.
      */
     static void checkSensorTypeValues(const SensorType& type);
+
+    /**
+     * @brief Checks that name, manufacturer and id of a device are valid UTF-8 (C++-specific).
+     *
+     * They are protobuf strings, which have to be valid UTF-8. Protobuf only logs an error when it writes an invalid one,
+     * but rejects it when it reads, so without this check a file could be written that cannot be read again.
+     * In C++ a std::string can hold any bytes, e.g. Latin-1 text of a device; in pcore_ts every string is valid UTF-8.
+     *
+     * @param name The name of the device.
+     * @param manufacturer The manufacturer of the device.
+     * @param id The id of the device.
+     * @throws WrongValueException If one of the strings is not valid UTF-8.
+     */
+    static void checkDeviceStrings(const std::string& name, const std::string& manufacturer, const std::string& id);
   };
 }  // namespace PCore
 

@@ -90,6 +90,59 @@ namespace {
   }
 
   /*
+   * Returns whether text is valid UTF-8 as defined in RFC 3629: no overlong encodings, no surrogates (U+D800 to U+DFFF),
+   * nothing beyond U+10FFFF. This is what protobuf requires of a string field.
+   */
+  bool isValidUtf8(const std::string& text) noexcept {
+    const auto* bytes = reinterpret_cast<const unsigned char*>(text.data());
+    const size_t size = text.size();
+    size_t i = 0;
+    while (i < size) {
+      const unsigned char first = bytes[i];
+      if (first < 0x80) {
+        i++;
+        continue;
+      }
+      // the number of continuation bytes and the allowed range of the second byte, which excludes overlong encodings,
+      // surrogates and code points beyond U+10FFFF
+      size_t numberOfContinuationBytes = 0;
+      unsigned char secondMin = 0x80;
+      unsigned char secondMax = 0xBF;
+      if (first >= 0xC2 && first <= 0xDF) {
+        numberOfContinuationBytes = 1;
+      } else if (first == 0xE0) {
+        numberOfContinuationBytes = 2;
+        secondMin = 0xA0;
+      } else if (first == 0xED) {
+        numberOfContinuationBytes = 2;
+        secondMax = 0x9F;
+      } else if (first >= 0xE1 && first <= 0xEF) {
+        numberOfContinuationBytes = 2;
+      } else if (first == 0xF0) {
+        numberOfContinuationBytes = 3;
+        secondMin = 0x90;
+      } else if (first >= 0xF1 && first <= 0xF3) {
+        numberOfContinuationBytes = 3;
+      } else if (first == 0xF4) {
+        numberOfContinuationBytes = 3;
+        secondMax = 0x8F;
+      } else {
+        return false;  // a continuation byte without start byte, or a byte that never occurs in UTF-8 (0xC0, 0xC1, 0xF5 to 0xFF)
+      }
+      if (size - i <= numberOfContinuationBytes || bytes[i + 1] < secondMin || bytes[i + 1] > secondMax) {
+        return false;
+      }
+      for (size_t k = 2; k <= numberOfContinuationBytes; k++) {
+        if (bytes[i + k] < 0x80 || bytes[i + k] > 0xBF) {
+          return false;
+        }
+      }
+      i += numberOfContinuationBytes + 1;
+    }
+    return true;
+  }
+
+  /*
    * Returns the last Unix timestamp of a timestamps container whose three vectors have the same length (decompression rule 2);
    * without sections it is the first Unix timestamp. This is the only place that holds the formula: getLastUnixTimestamp
    * and validateCompressed both use it.
@@ -159,6 +212,19 @@ void Inspector::checkSensorTypeValues(const SensorType& type) {
   }
   if (holds<Electrocardiogram>(type) && std::get<Electrocardiogram>(*type).channel > MAX_ELECTROCARDIOGRAM_CHANNEL) {
     throw WrongValueException("Inspector::checkSensorTypeValues", "Electrocardiogram channel must be less than or equal to 22");
+  }
+}
+
+void Inspector::checkDeviceStrings(const std::string& name, const std::string& manufacturer, const std::string& id) {
+  // the message does not contain the string, which may be personal data
+  if (!isValidUtf8(name)) {
+    throw WrongValueException("Inspector::checkDeviceStrings", "Device name must be valid UTF-8");
+  }
+  if (!isValidUtf8(manufacturer)) {
+    throw WrongValueException("Inspector::checkDeviceStrings", "Device manufacturer must be valid UTF-8");
+  }
+  if (!isValidUtf8(id)) {
+    throw WrongValueException("Inspector::checkDeviceStrings", "Device id must be valid UTF-8");
   }
 }
 
@@ -297,6 +363,12 @@ void Inspector::validateDecompressed(const Data& data) {
   for (const auto& sensor : data.sensors) {
     checkSensorTypeValues(sensor.type);
   }
+
+  // C++-specific: the strings of the device are valid UTF-8, so that the written data can be read again
+  if (data.metadata.has_value() && data.metadata->device.has_value()) {
+    const auto& device = *data.metadata->device;
+    checkDeviceStrings(device.name, device.manufacturer, device.id);
+  }
 }
 
 void Inspector::validateCompressed(const DataPb& dataPb) {
@@ -391,4 +463,9 @@ void Inspector::validateCompressed(const DataPb& dataPb) {
   for (const auto& sensorPb : dataPb.sensors()) {
     checkSensorTypeValues(SensorDecompressor::decompressType(sensorPb));
   }
+
+  // C++-specific: the strings of the device are valid UTF-8. Data parsed by protobuf always is; this catches a DataPb that
+  // was built by hand, so that PcoreFile::writePcoreBinary does not write a file that cannot be read again.
+  const auto& devicePb = dataPb.metadata().device();
+  checkDeviceStrings(devicePb.name(), devicePb.manufacturer(), devicePb.id());
 }

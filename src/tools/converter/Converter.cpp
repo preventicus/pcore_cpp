@@ -62,7 +62,8 @@ namespace {
   const std::string DOUBLE_VALUES_CONTAINER = "doubleValuesContainer";
 
   std::string dump(const OrderedJson& json, const int indent) {
-    // invalid UTF-8 in strings (e.g. a device name of a damaged file) is replaced instead of failing
+    // The validation rejects strings that are not valid UTF-8 before any JSON is written. Should one get here anyway,
+    // it is replaced instead of failing.
     return json.dump(indent > 0 ? indent : -1, ' ', false, OrderedJson::error_handler_t::replace);
   }
 

@@ -148,6 +148,15 @@ TEST_F(PcoreFileTest, PcoreForeignFileTest) {
   EXPECT_THROW((void)PcoreFile::readPcoreBinary(path("foreignFileTest.pcore")), InvalidDataException);
 }
 
+TEST_F(PcoreFileTest, PcoreInvalidUtf8IsNotWrittenTest) {
+  // C++-specific: protobuf would write a string that is not valid UTF-8, but reject the file when reading it
+  auto dataPb = DataCompressor::compress(TestData::buildNormalData());
+  dataPb.mutable_metadata()->mutable_device()->set_name("Ger\xE4t");  // Latin-1
+
+  EXPECT_THROW(PcoreFile::writePcoreBinary(dataPb, path("invalidUtf8Test.pcore")), WrongValueException);
+  EXPECT_FALSE(fs::exists(path("invalidUtf8Test.pcore")));
+}
+
 TEST_F(PcoreFileTest, PcoreMissingFileTest) {
   // errors of the file system are reported as std::system_error, not as InvalidDataException
   try {

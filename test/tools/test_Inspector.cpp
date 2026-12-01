@@ -31,9 +31,15 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+#include <google/protobuf/stubs/logging.h>
 #include <gtest/gtest.h>
 #include <limits>
+#include <string>
+#include "Exceptions.h"
+#include "builder/DataBuilder.h"
+#include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
+#include "compressor/DataCompressor.h"
 #include "compressor/SensorCompressor.h"
 #include "helpers/TestData.h"
 #include "tools/inspector/Inspector.h"
@@ -154,4 +160,84 @@ TEST(InspectorTest, GetSensorTypesWithSensorsTest) {
       std::nullopt,
   };
   EXPECT_TRUE(Inspector::getSensorTypes(dataPb) == expected);
+}
+
+/*
+ * C++-specific: the strings of the device must be valid UTF-8. The spec has no test case for it, since JSON, the format of
+ * the spec test cases, cannot hold text that is not valid UTF-8.
+ */
+namespace {
+  struct Utf8Case {
+    std::string text;
+    bool isValid;
+    const char* description;
+  };
+
+  const std::vector<Utf8Case> UTF8_CASES = {
+      {"", true, "empty"},
+      {"xyz", true, "ASCII"},
+      {std::string("a\0b", 3), true, "U+0000"},
+      {"Ger\xC3\xA4t", true, "two bytes (U+00E4)"},
+      {"\xE2\x82\xAC", true, "three bytes (U+20AC)"},
+      {"\xED\x9F\xBF", true, "U+D7FF, just below the surrogates"},
+      {"\xEE\x80\x80", true, "U+E000, just above the surrogates"},
+      {"\xEF\xBF\xBF", true, "U+FFFF"},
+      {"\xF0\x9F\x98\x80", true, "four bytes (U+1F600)"},
+      {"\xF4\x8F\xBF\xBF", true, "U+10FFFF, the largest code point"},
+      {"Ger\xE4t", false, "Latin-1"},
+      {"\x80", false, "continuation byte without start byte"},
+      {"\xC3", false, "two-byte sequence cut off"},
+      {"\xE2\x82", false, "three-byte sequence cut off"},
+      {"\xF0\x9F\x98", false, "four-byte sequence cut off"},
+      {"\xC3\x28", false, "second byte is not a continuation byte"},
+      {"\xC0\x80", false, "overlong U+0000"},
+      {"\xC1\xBF", false, "overlong U+007F"},
+      {"\xE0\x9F\xBF", false, "overlong U+07FF"},
+      {"\xF0\x8F\xBF\xBF", false, "overlong U+FFFF"},
+      {"\xED\xA0\x80", false, "surrogate U+D800"},
+      {"\xED\xBF\xBF", false, "surrogate U+DFFF"},
+      {"\xF4\x90\x80\x80", false, "U+110000, beyond the largest code point"},
+      {"\xF5\x80\x80\x80", false, "start byte 0xF5"},
+      {"\xFF", false, "byte 0xFF"},
+  };
+
+  Data dataWithDevice(const std::string& name, const std::string& manufacturer, const std::string& id) {
+    const auto metadata = MetadataBuilder().withDeviceName(name).withDeviceManufacturer(manufacturer).withDeviceId(id).build();
+    const auto sensor = SensorBuilder().withIntValues({1, 2}).withElectrocardiogramChannel(1).build();
+    return DataBuilder().withMetadata(metadata).withTimestamps({10, 20}).withSensor(sensor).build();
+  }
+}  // namespace
+
+TEST(InspectorTest, DeviceStringsMustBeValidUtf8Test) {
+  for (const auto& utf8Case : UTF8_CASES) {
+    SCOPED_TRACE(utf8Case.description);
+    for (const auto& data : {dataWithDevice(utf8Case.text, "ABC", "123"), dataWithDevice("xyz", utf8Case.text, "123"), dataWithDevice("xyz", "ABC", utf8Case.text)}) {
+      if (utf8Case.isValid) {
+        EXPECT_NO_THROW(Inspector::validateDecompressed(data));
+      } else {
+        EXPECT_THROW(Inspector::validateDecompressed(data), WrongValueException);
+      }
+    }
+
+    // a DataPb built by hand, which skips the validation of the decompressed data
+    auto dataPb = DataCompressor::compress(dataWithDevice("xyz", "ABC", "123"));
+    dataPb.mutable_metadata()->mutable_device()->set_name(utf8Case.text);
+    if (utf8Case.isValid) {
+      EXPECT_NO_THROW(Inspector::validateCompressed(dataPb));
+    } else {
+      EXPECT_THROW(Inspector::validateCompressed(dataPb), WrongValueException);
+    }
+  }
+}
+
+TEST(InspectorTest, Utf8CheckAgreesWithProtobufTest) {
+  // the check rejects exactly the strings that protobuf cannot read back, no more and no less
+  google::protobuf::LogSilencer silenceProtobufUtf8Errors;
+  for (const auto& utf8Case : UTF8_CASES) {
+    SCOPED_TRACE(utf8Case.description);
+    auto dataPb = DataCompressor::compress(dataWithDevice("xyz", "ABC", "123"));
+    dataPb.mutable_metadata()->mutable_device()->set_name(utf8Case.text);
+    DataPb readPb;
+    EXPECT_EQ(readPb.ParseFromString(dataPb.SerializeAsString()), utf8Case.isValid);
+  }
 }
