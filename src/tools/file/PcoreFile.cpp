@@ -37,8 +37,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <unistd.h>
 #include <cerrno>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <random>
 #include <system_error>
 #include "Exceptions.h"
@@ -47,26 +45,53 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace {
-  [[noreturn]] void throwFileError(const std::string& functionName, const std::string& path) {
-    const int error = errno != 0 ? errno : EIO;
-    throw std::system_error(error, std::generic_category(), functionName + ": " + path);
-  }
-
-  std::string readFile(const std::string& functionName, const std::string& path) {
-    errno = 0;
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream) {
-      throwFileError(functionName, path);
-    }
-    std::string content((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
-    if (stream.bad()) {
-      throwFileError(functionName, path);
-    }
-    return content;
-  }
-
   [[noreturn]] void throwFileError(const std::string& functionName, const std::string& path, const int error) {
     throw std::system_error(error, std::generic_category(), functionName + ": " + path);
+  }
+
+  /*
+   * Reads the whole content of a file. Every error of the file system is thrown as std::system_error with the error number
+   * of the failing call: a directory (EISDIR, as in pcore_ts), a missing file, but also a read error in the middle of the
+   * file, which must not look like the end of the file.
+   */
+  std::string readFile(const std::string& functionName, const std::string& path) {
+    const int descriptor = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (descriptor < 0) {
+      throwFileError(functionName, path, errno);
+    }
+    const auto fail = [&](const int error) {
+      ::close(descriptor);
+      throwFileError(functionName, path, error);
+    };
+
+    struct stat status {};
+    if (::fstat(descriptor, &status) != 0) {
+      fail(errno);
+    }
+    if (S_ISDIR(status.st_mode)) {
+      fail(EISDIR);
+    }
+    std::string content;
+    if (S_ISREG(status.st_mode)) {
+      content.reserve(static_cast<size_t>(status.st_size));
+    }
+    // read until the end, also beyond the size above, which may change or be 0 (e.g. for a pipe)
+    char buffer[64 * 1024];
+    while (true) {
+      const ssize_t numberOfBytes = ::read(descriptor, buffer, sizeof(buffer));
+      if (numberOfBytes == 0) {
+        break;
+      }
+      if (numberOfBytes < 0) {
+        if (errno == EINTR) {
+          continue;
+        }
+        fail(errno);
+      }
+      content.append(buffer, static_cast<size_t>(numberOfBytes));
+    }
+    ::close(descriptor);
+    return content;
   }
 
   // Creates a new file with a random name next to targetPath, opened for writing. Returns its descriptor and sets temporaryPath.

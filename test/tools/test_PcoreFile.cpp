@@ -39,7 +39,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <system_error>
+#include <vector>
 #include "Exceptions.h"
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
@@ -255,6 +257,27 @@ TEST_F(PcoreFileTest, PcoreMissingFileTest) {
   }
   EXPECT_THROW((void)PcoreFile::readPcoreJson(path("missingFileTest.json")), std::system_error);
   EXPECT_THROW(PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("missingDirectory/test.pcore")), std::system_error);
+}
+
+TEST_F(PcoreFileTest, PcoreReadDirectoryTest) {
+  // A directory is an error of the file system, as in pcore_ts (EISDIR). It must not be read as an empty file, which would
+  // be reported as invalid data or, for JSON, not at all.
+  for (const auto& read : std::vector<std::function<void()>>{[] { (void)PcoreFile::readPcoreBinary(directory.string()); }, [] { (void)PcoreFile::readPcoreBinary(directory.string(), {false}); },
+                                                             [] { (void)PcoreFile::readPcoreJson(directory.string()); }}) {
+    try {
+      read();
+      FAIL() << "no exception";
+    } catch (const std::system_error& error) {
+      EXPECT_EQ(error.code(), std::errc::is_a_directory);
+    }
+  }
+}
+
+TEST_F(PcoreFileTest, PcoreReadLargeFileTest) {
+  // a file larger than the read buffer of 64 KiB is read completely
+  const std::string json(200 * 1024 + 17, 'x');
+  PcoreFile::writePcoreJson(json, path("largeTest.json"));
+  EXPECT_EQ(PcoreFile::readPcoreJson(path("largeTest.json")), json);
 }
 
 TEST_F(PcoreFileTest, PcoreNormalDataTest) {
