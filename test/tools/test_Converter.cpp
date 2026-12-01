@@ -369,6 +369,28 @@ TEST(ConverterTest, MetadataMessageIsNotRepeatedOrRecursiveTest) {
   check(MetadataPb::descriptor());
 }
 
+TEST(ConverterTest, ConvertFromJsonNumberTooLargeTest) {
+  // C++-specific: a number that does not fit into a double is valid JSON, but cannot be read; it is a value out of range
+  const Json doubleSensor = {{"valuesType", "doubleValuesContainer"}, {"values", {1.5, 2.5, 3.5}}, {"electrocardiogram", {{"channel", 2}}}};
+  const auto decompressedJson = Json{{"metadata", {{"timezoneOffsetMin", 60}}}, {"timestamps", {10, 20, 30}}, {"sensors", {ECG_SENSOR_JSON, doubleSensor}}}.dump();
+  const std::string integerWith400Digits = "1" + std::string(399, '0');
+
+  const std::vector<std::string> jsons = {
+      replaced(decompressedJson, "2.5", "1e999"),                 // a double value
+      replaced(decompressedJson, "2.5", "-1e999"),                // a negative double value
+      replaced(decompressedJson, "[1,2,3]", "[1,1e999,3]"),       // an integer value
+      replaced(decompressedJson, "[10,20,30]", "[10,20,1e999]"),  // a timestamp
+      replaced(decompressedJson, "[10,20,30]", "[10,20," + integerWith400Digits + "]"),
+      replaced(decompressedJson, "\"timezoneOffsetMin\":60", "\"timezoneOffsetMin\":1e999"),  // a metadata field
+      replaced(decompressedJson, "{", "{\"unknownField\":1e999,"),                            // an unknown field
+      replaced(compressedEcgJson(), "{", "{\"unknownField\":1e999,"),                         // the compressed form
+      "{\"a\":1e999}",
+  };
+  for (const auto& json : jsons) {
+    EXPECT_THROW((void)Converter::convertFromJson(json), WrongValueException) << json;
+  }
+}
+
 TEST(ConverterTest, ConvertFromJsonMalformedMetadataTest) {
   // metadata fields of the wrong type are rejected when reading
   const std::vector<Json> malformedMetadata = {

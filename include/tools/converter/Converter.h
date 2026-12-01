@@ -74,7 +74,8 @@ namespace PCore {
      * @return The compressed data, validated.
      * @throws InvalidDataException If the string is not valid JSON, does not have the structure of one of the two forms or
      *                              holds structurally inconsistent data.
-     * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws WrongValueException If a single value is outside of its allowed range. This includes a number that does not fit
+     *                             into a 64-bit floating-point number (e.g. 1e999), wherever it stands in the JSON (C++-specific).
      */
     [[nodiscard]] static DataPb convertFromJson(const std::string& json);
   };

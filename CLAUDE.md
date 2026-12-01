@@ -60,6 +60,7 @@ The two functions implement the numbered rule lists of `../pcore/README.md` ("Va
 
 - `UnixTimestamp` is `int64_t` (the spec demands signed 64-bit arithmetic; `NegativeUnixTimestampTest` needs negative input). `validateCompressed` therefore additionally rejects decompressed timestamps beyond `INT64_MAX` with `WrongValueException` (marked `// C++-specific`).
 - Unlike pcore_ts (limited to ±(2^53 − 1)), the full int64 range is supported, also in JSON. Consequently a 64-bit integer that does not fit into its protobuf type in **compressed** JSON is a parse error of the protobuf JSON reader (`InvalidDataException`), whereas in the **decompressed** form integers that do not fit (non-integral numbers, beyond int64, channel/wavelength outside uint32) are `WrongValueException`.
+- A JSON number that does not fit into a double (e.g. `1e999`) is valid JSON, but nlohmann/json does not read it. `convertFromJson` throws `WrongValueException` for it wherever it stands. pcore_ts reads it as `Infinity`, which gives the same exception for sensor values and timestamps, but `InvalidDataException` in a metadata field and no error in an unknown field.
 - Decompressed JSON prints doubles the nlohmann way (`3.0` where JavaScript writes `3`); both libraries read either.
 
 ## Tests

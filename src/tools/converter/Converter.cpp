@@ -390,7 +390,12 @@ DataPb Converter::convertFromJson(const std::string& json) {
     if (!isCompressedForm) {
       parsedJson = Json::parse(json);
     }
-  } catch (const Json::parse_error&) {
+  } catch (const Json::out_of_range&) {
+    // C++-specific: a number like 1e999 is valid JSON, but nlohmann/json does not read a number that does not fit into a
+    // double. So it is a value out of range wherever it stands, also in an unknown field.
+    throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, "Numbers must fit into a 64-bit floating-point number");
+  } catch (const Json::exception&) {
+    // a parse error; the base class is caught, so that no exception of nlohmann/json can leave this function
     throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The string is not valid JSON");
   }
 
