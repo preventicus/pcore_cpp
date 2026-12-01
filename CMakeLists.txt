@@ -130,18 +130,25 @@ SET(PROTOC_EXECUTABLE ${PROTOBUF_ROOT}/bin/protoc)
   Generated code
 
   pcore.pb.h/.cc and PcoreVersion.h are generated into the build directory, never into the source tree.
+  protoc writes into a directory of its own, and the files are only copied when their content has changed: protoc gives
+  its files a new time stamp on every run, and since nearly every source includes pcore.pb.h, every configure would
+  otherwise rebuild everything.
 ]]
 SET(PCORE_GENERATED_DIR ${PROJECT_BINARY_DIR}/generated/pcore)
-FILE(MAKE_DIRECTORY ${PCORE_GENERATED_DIR})
+SET(PCORE_PROTOC_OUTPUT_DIR ${PROJECT_BINARY_DIR}/generated/protoc-output)
+FILE(MAKE_DIRECTORY ${PCORE_GENERATED_DIR} ${PCORE_PROTOC_OUTPUT_DIR})
 SET(PCORE_PROTO_DIR ${pcore_SOURCE_DIR}/protobuf_definitions)
 EXECUTE_PROCESS(
-        COMMAND ${PROTOC_EXECUTABLE} --proto_path=${PCORE_PROTO_DIR} --cpp_out=${PCORE_GENERATED_DIR} ${PCORE_PROTO_DIR}/pcore.proto
+        COMMAND ${PROTOC_EXECUTABLE} --proto_path=${PCORE_PROTO_DIR} --cpp_out=${PCORE_PROTOC_OUTPUT_DIR} ${PCORE_PROTO_DIR}/pcore.proto
         RESULT_VARIABLE PROTOC_RESULT
         ERROR_VARIABLE PROTOC_ERROR
 )
 IF(NOT PROTOC_RESULT EQUAL 0)
     MESSAGE(FATAL_ERROR "protoc failed with error: ${PROTOC_ERROR}")
 ENDIF()
+FOREACH(GENERATED_FILE pcore.pb.h pcore.pb.cc)
+    FILE(COPY_FILE ${PCORE_PROTOC_OUTPUT_DIR}/${GENERATED_FILE} ${PCORE_GENERATED_DIR}/${GENERATED_FILE} ONLY_IF_DIFFERENT)
+ENDFOREACH()
 CONFIGURE_FILE(configure/PcoreVersion.h.in ${PCORE_GENERATED_DIR}/PcoreVersion.h @ONLY)
 
 #[[
