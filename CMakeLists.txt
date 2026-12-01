@@ -66,6 +66,8 @@ INCLUDE(FetchContent)
   The tag of github.com/preventicus/pcore that this library implements is named in .pcore-version.
   The proto file is compiled from that tag, and the spec test cases (unittest/**/*.json) are read from it.
 ]]
+# a changed .pcore-version makes the next build configure again
+SET_PROPERTY(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/.pcore-version)
 FILE(STRINGS ${PROJECT_SOURCE_DIR}/.pcore-version PCORE_SPEC_TAG LIMIT_COUNT 1)
 STRING(STRIP "${PCORE_SPEC_TAG}" PCORE_SPEC_TAG)
 IF(NOT PCORE_SPEC_TAG MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
@@ -101,7 +103,7 @@ EXECUTE_PROCESS(
     ERROR_VARIABLE INSTALL_PROTOBUF_ERROR
 )
 IF(NOT INSTALL_PROTOBUF_RESULT EQUAL 0)
-    MESSAGE(FATAL_ERROR "install_protobuf.sh failed with error: ${INSTALL_PROTOBUF_ERROR}")
+    MESSAGE(FATAL_ERROR "install_protobuf.sh failed (exit code ${INSTALL_PROTOBUF_RESULT}).\n--- error output:\n${INSTALL_PROTOBUF_ERROR}\n--- output:\n${INSTALL_PROTOBUF_OUTPUT}")
 ENDIF()
 
 FIND_PACKAGE(Protobuf CONFIG REQUIRED PATHS ${PROTOBUF_ROOT} NO_DEFAULT_PATH)

@@ -43,17 +43,19 @@ INCLUDE(GoogleTest)
 
 SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test/bin)
 
-# Tests of this implementation (everything except the spec test cases)
+FILE(GLOB SPEC_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/spec/*.cpp)
+
+# Tests of this implementation: every source file below test/ except the spec test sources. They are removed by name and
+# not with a pattern, since the path of the project may contain characters that have a meaning in a regular expression.
 FILE(GLOB_RECURSE UNIT_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/*.cpp)
-LIST(FILTER UNIT_TEST_SRC_FILES EXCLUDE REGEX "${PROJECT_SOURCE_DIR}/test/spec/.*")
+LIST(REMOVE_ITEM UNIT_TEST_SRC_FILES ${SPEC_TEST_SRC_FILES})
 ADD_EXECUTABLE(unitTest ${UNIT_TEST_SRC_FILES})
 TARGET_INCLUDE_DIRECTORIES(unitTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
-TARGET_LINK_LIBRARIES(unitTest gtest_main gmock pcore_extern nlohmann_json::nlohmann_json)
+TARGET_LINK_LIBRARIES(unitTest gtest_main pcore_extern nlohmann_json::nlohmann_json)
 TARGET_COMPILE_OPTIONS(unitTest PRIVATE ${PCORE_COMPILE_OPTIONS})
 GTEST_DISCOVER_TESTS(unitTest)
 
 # Language-neutral test cases of the pcore specification, read from unittest/**/*.json of the tag in .pcore-version
-FILE(GLOB SPEC_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/spec/*.cpp)
 ADD_EXECUTABLE(specTest ${SPEC_TEST_SRC_FILES})
 TARGET_INCLUDE_DIRECTORIES(specTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
 TARGET_COMPILE_DEFINITIONS(specTest PRIVATE PCORE_SPEC_UNITTEST_DIR="${pcore_SOURCE_DIR}/unittest")
