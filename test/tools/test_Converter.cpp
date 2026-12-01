@@ -40,6 +40,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <nlohmann/json.hpp>
 #include <utility>
 #include "Exceptions.h"
+#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
@@ -95,9 +96,11 @@ TEST(ConverterTest, NormalDataTest) {
 TEST(ConverterTest, DecompressedJsonFormTest) {
   // the same form as written by pcore_ts, including the order of the keys
   const auto json = Converter::convertToJson(TestData::compressedEcgData(), DataForm::Decompressed);
-  EXPECT_EQ(json,
-            "{\"metadata\":{\"timezoneOffsetMin\":0,\"pcoreVersion\":{\"major\":2,\"minor\":1,\"patch\":0}},\"timestamps\":[10,20,30],"
-            "\"sensors\":[{\"valuesType\":\"intValuesContainer\",\"values\":[1,2,3],\"electrocardiogram\":{\"channel\":1}}]}");
+  // the version of the specification comes from .pcore-version, so that this test does not have to change with it
+  const auto pcoreVersionJson = "{\"major\":" + std::to_string(PcoreVersion::major) + ",\"minor\":" + std::to_string(PcoreVersion::minor) + ",\"patch\":" + std::to_string(PcoreVersion::patch) + "}";
+  EXPECT_EQ(json, "{\"metadata\":{\"timezoneOffsetMin\":0,\"pcoreVersion\":" + pcoreVersionJson +
+                      "},\"timestamps\":[10,20,30],"
+                      "\"sensors\":[{\"valuesType\":\"intValuesContainer\",\"values\":[1,2,3],\"electrocardiogram\":{\"channel\":1}}]}");
 
   const auto normalJson = Json::parse(Converter::convertToJson(DataCompressor::compress(TestData::buildNormalData()), DataForm::Decompressed));
   EXPECT_EQ(normalJson["metadata"]["device"], (Json{{"name", "xyz"}, {"manufacturer", "ABC"}, {"id", "123"}, {"firmwareVersion", {{"major", 3}, {"minor", 2}, {"patch", 1}}}}));
@@ -267,7 +270,8 @@ TEST(ConverterTest, ConvertFromJsonMalformedJsonTest) {
       "{\"timestamps\": [1], \"sensors\": [{\"valuesType\": \"intValuesContainer\", \"values\": [1], \"electrocardiogram\": {\"channel\": \"1\"}}]}",
       "{\"timestamps\": [1], \"sensors\": [{\"valuesType\": \"intValuesContainer\", \"values\": [1], \"accelerometer\": 5}]}",
       "{\"timestamps\": [1], \"sensors\": [{\"valuesType\": \"intValuesContainer\", \"values\": [1], \"photoplethysmograph\": {\"wavelengthNm\": \"530\"}}]}",
-      "{\"timestamps\": [1], \"sensors\": [], \"metadata\": 5}",
+      // a valid sensor, so that only the metadata is wrong (without sensor, rule 1 would reject the data anyway)
+      "{\"timestamps\": [1], \"sensors\": [{\"valuesType\": \"intValuesContainer\", \"values\": [1], \"electrocardiogram\": {\"channel\": 1}}], \"metadata\": 5}",
       "{\"compressedTimestampsContainer\": 5, \"sensors\": []}",
       "{\"compressedTimestampsContainer\": {\"firstUnixTimestampMs\": 1, \"sectionsSizes\": [1], \"innerSectionsDurationsMs\": [0]}, \"sensors\": []}",
   };

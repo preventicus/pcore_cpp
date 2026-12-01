@@ -60,12 +60,30 @@ namespace SpecTest {
     std::optional<nlohmann::json> expected;
     // set if the test case has "expected_error"; holds std::nullopt for "expected_error": null
     std::optional<std::optional<std::string>> expectedError;
+    // set instead of all other fields if the spec file could not be loaded (see load)
+    std::string loadError;
+  };
+
+  /*
+   * Base class of the parametrized spec tests. A test case that stands for a spec file that could not be loaded fails here,
+   * before the test body runs.
+   */
+  class SpecTestFixture : public testing::TestWithParam<SpecTestCase> {
+   protected:
+    void SetUp() override {
+      if (!GetParam().loadError.empty()) {
+        GTEST_FAIL() << GetParam().loadError;
+      }
+    }
   };
 
   // gtest prints the parameters of failed tests with this function
   void PrintTo(const SpecTestCase& testCase, std::ostream* os);
 
   // Returns the test cases of a spec file (relative to unittest/, e.g. "compression/compressionTimestamps.json") with the given operation.
+  // It runs before main (in INSTANTIATE_TEST_SUITE_P), where an exception would end the program without any test result. If the
+  // file cannot be loaded or holds no such test case, it therefore returns a single test case "LoadError" with loadError set,
+  // which fails as a normal test with this message.
   std::vector<SpecTestCase> load(const std::string& file, const std::string& operation);
 
   // Test name for INSTANTIATE_TEST_SUITE_P: the name of the spec test case

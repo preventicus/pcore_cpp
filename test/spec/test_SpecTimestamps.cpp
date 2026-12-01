@@ -42,7 +42,7 @@ using namespace SpecTest;
 using google::protobuf::util::MessageDifferencer;
 
 // unittest/compression/compressionTimestamps.json
-class CompressTimestamps : public testing::TestWithParam<SpecTestCase> {};
+class CompressTimestamps : public SpecTestFixture {};
 
 TEST_P(CompressTimestamps, Spec) {
   const auto& testCase = GetParam();
@@ -59,7 +59,7 @@ TEST_P(CompressTimestamps, Spec) {
 INSTANTIATE_TEST_SUITE_P(Spec, CompressTimestamps, testing::ValuesIn(load("compression/compressionTimestamps.json", "compress_timestamps")), testName);
 
 // unittest/decompression/decompressionTimestamps.json
-class DecompressTimestamps : public testing::TestWithParam<SpecTestCase> {};
+class DecompressTimestamps : public SpecTestFixture {};
 
 TEST_P(DecompressTimestamps, Spec) {
   const auto& testCase = GetParam();

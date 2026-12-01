@@ -107,7 +107,22 @@ namespace SpecTest {
     *os << testCase.file << ": " << testCase.name << " (" << testCase.purpose << ")";
   }
 
+  std::vector<SpecTestCase> loadOrThrow(const std::string& file, const std::string& operation);
+
   std::vector<SpecTestCase> load(const std::string& file, const std::string& operation) {
+    try {
+      return loadOrThrow(file, operation);
+    } catch (const std::exception& exception) {
+      SpecTestCase loadErrorCase;
+      loadErrorCase.file = file;
+      loadErrorCase.name = "LoadError";
+      loadErrorCase.operation = operation;
+      loadErrorCase.loadError = "The spec test cases with operation " + operation + " cannot be loaded from " + std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + file + ": " + exception.what();
+      return {loadErrorCase};
+    }
+  }
+
+  std::vector<SpecTestCase> loadOrThrow(const std::string& file, const std::string& operation) {
     const auto content = Json::parse(PcoreFile::readPcoreJson(std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + file));
     std::vector<SpecTestCase> testCases;
     for (const auto& test : content.at("tests")) {

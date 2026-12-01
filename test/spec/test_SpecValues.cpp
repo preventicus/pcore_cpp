@@ -40,7 +40,7 @@ using namespace PCore;
 using namespace SpecTest;
 
 // unittest/compression/compressionValues.json
-class CompressIntValues : public testing::TestWithParam<SpecTestCase> {};
+class CompressIntValues : public SpecTestFixture {};
 
 TEST_P(CompressIntValues, Spec) {
   const auto& testCase = GetParam();
@@ -50,7 +50,7 @@ TEST_P(CompressIntValues, Spec) {
 
 INSTANTIATE_TEST_SUITE_P(Spec, CompressIntValues, testing::ValuesIn(load("compression/compressionValues.json", "compress_int_values")), testName);
 
-class CompressDoubleValues : public testing::TestWithParam<SpecTestCase> {};
+class CompressDoubleValues : public SpecTestFixture {};
 
 TEST_P(CompressDoubleValues, Spec) {
   const auto& testCase = GetParam();
@@ -61,7 +61,7 @@ TEST_P(CompressDoubleValues, Spec) {
 INSTANTIATE_TEST_SUITE_P(Spec, CompressDoubleValues, testing::ValuesIn(load("compression/compressionValues.json", "compress_double_values")), testName);
 
 // unittest/decompression/decompressionValues.json
-class DecompressIntValues : public testing::TestWithParam<SpecTestCase> {};
+class DecompressIntValues : public SpecTestFixture {};
 
 TEST_P(DecompressIntValues, Spec) {
   const auto& testCase = GetParam();
@@ -71,7 +71,7 @@ TEST_P(DecompressIntValues, Spec) {
 
 INSTANTIATE_TEST_SUITE_P(Spec, DecompressIntValues, testing::ValuesIn(load("decompression/decompressionValues.json", "decompress_int_values")), testName);
 
-class DecompressDoubleValues : public testing::TestWithParam<SpecTestCase> {};
+class DecompressDoubleValues : public SpecTestFixture {};
 
 TEST_P(DecompressDoubleValues, Spec) {
   const auto& testCase = GetParam();

@@ -46,7 +46,7 @@ using google::protobuf::util::MessageDifferencer;
  * same order, each with the same sensor type including all of its fields and with the expected values. A timezone offset
  * that is not listed is not compared, nor is the rest of the metadata.
  */
-class CompressData : public testing::TestWithParam<SpecTestCase> {};
+class CompressData : public SpecTestFixture {};
 
 TEST_P(CompressData, Spec) {
   const auto& testCase = GetParam();
@@ -68,7 +68,7 @@ TEST_P(CompressData, Spec) {
 INSTANTIATE_TEST_SUITE_P(Spec, CompressData, testing::ValuesIn(load("compression/compressionData.json", "compress_data")), testName);
 
 // unittest/decompression/decompressionData.json, compared as described for compressionData.json
-class DecompressData : public testing::TestWithParam<SpecTestCase> {};
+class DecompressData : public SpecTestFixture {};
 
 TEST_P(DecompressData, Spec) {
   const auto& testCase = GetParam();
@@ -89,7 +89,7 @@ TEST_P(DecompressData, Spec) {
 INSTANTIATE_TEST_SUITE_P(Spec, DecompressData, testing::ValuesIn(load("decompression/decompressionData.json", "decompress_data")), testName);
 
 // unittest/validation/dataValidation.json, operation compress_data
-class CompressDataValidation : public testing::TestWithParam<SpecTestCase> {};
+class CompressDataValidation : public SpecTestFixture {};
 
 TEST_P(CompressDataValidation, Spec) {
   const auto& testCase = GetParam();
@@ -100,7 +100,7 @@ TEST_P(CompressDataValidation, Spec) {
 INSTANTIATE_TEST_SUITE_P(Spec, CompressDataValidation, testing::ValuesIn(load("validation/dataValidation.json", "compress_data")), testName);
 
 // unittest/validation/dataValidation.json, operation decompress_data
-class DecompressDataValidation : public testing::TestWithParam<SpecTestCase> {};
+class DecompressDataValidation : public SpecTestFixture {};
 
 TEST_P(DecompressDataValidation, Spec) {
   const auto& testCase = GetParam();
