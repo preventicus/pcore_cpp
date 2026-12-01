@@ -58,7 +58,7 @@ namespace PCore {
 
     /**
      * @brief Compresses complete data into dataPb, which is cleared first. See compress(const Data&).
-     * @param dataPb The protobuf message to write into.
+     * @param dataPb The protobuf message to write into; it is cleared first.
      * @param data The decompressed data.
      * @throws InvalidDataException If the data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.

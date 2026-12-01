@@ -39,6 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
+  sensorPb->Clear();
   if (sensor.typeHolds<Photoplethysmograph>()) {
     PhotoplethysmographCompressor::compress(sensorPb->mutable_photoplethysmograph(), std::get<Photoplethysmograph>(*sensor.type));
   }

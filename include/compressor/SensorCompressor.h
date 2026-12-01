@@ -49,7 +49,7 @@ namespace PCore {
      *
      * Integer values are delta encoded (CompressIntegerValues), double values are stored unchanged.
      *
-     * @param sensorPb The protobuf message to write into.
+     * @param sensorPb The protobuf message to write into; it is cleared first.
      * @param sensor The sensor.
      */
     static void compress(SensorPb* sensorPb, const Sensor& sensor);

@@ -48,7 +48,9 @@ namespace PCore {
     /**
      * @brief Implements the algorithm DecompressTimestamps of the pcore specification.
      *
-     * The container must be valid according to Inspector::validateCompressed.
+     * The container must be valid according to Inspector::validateCompressed, which DataDecompressor::decompress checks
+     * first. Otherwise this function trusts the sections sizes: it reserves memory for as many timestamps as they claim, and
+     * it reads beyond the vectors if their lengths differ.
      *
      * @param compressedTimestampsContainerPb The compressed timestamps.
      * @return The Unix timestamps in milliseconds.
@@ -56,7 +58,8 @@ namespace PCore {
     [[nodiscard]] static UnixTimestamps decompress(const CompressedTimestampsContainerPb& compressedTimestampsContainerPb);
 
     /**
-     * @brief Decompresses the timestamps into unixTimestamps, which is cleared first. See decompress(const CompressedTimestampsContainerPb&).
+     * @brief Decompresses the timestamps into unixTimestamps, which is cleared first. See decompress(const CompressedTimestampsContainerPb&);
+     *        the container must also be valid according to Inspector::validateCompressed.
      * @param unixTimestamps The Unix timestamps to write into.
      * @param compressedTimestampsContainerPb The compressed timestamps.
      */

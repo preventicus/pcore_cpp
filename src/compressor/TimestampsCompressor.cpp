@@ -35,7 +35,19 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
+namespace {
+  /*
+   * Returns later - earlier. Calculated unsigned, so that an overflow (excluded by the validation, whose rules 3 and 4
+   * guarantee strictly increasing, non-negative timestamps) wraps around instead of being undefined behavior. For every
+   * difference that fits into int64, also a negative one, the result is the same as in signed arithmetic.
+   */
+  int64_t differenceInMs(const UnixTimestamp later, const UnixTimestamp earlier) noexcept {
+    return static_cast<int64_t>(static_cast<uint64_t>(later) - static_cast<uint64_t>(earlier));
+  }
+}  // namespace
+
 void TimestampsCompressor::compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) {
+  compressedTimestampsContainerPb->Clear();
   const auto compressedTimestamps = TimestampsCompressor::compress(unixTimestamps);
   if (compressedTimestamps.sectionsSizes.empty()) {
     return;
@@ -68,8 +80,8 @@ CompressedTimestamps TimestampsCompressor::compress(const UnixTimestamps& unixTi
     const auto sectionSize = sectionEndIdxs[k] - startIdx;
 
     compressedTimestamps.sectionsSizes.push_back(sectionSize);
-    compressedTimestamps.outerSectionsDurationsInMs.push_back(unixTimestamps[startIdx] - unixTimestamps[previousStartIdx]);
-    compressedTimestamps.innerSectionsDurationsInMs.push_back(sectionSize > 1 ? unixTimestamps[startIdx + 1] - unixTimestamps[startIdx] : 0);
+    compressedTimestamps.outerSectionsDurationsInMs.push_back(differenceInMs(unixTimestamps[startIdx], unixTimestamps[previousStartIdx]));
+    compressedTimestamps.innerSectionsDurationsInMs.push_back(sectionSize > 1 ? differenceInMs(unixTimestamps[startIdx + 1], unixTimestamps[startIdx]) : 0);
     previousStartIdx = startIdx;
   }
 
@@ -85,7 +97,7 @@ SectionIdxs TimestampsCompressor::findSectionIdxs(const UnixTimestamps& unixTime
   bool isNewSection = true;
   sectionIdxs.push_back(0);
   for (size_t i = 1; i < unixTimestamps.size(); i++) {
-    const int64_t timeDurationInMs = unixTimestamps[i] - unixTimestamps[i - 1];
+    const int64_t timeDurationInMs = differenceInMs(unixTimestamps[i], unixTimestamps[i - 1]);
     if (isNewSection) {
       referenceTimeDurationInMs = timeDurationInMs;
       isNewSection = false;

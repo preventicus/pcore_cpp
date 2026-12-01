@@ -37,6 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void DeviceCompressor::compress(DevicePb* devicePb, const Device& device) {
+  devicePb->Clear();
   devicePb->set_name(device.name);
   devicePb->set_manufacturer(device.manufacturer);
   devicePb->set_id(device.id);

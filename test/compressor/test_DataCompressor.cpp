@@ -39,7 +39,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
+#include "compressor/DeviceCompressor.h"
+#include "compressor/MetadataCompressor.h"
 #include "compressor/SensorCompressor.h"
+#include "compressor/TimestampsCompressor.h"
 #include "decompressor/DataDecompressor.h"
 #include "helpers/TestData.h"
 
@@ -161,4 +164,48 @@ TEST(DataCompressorTest, AllocatingFunctionsAreNotNoexceptTest) {
   static_assert(!noexcept(SensorCompressor::compressIntValues(std::declval<const IntValues&>())));
   static_assert(!noexcept(SensorCompressor::compressDoubleValues(std::declval<const DoubleValues&>())));
   static_assert(!noexcept(DataCompressor::compress(std::declval<const Data&>())));
+}
+
+/*
+ * The lower-level compressors expect valid data, but they are public and must neither have undefined behavior nor keep
+ * content of an earlier call (D5 of the review of 2026-11-30).
+ */
+
+TEST(LowLevelCompressorTest, TimestampsWithExtremeValuesTest) {
+  // not valid (the differences do not fit into int64), but calculated without undefined behavior; the sanitizer job checks it
+  constexpr auto min = std::numeric_limits<int64_t>::min();
+  constexpr auto max = std::numeric_limits<int64_t>::max();
+  EXPECT_EQ(TimestampsCompressor::findSectionIdxs({min, max}), SectionIdxs{0});
+  EXPECT_EQ(TimestampsCompressor::compress({min, 0, max}).sectionsSizes, (std::vector<uint64_t>{2, 1}));
+  // negative differences, which valid timestamps never have, come out as in signed arithmetic
+  EXPECT_EQ(TimestampsCompressor::compress({30, 20, 10}).innerSectionsDurationsInMs, (std::vector<int64_t>{-10}));
+}
+
+TEST(LowLevelCompressorTest, CompressorsClearTheirTargetTest) {
+  CompressedTimestampsContainerPb containerPb;
+  TimestampsCompressor::compress(&containerPb, {1000, 1010, 1020});
+  TimestampsCompressor::compress(&containerPb, {1000, 1010});
+  EXPECT_EQ(containerPb.sections_sizes_size(), 1);
+  EXPECT_EQ(containerPb.sections_sizes(0), 2u);
+
+  SensorPb sensorPb;
+  SensorCompressor::compress(&sensorPb, SensorBuilder().withIntValues({1, 2, 3}).withElectrocardiogramChannel(1).build());
+  SensorCompressor::compress(&sensorPb, SensorBuilder().withDoubleValues({1.5}).withPhotoplethysmographWavelength(530).build());
+  EXPECT_FALSE(sensorPb.has_electrocardiogram());
+  EXPECT_FALSE(sensorPb.has_int_values_container());
+  EXPECT_EQ(sensorPb.double_values_container().values_size(), 1);
+  EXPECT_EQ(sensorPb.photoplethysmograph().wavelength_nm(), 530u);
+
+  MetadataPb metadataPb;
+  MetadataCompressor::compress(&metadataPb, MetadataBuilder().withTimezoneOffset(60).withDeviceName("xyz").withDeviceFirmwareVersion(1, 2, 3).build());
+  MetadataCompressor::compress(&metadataPb, std::nullopt);
+  EXPECT_EQ(metadataPb.timezone_offset_min(), 0);
+  EXPECT_FALSE(metadataPb.has_device());
+  TestData::expectCurrentPcoreVersion(metadataPb.pcore_version());
+
+  DevicePb devicePb;
+  DeviceCompressor::compress(&devicePb, Device{"xyz", "ABC", "123", Version{1, 2, 3}});
+  DeviceCompressor::compress(&devicePb, Device{"uvw", "", "", std::nullopt});
+  EXPECT_EQ(devicePb.name(), "uvw");
+  EXPECT_FALSE(devicePb.has_firmware_version());
 }

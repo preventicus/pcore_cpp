@@ -46,7 +46,7 @@ namespace PCore {
    public:
     /**
      * @brief Writes a photoplethysmograph (light and channel) into photoplethysmographPb.
-     * @param photoplethysmographPb The protobuf message to write into.
+     * @param photoplethysmographPb The protobuf message to write into; it is cleared first.
      * @param photoplethysmograph The photoplethysmograph.
      */
     static void compress(PhotoplethysmographPb* photoplethysmographPb, const Photoplethysmograph& photoplethysmograph) noexcept;

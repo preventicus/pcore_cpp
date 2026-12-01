@@ -46,7 +46,7 @@ namespace PCore {
    public:
     /**
      * @brief Writes an electrocardiogram (channel) into electrocardiogramPb.
-     * @param electrocardiogramPb The protobuf message to write into.
+     * @param electrocardiogramPb The protobuf message to write into; it is cleared first.
      * @param electrocardiogram The electrocardiogram.
      */
     static void compress(ElectrocardiogramPb* electrocardiogramPb, const Electrocardiogram& electrocardiogram) noexcept;

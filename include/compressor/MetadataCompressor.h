@@ -52,7 +52,7 @@ namespace PCore {
      * even if no metadata is given. The device is only written if it is set.
      * The timezone offset is not validated here but by Inspector::validateDecompressed.
      *
-     * @param metadataPb The protobuf message to write into.
+     * @param metadataPb The protobuf message to write into; it is cleared first.
      * @param metadata The optional metadata.
      */
     static void compress(MetadataPb* metadataPb, const std::optional<Metadata>& metadata);

@@ -36,6 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void VersionCompressor::compress(VersionPb* versionPb, const Version& version) noexcept {
+  versionPb->Clear();
   versionPb->set_major(version.major);
   versionPb->set_minor(version.minor);
   versionPb->set_patch(version.patch);

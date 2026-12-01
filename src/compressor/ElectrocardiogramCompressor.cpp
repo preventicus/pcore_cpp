@@ -36,5 +36,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void ElectrocardiogramCompressor::compress(ElectrocardiogramPb* electrocardiogramPb, const Electrocardiogram& electrocardiogram) noexcept {
+  electrocardiogramPb->Clear();
   electrocardiogramPb->set_channel(electrocardiogram.channel);
 }

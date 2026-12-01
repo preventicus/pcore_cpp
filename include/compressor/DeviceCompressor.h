@@ -46,7 +46,7 @@ namespace PCore {
    public:
     /**
      * @brief Writes a device into devicePb. The firmware version is only written if it is set.
-     * @param devicePb The protobuf message to write into.
+     * @param devicePb The protobuf message to write into; it is cleared first.
      * @param device The device.
      */
     static void compress(DevicePb* devicePb, const Device& device);

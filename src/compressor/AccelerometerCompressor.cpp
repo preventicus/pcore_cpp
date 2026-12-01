@@ -36,6 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 void AccelerometerCompressor::compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer) noexcept {
+  accelerometerPb->Clear();
   accelerometerPb->set_type(accelerometer.type);
   accelerometerPb->set_channel(accelerometer.channel);
 }

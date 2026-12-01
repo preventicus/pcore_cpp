@@ -52,7 +52,7 @@ namespace PCore {
      * The timestamps must be valid according to Inspector::validateDecompressed (strictly increasing, not negative,
      * durations that fit into uint32).
      *
-     * @param compressedTimestampsContainerPb The protobuf message to write into.
+     * @param compressedTimestampsContainerPb The protobuf message to write into; it is cleared first.
      * @param unixTimestamps The strictly increasing Unix timestamps in milliseconds.
      */
     static void compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps);

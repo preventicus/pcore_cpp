@@ -46,7 +46,7 @@ namespace PCore {
    public:
     /**
      * @brief Writes a version into versionPb.
-     * @param versionPb The protobuf message to write into.
+     * @param versionPb The protobuf message to write into; it is cleared first.
      * @param version The version.
      */
     static void compress(VersionPb* versionPb, const Version& version) noexcept;

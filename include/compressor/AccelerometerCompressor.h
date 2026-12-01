@@ -46,7 +46,7 @@ namespace PCore {
    public:
     /**
      * @brief Writes an accelerometer (type and channel) into accelerometerPb.
-     * @param accelerometerPb The protobuf message to write into.
+     * @param accelerometerPb The protobuf message to write into; it is cleared first.
      * @param accelerometer The accelerometer.
      */
     static void compress(AccelerometerPb* accelerometerPb, const Accelerometer& accelerometer) noexcept;
