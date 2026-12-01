@@ -61,6 +61,8 @@ namespace PCore {
    * Writing replaces a file as a whole: the content is written into a new file next to it ("<path>.tmp-<number>"), which
    * then takes the place of the old file. If writing fails, e.g. because the disk is full, the old file is left as it was.
    * The directory must therefore be writable, an existing file keeps its permissions, and a symbolic link is followed.
+   * A new file can only be read and written by its owner (0600), since it holds health data; to share it with other users,
+   * change its permissions after writing, they are kept when it is written again.
    */
   class PcoreFile {
    public:

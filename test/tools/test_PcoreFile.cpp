@@ -227,13 +227,27 @@ TEST_F(PcoreFileTest, PcoreFailedWriteKeepsOldFileTest) {
   EXPECT_EQ(filesStartingWith("failedWriteTest.json"), std::vector<std::string>{"failedWriteTest.json"});
 }
 
+TEST_F(PcoreFileTest, PcoreNewFileOnlyForOwnerTest) {
+  // a new file holds health data, so only its owner may read and write it, also if the umask would allow more
+  const auto ownerOnly = fs::perms::owner_read | fs::perms::owner_write;
+  const auto originalUmask = umask(0);
+  PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("newFileTest.pcore"));
+  PcoreFile::writePcoreJson("{}", path("newFileTest.json"));
+  umask(originalUmask);
+
+  EXPECT_EQ(fs::status(path("newFileTest.pcore")).permissions(), ownerOnly);
+  EXPECT_EQ(fs::status(path("newFileTest.json")).permissions(), ownerOnly);
+}
+
 TEST_F(PcoreFileTest, PcoreOverwriteKeepsPermissionsTest) {
+  // permissions that were given to a file on purpose, here read access for everybody, are kept when it is written again
+  const auto ownerWriteAllRead = fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read;
   PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("permissionsTest.pcore"));
-  fs::permissions(path("permissionsTest.pcore"), fs::perms::owner_read | fs::perms::owner_write);
+  fs::permissions(path("permissionsTest.pcore"), ownerWriteAllRead);
 
   PcoreFile::writePcoreBinary(DataCompressor::compress(TestData::buildNormalData()), path("permissionsTest.pcore"));
 
-  EXPECT_EQ(fs::status(path("permissionsTest.pcore")).permissions(), fs::perms::owner_read | fs::perms::owner_write);
+  EXPECT_EQ(fs::status(path("permissionsTest.pcore")).permissions(), ownerWriteAllRead);
 }
 
 TEST_F(PcoreFileTest, PcoreWriteThroughSymbolicLinkTest) {

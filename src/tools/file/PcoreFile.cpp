@@ -116,8 +116,9 @@ namespace {
     std::random_device randomDevice;
     for (int attempt = 0; attempt < 100; attempt++) {
       temporaryPath = targetPath.string() + ".tmp-" + std::to_string(randomDevice());
-      // O_EXCL: never open an existing file, so that nothing else is overwritten; the mode is restricted by the umask as usual
-      const int descriptor = ::open(temporaryPath.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+      // O_EXCL: never open an existing file, so that nothing else is overwritten. Mode 0600: only the owner may read and
+      // write the file, since it holds health data (further restricted by the umask as usual).
+      const int descriptor = ::open(temporaryPath.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
       if (descriptor >= 0 || errno != EEXIST) {
         return descriptor;
       }
@@ -150,7 +151,7 @@ namespace {
    * directory is atomic, so the file at path is always either the complete old or the complete new one: a full disk or a
    * terminated process leaves the old file intact (at most a stale temporary file "<path>.tmp-<number>" remains when the
    * process is terminated). If path is a symbolic link, the file it points to is replaced, as when writing into it.
-   * An existing file keeps its permissions; a new one gets the usual ones (0666 restricted by the umask).
+   * An existing file keeps its permissions; a new one can only be read and written by its owner (0600).
    */
   void writeFile(const std::string& functionName, const std::string& content, const std::string& path) {
     std::error_code errorCode;
