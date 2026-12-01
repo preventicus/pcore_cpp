@@ -32,6 +32,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "tools/converter/Converter.h"
+#include <google/protobuf/descriptor.h>
 #include <google/protobuf/util/json_util.h>
 #include <algorithm>
 #include <limits>
@@ -236,6 +237,40 @@ namespace {
     return google::protobuf::util::JsonStringToMessage(json, messagePb, options);
   }
 
+  /*
+   * Returns a copy of a JSON object that only holds the members that are fields of the given protobuf message (under their
+   * JSON name or their name in the proto file), with the objects of sub-messages reduced in the same way.
+   *
+   * The copy is never nested deeper than the message itself, however deeply the JSON is nested. Writing it as text, which
+   * is done recursively, is therefore safe for JSON of any origin; writing the original could exhaust the stack.
+   * Everything left out would be ignored by the protobuf JSON reader anyway (unknown fields). An object or array at a
+   * place where the message has none is replaced by an empty one, so that the reader still reports the wrong type.
+   * The message must not hold repeated fields or itself as sub-message, which is the case for the metadata.
+   */
+  Json reducedToMessageFields(const Json& object, const google::protobuf::Descriptor& descriptor) {
+    Json reduced = Json::object();
+    for (int i = 0; i < descriptor.field_count(); i++) {
+      const auto* field = descriptor.field(i);
+      for (const auto* name : {&field->json_name(), &field->name()}) {
+        const auto member = object.find(*name);
+        if (member == object.end()) {
+          continue;
+        }
+        if (member->is_object() && field->message_type() != nullptr) {
+          reduced[*name] = reducedToMessageFields(*member, *field->message_type());
+        } else if (member->is_object()) {
+          reduced[*name] = Json::object();
+        } else if (member->is_array()) {
+          reduced[*name] = Json::array();
+        } else {
+          reduced[*name] = *member;
+        }
+      }
+    }
+    return reduced;
+  }
+
+  // The metadata of decompressed JSON has the structure of the protobuf JSON format, so it is read by the protobuf JSON reader.
   std::optional<Metadata> parseMetadata(const Json& json) {
     if (!json.contains("metadata")) {
       return std::nullopt;
@@ -244,7 +279,7 @@ namespace {
       throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata must be an object");
     }
     MetadataPb metadataPb;
-    const auto status = parseProtobufJson(json["metadata"].dump(), &metadataPb);
+    const auto status = parseProtobufJson(reducedToMessageFields(json["metadata"], *MetadataPb::descriptor()).dump(), &metadataPb);
     if (!status.ok()) {
       throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata is malformed (" + status.ToString() + ")");
     }

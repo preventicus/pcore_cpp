@@ -31,9 +31,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+#include <google/protobuf/descriptor.h>
 #include <google/protobuf/util/json_util.h>
 #include <google/protobuf/util/message_differencer.h>
 #include <gtest/gtest.h>
+#include <algorithm>
+#include <functional>
 #include <nlohmann/json.hpp>
 #include "Exceptions.h"
 #include "builder/DataBuilder.h"
@@ -310,6 +313,60 @@ TEST(ConverterTest, ConvertFromJsonEmptyMetadataTest) {
     EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 0);
     EXPECT_FALSE(dataPb.metadata().has_device());
   }
+}
+
+TEST(ConverterTest, ConvertFromDecompressedJsonMetadataFormsOfProtobufJsonTest) {
+  // the metadata is read as protobuf JSON: names of the proto file, integers as strings and null for a default value
+  const Json metadata = {{"timezone_offset_min", "60"},
+                         {"pcoreVersion", nullptr},
+                         {"device", {{"name", "xyz"}, {"firmware_version", {{"major", "3"}, {"minor", 2}}}, {"unknownField", {{"a", 1}}}}},
+                         {"unknownField", {1, 2, 3}}};
+  const Json json = {{"metadata", metadata}, {"timestamps", {10, 20, 30}}, {"sensors", {ECG_SENSOR_JSON}}};
+
+  const auto dataPb = Converter::convertFromJson(json.dump());
+
+  EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 60);
+  EXPECT_EQ(dataPb.metadata().device().name(), "xyz");
+  EXPECT_EQ(dataPb.metadata().device().firmware_version().major(), 3u);
+  EXPECT_EQ(dataPb.metadata().device().firmware_version().minor(), 2u);
+  EXPECT_EQ(dataPb.metadata().device().firmware_version().patch(), 0u);
+}
+
+TEST(ConverterTest, ConvertFromDecompressedJsonDeeplyNestedTest) {
+  // JSON that is nested far deeper than any pcore data must be rejected or ignored like other JSON, without exhausting the stack
+  const int depth = 200000;
+  const std::string nested = std::string(depth, '[') + std::string(depth, ']');
+  const std::string rest = "\"timestamps\":[10,20,30],\"sensors\":[" + ECG_SENSOR_JSON.dump() + "]}";
+
+  // in unknown fields it is ignored, as every unknown field
+  for (const auto& metadata : {"{\"timezoneOffsetMin\":60,\"unknownField\":" + nested + "}", "{\"timezoneOffsetMin\":60,\"device\":{\"unknownField\":{\"a\":" + nested + "}}}"}) {
+    const auto dataPb = Converter::convertFromJson("{\"metadata\":" + metadata + "," + rest);
+    EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 60);
+  }
+  EXPECT_EQ(Inspector::getLastUnixTimestamp(Converter::convertFromJson("{\"unknownField\":" + nested + "," + rest)), 30);
+
+  // in a metadata field it is a value of the wrong type
+  for (const auto& metadata : {"{\"timezoneOffsetMin\":" + nested + "}", "{\"device\":" + nested + "}", "{\"device\":{\"firmwareVersion\":{\"major\":" + nested + "}}}"}) {
+    EXPECT_THROW((void)Converter::convertFromJson("{\"metadata\":" + metadata + "," + rest), InvalidDataException);
+  }
+}
+
+TEST(ConverterTest, MetadataMessageIsNotRepeatedOrRecursiveTest) {
+  // Reading the metadata of decompressed JSON relies on this shape of the message (see reducedToMessageFields in Converter.cpp).
+  // If a new version of the specification changes it, that function has to learn the new shape.
+  std::vector<const google::protobuf::Descriptor*> path;
+  const std::function<void(const google::protobuf::Descriptor*)> check = [&](const google::protobuf::Descriptor* descriptor) {
+    ASSERT_EQ(std::count(path.begin(), path.end(), descriptor), 0) << descriptor->full_name() << " holds itself";
+    path.push_back(descriptor);
+    for (int i = 0; i < descriptor->field_count(); i++) {
+      EXPECT_FALSE(descriptor->field(i)->is_repeated()) << descriptor->field(i)->full_name();
+      if (descriptor->field(i)->message_type() != nullptr) {
+        check(descriptor->field(i)->message_type());
+      }
+    }
+    path.pop_back();
+  };
+  check(MetadataPb::descriptor());
 }
 
 TEST(ConverterTest, ConvertFromJsonMalformedMetadataTest) {
