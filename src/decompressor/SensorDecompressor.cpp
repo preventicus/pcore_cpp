@@ -71,7 +71,7 @@ SensorType SensorDecompressor::decompressType(const SensorPb& sensorPb) noexcept
   return std::nullopt;
 }
 
-IntValues SensorDecompressor::decompressIntValues(const IntValues& compressedValues) noexcept {
+IntValues SensorDecompressor::decompressIntValues(const IntValues& compressedValues) {
   IntValues values;
   values.reserve(compressedValues.size());
   // DecompressIntegerValues: cumulative sum of the differences, starting from zero.

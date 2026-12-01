@@ -63,7 +63,7 @@ namespace PCore {
      * @param values The integer values.
      * @return The differences.
      */
-    [[nodiscard]] static IntValues compressIntValues(const IntValues& values) noexcept;
+    [[nodiscard]] static IntValues compressIntValues(const IntValues& values);
 
     /**
      * @brief Implements the algorithm CompressDoubleValues of the pcore specification: the values are stored unchanged.

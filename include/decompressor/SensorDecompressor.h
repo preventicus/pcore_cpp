@@ -66,7 +66,7 @@ namespace PCore {
      * @param compressedValues The differences.
      * @return The integer values.
      */
-    [[nodiscard]] static IntValues decompressIntValues(const IntValues& compressedValues) noexcept;
+    [[nodiscard]] static IntValues decompressIntValues(const IntValues& compressedValues);
 
     /**
      * @brief Implements the algorithm DecompressDoubleValues of the pcore specification: the values are returned unchanged.

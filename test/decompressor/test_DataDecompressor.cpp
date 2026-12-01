@@ -33,11 +33,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <gtest/gtest.h>
 #include <limits>
+#include <utility>
 #include "Exceptions.h"
 #include "PcoreVersion.h"
 #include "builder/MetadataBuilder.h"
 #include "compressor/MetadataCompressor.h"
 #include "decompressor/DataDecompressor.h"
+#include "decompressor/SensorDecompressor.h"
 #include "helpers/TestData.h"
 
 using namespace PCore;
@@ -128,4 +130,12 @@ TEST(DataDecompressorTest, OutputParameterIsOverwrittenTest) {
   EXPECT_EQ(data.timestamps, (UnixTimestamps{5}));
   ASSERT_EQ(data.sensors.size(), 1u);
   EXPECT_EQ(std::get<IntValues>(*data.sensors[0].values), (IntValues{7}));
+}
+
+TEST(DataDecompressorTest, AllocatingFunctionsAreNotNoexceptTest) {
+  // C++-specific: a function that allocates memory must be able to throw std::bad_alloc; from a noexcept function it would
+  // terminate the process instead
+  static_assert(!noexcept(SensorDecompressor::decompressIntValues(std::declval<const IntValues&>())));
+  static_assert(!noexcept(SensorDecompressor::decompressDoubleValues(std::declval<const DoubleValues&>())));
+  static_assert(!noexcept(DataDecompressor::decompress(std::declval<const DataPb&>())));
 }

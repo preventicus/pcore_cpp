@@ -33,11 +33,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <gtest/gtest.h>
 #include <limits>
+#include <utility>
 #include "Exceptions.h"
 #include "builder/DataBuilder.h"
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
+#include "compressor/SensorCompressor.h"
 #include "decompressor/DataDecompressor.h"
 #include "helpers/TestData.h"
 
@@ -151,4 +153,12 @@ TEST(DataCompressorTest, Int64LimitsTest) {
 TEST(DataCompressorTest, RoundTripTest) {
   const auto data = TestData::buildNormalData();
   EXPECT_TRUE(DataDecompressor::decompress(DataCompressor::compress(data)) == data);
+}
+
+TEST(DataCompressorTest, AllocatingFunctionsAreNotNoexceptTest) {
+  // C++-specific: a function that allocates memory must be able to throw std::bad_alloc; from a noexcept function it would
+  // terminate the process instead
+  static_assert(!noexcept(SensorCompressor::compressIntValues(std::declval<const IntValues&>())));
+  static_assert(!noexcept(SensorCompressor::compressDoubleValues(std::declval<const DoubleValues&>())));
+  static_assert(!noexcept(DataCompressor::compress(std::declval<const Data&>())));
 }

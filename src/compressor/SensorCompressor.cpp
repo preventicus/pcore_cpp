@@ -59,7 +59,7 @@ void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
   }
 }
 
-IntValues SensorCompressor::compressIntValues(const IntValues& values) noexcept {
+IntValues SensorCompressor::compressIntValues(const IntValues& values) {
   IntValues compressedValues;
   if (values.empty()) {
     return compressedValues;
