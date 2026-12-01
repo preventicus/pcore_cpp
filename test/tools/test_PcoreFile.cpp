@@ -32,7 +32,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <gtest/gtest.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
 #include <unistd.h>
+#include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -68,6 +71,22 @@ class PcoreFileTest : public testing::Test {
   static void writeRaw(const std::string& name, const std::string& raw) {
     std::ofstream stream(path(name), std::ios::binary);
     stream << raw;
+  }
+
+  static std::string readRaw(const std::string& name) {
+    std::ifstream stream(path(name), std::ios::binary);
+    return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+  }
+
+  // the names of the files in the test directory that start with prefix
+  static std::vector<std::string> filesStartingWith(const std::string& prefix) {
+    std::vector<std::string> names;
+    for (const auto& entry : fs::directory_iterator(directory)) {
+      if (entry.path().filename().string().rfind(prefix, 0) == 0) {
+        names.push_back(entry.path().filename().string());
+      }
+    }
+    return names;
   }
 
   static inline fs::path directory;
@@ -155,6 +174,75 @@ TEST_F(PcoreFileTest, PcoreInvalidUtf8IsNotWrittenTest) {
 
   EXPECT_THROW(PcoreFile::writePcoreBinary(dataPb, path("invalidUtf8Test.pcore")), WrongValueException);
   EXPECT_FALSE(fs::exists(path("invalidUtf8Test.pcore")));
+}
+
+TEST_F(PcoreFileTest, PcoreOverwriteTest) {
+  // an existing file is replaced as a whole, and no temporary file remains
+  PcoreFile::writePcoreBinary(DataCompressor::compress(TestData::buildNormalData()), path("overwriteTest.pcore"));
+  PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("overwriteTest.pcore"));
+
+  EXPECT_EQ(readRaw("overwriteTest.pcore"), TestData::compressedEcgData().SerializeAsString());
+  EXPECT_EQ(filesStartingWith("overwriteTest.pcore"), std::vector<std::string>{"overwriteTest.pcore"});
+}
+
+TEST_F(PcoreFileTest, PcoreFailedWriteKeepsOldFileTest) {
+  // Writing fails in the middle of the file, as on a full disk: the old file must stay intact. The limit of the file size
+  // of this process makes every write beyond 100 bytes fail with EFBIG; the signal that comes with it is ignored.
+  const auto oldContent = TestData::compressedEcgData().SerializeAsString();
+  PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("failedWriteTest.pcore"));
+  PcoreFile::writePcoreJson("{\"old\": true}", path("failedWriteTest.json"));
+  const auto newDataPb = DataCompressor::compress(TestData::buildNormalData());
+  const std::string newJson(1000, ' ');
+  ASSERT_LT(oldContent.size(), 100u);
+  ASSERT_GT(newDataPb.SerializeAsString().size(), 100u);
+
+  rlimit originalLimit{};
+  ASSERT_EQ(getrlimit(RLIMIT_FSIZE, &originalLimit), 0);
+  const auto originalHandler = std::signal(SIGXFSZ, SIG_IGN);
+  rlimit limit = originalLimit;
+  limit.rlim_cur = 100;
+  ASSERT_EQ(setrlimit(RLIMIT_FSIZE, &limit), 0);
+  bool binaryFailed = false;
+  bool jsonFailed = false;
+  try {
+    PcoreFile::writePcoreBinary(newDataPb, path("failedWriteTest.pcore"));
+  } catch (const std::system_error&) {
+    binaryFailed = true;
+  }
+  try {
+    PcoreFile::writePcoreJson(newJson, path("failedWriteTest.json"));
+  } catch (const std::system_error&) {
+    jsonFailed = true;
+  }
+  setrlimit(RLIMIT_FSIZE, &originalLimit);
+  std::signal(SIGXFSZ, originalHandler);
+
+  EXPECT_TRUE(binaryFailed);
+  EXPECT_TRUE(jsonFailed);
+  EXPECT_EQ(readRaw("failedWriteTest.pcore"), oldContent);
+  EXPECT_EQ(readRaw("failedWriteTest.json"), "{\"old\": true}");
+  EXPECT_EQ(filesStartingWith("failedWriteTest.pcore"), std::vector<std::string>{"failedWriteTest.pcore"});
+  EXPECT_EQ(filesStartingWith("failedWriteTest.json"), std::vector<std::string>{"failedWriteTest.json"});
+}
+
+TEST_F(PcoreFileTest, PcoreOverwriteKeepsPermissionsTest) {
+  PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("permissionsTest.pcore"));
+  fs::permissions(path("permissionsTest.pcore"), fs::perms::owner_read | fs::perms::owner_write);
+
+  PcoreFile::writePcoreBinary(DataCompressor::compress(TestData::buildNormalData()), path("permissionsTest.pcore"));
+
+  EXPECT_EQ(fs::status(path("permissionsTest.pcore")).permissions(), fs::perms::owner_read | fs::perms::owner_write);
+}
+
+TEST_F(PcoreFileTest, PcoreWriteThroughSymbolicLinkTest) {
+  // as when writing into a symbolic link, the file it points to is replaced and the link stays
+  PcoreFile::writePcoreBinary(DataCompressor::compress(TestData::buildNormalData()), path("linkTargetTest.pcore"));
+  fs::create_symlink(path("linkTargetTest.pcore"), path("linkTest.pcore"));
+
+  PcoreFile::writePcoreBinary(TestData::compressedEcgData(), path("linkTest.pcore"));
+
+  EXPECT_TRUE(fs::is_symlink(path("linkTest.pcore")));
+  EXPECT_EQ(readRaw("linkTargetTest.pcore"), TestData::compressedEcgData().SerializeAsString());
 }
 
 TEST_F(PcoreFileTest, PcoreMissingFileTest) {

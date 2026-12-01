@@ -60,6 +60,9 @@ const auto dataPb = PcoreFile::readPcoreBinary("rejected.pcore", {false});
 
 Errors of the file system (e.g. a missing file) are thrown as `std::system_error`.
 
+Writing replaces a file as a whole: the content goes into a new file next to it, which then takes the place of the old one.
+If writing fails, e.g. because the disk is full, the old file stays as it was. The directory must be writable.
+
 ### 64-bit integers
 
 Unix timestamps (`UnixTimestamp`, milliseconds) and integer sensor values are signed 64-bit integers. The full range is

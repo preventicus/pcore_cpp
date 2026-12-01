@@ -57,6 +57,10 @@ namespace PCore {
   /**
    * @class PcoreFile
    * @brief Reads and writes pcore data as binary *.pcore files and as JSON files.
+   *
+   * Writing replaces a file as a whole: the content is written into a new file next to it ("<path>.tmp-<number>"), which
+   * then takes the place of the old file. If writing fails, e.g. because the disk is full, the old file is left as it was.
+   * The directory must therefore be writable, an existing file keeps its permissions, and a symbolic link is followed.
    */
   class PcoreFile {
    public:

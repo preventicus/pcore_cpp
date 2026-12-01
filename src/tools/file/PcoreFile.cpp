@@ -32,9 +32,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "tools/file/PcoreFile.h"
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <cerrno>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <random>
 #include <system_error>
 #include "Exceptions.h"
 #include "tools/inspector/Inspector.h"
@@ -60,16 +65,85 @@ namespace {
     return content;
   }
 
-  void writeFile(const std::string& functionName, const std::string& content, const std::string& path) {
-    errno = 0;
-    std::ofstream stream(path, std::ios::binary | std::ios::trunc);
-    if (!stream) {
-      throwFileError(functionName, path);
+  [[noreturn]] void throwFileError(const std::string& functionName, const std::string& path, const int error) {
+    throw std::system_error(error, std::generic_category(), functionName + ": " + path);
+  }
+
+  // Creates a new file with a random name next to targetPath, opened for writing. Returns its descriptor and sets temporaryPath.
+  int createTemporaryFile(const std::filesystem::path& targetPath, std::string& temporaryPath) {
+    std::random_device randomDevice;
+    for (int attempt = 0; attempt < 100; attempt++) {
+      temporaryPath = targetPath.string() + ".tmp-" + std::to_string(randomDevice());
+      // O_EXCL: never open an existing file, so that nothing else is overwritten; the mode is restricted by the umask as usual
+      const int descriptor = ::open(temporaryPath.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+      if (descriptor >= 0 || errno != EEXIST) {
+        return descriptor;
+      }
     }
-    stream.write(content.data(), static_cast<std::streamsize>(content.size()));
-    stream.close();
-    if (!stream) {
-      throwFileError(functionName, path);
+    errno = EEXIST;
+    return -1;
+  }
+
+  bool writeAll(const int descriptor, const std::string& content) {
+    const char* data = content.data();
+    size_t remaining = content.size();
+    while (remaining > 0) {
+      const ssize_t written = ::write(descriptor, data, remaining);
+      if (written < 0) {
+        if (errno == EINTR) {
+          continue;
+        }
+        return false;
+      }
+      data += written;
+      remaining -= static_cast<size_t>(written);
+    }
+    return true;
+  }
+
+  /*
+   * Replaces the file at path with content, or creates it.
+   *
+   * The content is written into a new file next to it, which then replaces the old file by renaming. Renaming within a
+   * directory is atomic, so the file at path is always either the complete old or the complete new one: a full disk or a
+   * terminated process leaves the old file intact (at most a stale temporary file "<path>.tmp-<number>" remains when the
+   * process is terminated). If path is a symbolic link, the file it points to is replaced, as when writing into it.
+   * An existing file keeps its permissions; a new one gets the usual ones (0666 restricted by the umask).
+   */
+  void writeFile(const std::string& functionName, const std::string& content, const std::string& path) {
+    std::error_code errorCode;
+    const auto targetPath = std::filesystem::weakly_canonical(path, errorCode);  // resolves symbolic links
+    if (errorCode) {
+      throwFileError(functionName, path, errorCode.value());
+    }
+
+    std::string temporaryPath;
+    const int descriptor = createTemporaryFile(targetPath, temporaryPath);
+    if (descriptor < 0) {
+      throwFileError(functionName, path, errno);
+    }
+    const auto fail = [&](const int error) {
+      ::close(descriptor);
+      ::unlink(temporaryPath.c_str());
+      throwFileError(functionName, path, error);
+    };
+
+    struct stat targetStatus {};
+    if (::stat(targetPath.c_str(), &targetStatus) == 0 && ::fchmod(descriptor, targetStatus.st_mode & 07777) != 0) {
+      fail(errno);
+    }
+    if (!writeAll(descriptor, content) || ::fsync(descriptor) != 0) {
+      fail(errno);
+    }
+    if (::close(descriptor) != 0) {
+      const int error = errno;
+      ::unlink(temporaryPath.c_str());
+      throwFileError(functionName, path, error);
+    }
+    if (::rename(temporaryPath.c_str(), targetPath.c_str()) != 0) {
+      const int error = errno;
+      ::unlink(temporaryPath.c_str());
+      throwFileError(functionName, path, error);
     }
   }
 }  // namespace
