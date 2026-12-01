@@ -390,9 +390,9 @@ TEST_F(PcoreFileTest, PcoreNormalDataTest) {
   EXPECT_EQ(dataReadPb.SerializeAsString(), dataWritePb.SerializeAsString());
   ASSERT_EQ(dataReadPb.sensors_size(), 4);
   EXPECT_EQ(dataReadPb.sensors(0).electrocardiogram().channel(), 1u);
-  EXPECT_EQ(dataReadPb.sensors(1).photoplethysmograph().color(), Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE);
+  EXPECT_EQ(dataReadPb.sensors(1).photoplethysmograph().color(), PhotoplethysmographPb::COLOR_BLUE);
   EXPECT_EQ(dataReadPb.sensors(2).photoplethysmograph().wavelength_nm(), 700u);
-  EXPECT_EQ(dataReadPb.sensors(3).accelerometer().type(), AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Z_COORDINATE);
+  EXPECT_EQ(dataReadPb.sensors(3).accelerometer().type(), AccelerometerPb::TYPE_Z_COORDINATE);
   EXPECT_TRUE(DataDecompressor::decompress(dataReadPb) == TestData::buildNormalData());
 }
 

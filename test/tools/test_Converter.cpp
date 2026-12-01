@@ -58,7 +58,7 @@ using Json = nlohmann::json;
  */
 namespace {
   DataPb compressedPpgData() {
-    const auto sensor = SensorBuilder().withIntValues({1, 2, 3}).withPhotoplethysmographColor(Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE).build();
+    const auto sensor = SensorBuilder().withIntValues({1, 2, 3}).withPhotoplethysmographColor(PhotoplethysmographPb::COLOR_BLUE).build();
     return DataCompressor::compress(DataBuilder().withSensor(sensor).withTimestamps({10, 20, 30}).build());
   }
 
@@ -159,7 +159,7 @@ TEST(ConverterTest, ConvertFromCompressedJsonOfOtherImplementationTest) {
   EXPECT_EQ(dataPb.compressed_timestamps_container().first_unix_timestamp_ms(), 10u);
   EXPECT_EQ(dataPb.compressed_timestamps_container().sections_sizes(0), 3u);
   EXPECT_EQ(dataPb.sensors(0).int_values_container().values_size(), 3);
-  EXPECT_EQ(dataPb.sensors(0).photoplethysmograph().color(), Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE);
+  EXPECT_EQ(dataPb.sensors(0).photoplethysmograph().color(), PhotoplethysmographPb::COLOR_BLUE);
   EXPECT_EQ(dataPb.sensors(0).photoplethysmograph().channel(), 4u);
 }
 

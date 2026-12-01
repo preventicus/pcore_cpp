@@ -38,31 +38,31 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
   /**
-   * @typedef Major
+   * @typedef VersionMajor
    * @brief The major number of a version.
    */
-  using Major = uint32_t;
+  using VersionMajor = uint32_t;
 
   /**
-   * @typedef Minor
+   * @typedef VersionMinor
    * @brief The minor number of a version.
    */
-  using Minor = uint32_t;
+  using VersionMinor = uint32_t;
 
   /**
-   * @typedef Patch
+   * @typedef VersionPatch
    * @brief The patch number of a version.
    */
-  using Patch = uint32_t;
+  using VersionPatch = uint32_t;
 
   /**
    * @struct Version
    * @brief A version with major, minor and patch number, e.g. of the pcore specification or of a device firmware.
    */
   struct Version {
-    Major major = 0;
-    Minor minor = 0;
-    Patch patch = 0;
+    VersionMajor major = 0;
+    VersionMinor minor = 0;
+    VersionPatch patch = 0;
 
     bool operator==(const Version& other) const noexcept { return major == other.major && minor == other.minor && patch == other.patch; }
     bool operator!=(const Version& other) const noexcept { return !(*this == other); }

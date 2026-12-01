@@ -44,13 +44,10 @@ Data buildExampleData() {
 
   Sensors sensors;
   sensors.push_back(SensorBuilder().withPhotoplethysmographWavelength(400).withIntValues({1, 2, 3, 4, 5, 6, 7, 8, 9, -1, -2, -3, -4, -5, -6, -7, -8, -9}).build());
-  sensors.push_back(SensorBuilder().withPhotoplethysmographColor(Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED).withIntValues({9, 8, 7, 6, 5, 4, 3, 2, 1, 9, 1, 8, 2, 7, 3, 6, 4, 5}).build());
+  sensors.push_back(SensorBuilder().withPhotoplethysmographColor(PhotoplethysmographPb::COLOR_RED).withIntValues({9, 8, 7, 6, 5, 4, 3, 2, 1, 9, 1, 8, 2, 7, 3, 6, 4, 5}).build());
+  sensors.push_back(SensorBuilder().withAccelerometerType(AccelerometerPb::TYPE_X_COORDINATE).withIntValues({0, 0, 0, 0, 10, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 0, -90, 0}).build());
   sensors.push_back(
-      SensorBuilder().withAccelerometerType(AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE).withIntValues({0, 0, 0, 0, 10, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 0, -90, 0}).build());
-  sensors.push_back(SensorBuilder()
-                        .withAccelerometerType(AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_EUCLIDEAN_DIFFERENCES_NORM)
-                        .withDoubleValues({1.2, 2.4, 3, 4.0, 5.6, 6.7, 7.8, 8.9, 9.0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
-                        .build());
+      SensorBuilder().withAccelerometerType(AccelerometerPb::TYPE_EUCLIDEAN_DIFFERENCES_NORM).withDoubleValues({1.2, 2.4, 3, 4.0, 5.6, 6.7, 7.8, 8.9, 9.0, 0, 0, 0, 0, 0, 0, 0, 0, 0}).build());
 
   return DataBuilder().withTimestamps({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90}).withMetadata(metadata).withSensors(sensors).build();
 }

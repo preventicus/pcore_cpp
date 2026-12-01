@@ -52,12 +52,12 @@ TEST(SensorBuilderTest, LastValuesAndTypeWinTest) {
   const auto sensor = SensorBuilder()
                           .withIntValues({1})
                           .withDoubleValues({0.5})
-                          .withPhotoplethysmographColor(Color::Data_Sensor_Photoplethysmograph_Color_COLOR_GREEN, 3)
-                          .withAccelerometerType(AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE, 2)
+                          .withPhotoplethysmographColor(PhotoplethysmographPb::COLOR_GREEN, 3)
+                          .withAccelerometerType(AccelerometerPb::TYPE_X_COORDINATE, 2)
                           .build();
   EXPECT_TRUE(sensor.valuesHolds<DoubleValues>());
   ASSERT_TRUE(sensor.typeHolds<Accelerometer>());
-  EXPECT_EQ(std::get<Accelerometer>(*sensor.type), (Accelerometer{AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_X_COORDINATE, 2}));
+  EXPECT_EQ(std::get<Accelerometer>(*sensor.type), (Accelerometer{AccelerometerPb::TYPE_X_COORDINATE, 2}));
 }
 
 TEST(MetadataBuilderTest, WithoutDeviceTest) {

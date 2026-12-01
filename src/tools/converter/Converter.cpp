@@ -386,7 +386,7 @@ namespace {
     if (json.contains("accelerometer")) {
       const auto& accelerometerJson = json["accelerometer"];
       const auto type = accelerometerJson.contains("type") ? enumFromJson<AccelerometerType>(accelerometerJson["type"], ACCELEROMETER_TYPE_PREFIX, AccelerometerPb::Type_Parse, "Accelerometer type")
-                                                           : AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
+                                                           : AccelerometerPb::TYPE_UNSPECIFIED;
       sensor.type = Accelerometer{type, readChannel(accelerometerJson)};
     } else if (json.contains("electrocardiogram")) {
       sensor.type = Electrocardiogram{readChannel(json["electrocardiogram"])};

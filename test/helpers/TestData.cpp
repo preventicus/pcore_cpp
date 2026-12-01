@@ -45,9 +45,9 @@ namespace TestData {
   Data buildNormalData() {
     const auto metadata = MetadataBuilder().withTimezoneOffset(400).withDeviceFirmwareVersion(3, 2, 1).withDeviceManufacturer("ABC").withDeviceName("xyz").withDeviceId("123").build();
     const auto sensorEcg = SensorBuilder().withIntValues({1, 2, 3}).withElectrocardiogramChannel(1).build();
-    const auto sensorPpgBlue = SensorBuilder().withIntValues({1, 2, 3}).withPhotoplethysmographColor(Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE, 1).build();
+    const auto sensorPpgBlue = SensorBuilder().withIntValues({1, 2, 3}).withPhotoplethysmographColor(PhotoplethysmographPb::COLOR_BLUE, 1).build();
     const auto sensorPpg700 = SensorBuilder().withDoubleValues({1.0, 2.0, 3.0}).withPhotoplethysmographWavelength(700).build();
-    const auto sensorAcc = SensorBuilder().withIntValues({1, 2, 3}).withAccelerometerType(AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Z_COORDINATE, 2).build();
+    const auto sensorAcc = SensorBuilder().withIntValues({1, 2, 3}).withAccelerometerType(AccelerometerPb::TYPE_Z_COORDINATE, 2).build();
     return DataBuilder().withMetadata(metadata).withSensor(sensorEcg).withSensor(sensorPpgBlue).withSensor(sensorPpg700).withSensor(sensorAcc).withTimestamps({10, 20, 30}).build();
   }
 

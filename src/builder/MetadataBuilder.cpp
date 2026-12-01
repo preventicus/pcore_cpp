@@ -41,25 +41,25 @@ MetadataBuilder& MetadataBuilder::withTimezoneOffset(const TimezoneOffset offset
   return *this;
 }
 
-MetadataBuilder& MetadataBuilder::withDeviceName(const Name& name) {
+MetadataBuilder& MetadataBuilder::withDeviceName(const DeviceName& name) {
   hasDevice = true;
   device.name = name;
   return *this;
 }
 
-MetadataBuilder& MetadataBuilder::withDeviceId(const Id& id) {
+MetadataBuilder& MetadataBuilder::withDeviceId(const DeviceId& id) {
   hasDevice = true;
   device.id = id;
   return *this;
 }
 
-MetadataBuilder& MetadataBuilder::withDeviceManufacturer(const Manufacturer& manufacturer) {
+MetadataBuilder& MetadataBuilder::withDeviceManufacturer(const DeviceManufacturer& manufacturer) {
   hasDevice = true;
   device.manufacturer = manufacturer;
   return *this;
 }
 
-MetadataBuilder& MetadataBuilder::withDeviceFirmwareVersion(const Major major, const Minor minor, const Patch patch) {
+MetadataBuilder& MetadataBuilder::withDeviceFirmwareVersion(const VersionMajor major, const VersionMinor minor, const VersionPatch patch) {
   hasDevice = true;
   deviceFirmwareVersion = Version{major, minor, patch};
   return *this;

@@ -40,22 +40,22 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 namespace PCore {
   /**
-   * @typedef Name
+   * @typedef DeviceName
    * @brief The (marketing) name of a device.
    */
-  using Name = std::string;
+  using DeviceName = std::string;
 
   /**
-   * @typedef Manufacturer
+   * @typedef DeviceManufacturer
    * @brief The manufacturer of a device.
    */
-  using Manufacturer = std::string;
+  using DeviceManufacturer = std::string;
 
   /**
-   * @typedef Id
+   * @typedef DeviceId
    * @brief The id of a device.
    */
-  using Id = std::string;
+  using DeviceId = std::string;
 
   /**
    * @struct Device
@@ -67,9 +67,9 @@ namespace PCore {
    * - firmwareVersion: The firmware version of the device, if known.
    */
   struct Device {
-    Name name;
-    Manufacturer manufacturer;
-    Id id;
+    DeviceName name;
+    DeviceManufacturer manufacturer;
+    DeviceId id;
     std::optional<Version> firmwareVersion = std::nullopt;
 
     bool operator==(const Device& other) const { return name == other.name && manufacturer == other.manufacturer && id == other.id && firmwareVersion == other.firmwareVersion; }

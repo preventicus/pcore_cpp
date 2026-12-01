@@ -52,7 +52,7 @@ namespace PCore {
    * - channel: Distinguishes several accelerometers of the same type (e.g. different devices or body positions).
    */
   struct Accelerometer {
-    AccelerometerType type = AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
+    AccelerometerType type = AccelerometerPb::TYPE_UNSPECIFIED;
     Channel channel = 0;
 
     bool operator==(const Accelerometer& other) const noexcept { return type == other.type && channel == other.channel; }

@@ -197,8 +197,7 @@ void Inspector::checkSensorTypeValues(const SensorType& type) {
     const auto& photoplethysmograph = std::get<Photoplethysmograph>(*type);
     if (photoplethysmograph.lightHolds<Color>()) {
       const auto color = std::get<Color>(*photoplethysmograph.light);
-      if (color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED && color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_GREEN &&
-          color != Color::Data_Sensor_Photoplethysmograph_Color_COLOR_BLUE) {
+      if (color != PhotoplethysmographPb::COLOR_RED && color != PhotoplethysmographPb::COLOR_GREEN && color != PhotoplethysmographPb::COLOR_BLUE) {
         throw WrongValueException("Inspector::checkSensorTypeValues", "Photoplethysmograph color must be RED, GREEN or BLUE");
       }
     }
@@ -209,7 +208,7 @@ void Inspector::checkSensorTypeValues(const SensorType& type) {
       }
     }
   }
-  if (holds<Accelerometer>(type) && std::get<Accelerometer>(*type).type == AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED) {
+  if (holds<Accelerometer>(type) && std::get<Accelerometer>(*type).type == AccelerometerPb::TYPE_UNSPECIFIED) {
     throw WrongValueException("Inspector::checkSensorTypeValues", "Accelerometer type must not be UNSPECIFIED");
   }
   if (holds<Electrocardiogram>(type) && std::get<Electrocardiogram>(*type).channel > MAX_ELECTROCARDIOGRAM_CHANNEL) {

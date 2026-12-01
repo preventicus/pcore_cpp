@@ -55,21 +55,21 @@ namespace PCore {
      * @param name The name.
      * @return The builder for chaining.
      */
-    MetadataBuilder& withDeviceName(const Name& name);
+    MetadataBuilder& withDeviceName(const DeviceName& name);
 
     /**
      * @brief Sets the id of the device.
      * @param id The id.
      * @return The builder for chaining.
      */
-    MetadataBuilder& withDeviceId(const Id& id);
+    MetadataBuilder& withDeviceId(const DeviceId& id);
 
     /**
      * @brief Sets the manufacturer of the device.
      * @param manufacturer The manufacturer.
      * @return The builder for chaining.
      */
-    MetadataBuilder& withDeviceManufacturer(const Manufacturer& manufacturer);
+    MetadataBuilder& withDeviceManufacturer(const DeviceManufacturer& manufacturer);
 
     /**
      * @brief Sets the firmware version of the device.
@@ -78,7 +78,7 @@ namespace PCore {
      * @param patch Patch version number.
      * @return The builder for chaining.
      */
-    MetadataBuilder& withDeviceFirmwareVersion(Major major, Minor minor, Patch patch);
+    MetadataBuilder& withDeviceFirmwareVersion(VersionMajor major, VersionMinor minor, VersionPatch patch);
 
     /**
      * @brief Returns the built metadata. If a device property was given, the device holds a firmware version (default 0.0.0).

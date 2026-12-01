@@ -148,16 +148,14 @@ TEST(InspectorTest, GetSensorTypesWithEmptyTest) {
 TEST(InspectorTest, GetSensorTypesWithSensorsTest) {
   const auto dataPb = dataPbWithSensors({
       SensorBuilder().withElectrocardiogramChannel(1).build(),
-      SensorBuilder().withAccelerometerType(AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Y_COORDINATE).build(),
+      SensorBuilder().withAccelerometerType(AccelerometerPb::TYPE_Y_COORDINATE).build(),
       SensorBuilder().withElectrocardiogramChannel(2).build(),
-      SensorBuilder().withPhotoplethysmographColor(Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED).build(),
+      SensorBuilder().withPhotoplethysmographColor(PhotoplethysmographPb::COLOR_RED).build(),
       SensorBuilder().withIntValues({1}).build(),
   });
 
   const std::vector<SensorType> expected = {
-      Electrocardiogram{1}, Accelerometer{AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_Y_COORDINATE, 0},
-      Electrocardiogram{2}, Photoplethysmograph{Color::Data_Sensor_Photoplethysmograph_Color_COLOR_RED, 0},
-      std::nullopt,
+      Electrocardiogram{1}, Accelerometer{AccelerometerPb::TYPE_Y_COORDINATE, 0}, Electrocardiogram{2}, Photoplethysmograph{PhotoplethysmographPb::COLOR_RED, 0}, std::nullopt,
   };
   EXPECT_TRUE(Inspector::getSensorTypes(dataPb) == expected);
 }
