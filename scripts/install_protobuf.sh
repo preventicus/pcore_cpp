@@ -29,24 +29,66 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# $1 protobuf source directory
+# Builds protobuf from its sources and installs it. Nothing is done if exactly this version is already installed.
+#
+# $1 protobuf source directory (the submodule external/google-protobuf)
 # $2 protobuf install directory
 # $3 protobuf build directory
+# $4 build type, e.g. Release (optional)
+#
+# The environment variable CMAKE_EXECUTABLE names the cmake to use (optional, default: cmake).
+# The install and the build directory are owned by this script: they are removed before protobuf is built again.
 
-set +x
+# -e: stop at the first failing command, -u: an unset variable is an error, pipefail: a pipeline fails if one of its commands fails
+set -euo pipefail
 
-FILE=$2/include/google/protobuf/map.h
-if test -f "$FILE"; then
-    echo "$FILE exists."
-    exit
+if [ "$#" -lt 3 ] || [ -z "$1" ] || [ -z "$2" ] || [ -z "$3" ]; then
+    echo "usage: $0 <protobuf source directory> <install directory> <build directory> [build type]" >&2
+    exit 2
 fi
 
-cd $1
-mkdir -p $3
-cd $3
-$CMAKE_EXECUTABLE -DCMAKE_CXX_STANDARD=17 -Dprotobuf_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=$2 $1
-make -j8
-make install
+SOURCE_DIR=${1%/}
+INSTALL_DIR=${2%/}
+BUILD_DIR=${3%/}
+BUILD_TYPE=${4:-}
+CMAKE=${CMAKE_EXECUTABLE:-cmake}
 
-cp $1/src/google/protobuf/port_def.inc $2/include/google/protobuf
-cp $1/src/google/protobuf/port_undef.inc $2/include/google/protobuf
+if [ ! -f "$SOURCE_DIR/CMakeLists.txt" ]; then
+    echo "No protobuf sources in $SOURCE_DIR. Run: git submodule update --init --recursive" >&2
+    exit 1
+fi
+
+# The stamp names what is installed: the commit of the protobuf sources and the build type. It is written as the very last
+# step, so an interrupted build leaves no stamp, and a submodule update or another build type makes it differ. In both
+# cases protobuf is built again instead of silently keeping an old or incomplete installation.
+SOURCE_COMMIT=unknown
+# --show-prefix is empty only at the top of a repository, i.e. if the sources are a git checkout of their own (the submodule)
+if [ "$(git -C "$SOURCE_DIR" rev-parse --show-prefix 2>/dev/null || echo not-a-repository)" = "" ]; then
+    SOURCE_COMMIT=$(git -C "$SOURCE_DIR" rev-parse HEAD)
+fi
+STAMP="protobuf commit: $SOURCE_COMMIT, build type: ${BUILD_TYPE:-none}"
+STAMP_FILE="$INSTALL_DIR/.install_protobuf_stamp"
+
+if [ -f "$STAMP_FILE" ] && [ "$(cat "$STAMP_FILE")" = "$STAMP" ]; then
+    echo "protobuf is already installed in $INSTALL_DIR ($STAMP)"
+    exit 0
+fi
+
+rm -rf "$INSTALL_DIR" "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+cd "$BUILD_DIR"
+
+CMAKE_ARGUMENTS=(-DCMAKE_CXX_STANDARD=17 -Dprotobuf_BUILD_TESTS=OFF "-DCMAKE_INSTALL_PREFIX=$INSTALL_DIR")
+if [ -n "$BUILD_TYPE" ]; then
+    CMAKE_ARGUMENTS+=("-DCMAKE_BUILD_TYPE=$BUILD_TYPE")
+fi
+"$CMAKE" "${CMAKE_ARGUMENTS[@]}" "$SOURCE_DIR"
+"$CMAKE" --build . --parallel "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 8)"
+"$CMAKE" --install .
+
+# these two files are included by the generated code but are not installed by protobuf
+cp "$SOURCE_DIR/src/google/protobuf/port_def.inc" "$INSTALL_DIR/include/google/protobuf"
+cp "$SOURCE_DIR/src/google/protobuf/port_undef.inc" "$INSTALL_DIR/include/google/protobuf"
+
+echo "$STAMP" > "$STAMP_FILE"
+echo "protobuf is installed in $INSTALL_DIR ($STAMP)"

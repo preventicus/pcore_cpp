@@ -30,6 +30,9 @@
 FROM ubuntu:22.04
 WORKDIR /workspace
 RUN apt-get -y update \
-    && apt-get -y install git tar cmake autoconf automake libtool curl make g++ unzip clang-format doxygen graphviz \
+    && apt-get -y install git tar autoconf automake libtool curl make g++ unzip clang-format doxygen graphviz python3-pip \
     && rm -rf /var/lib/apt/lists/*
+# The project needs CMake 3.24 or newer (see CMAKE_MINIMUM_REQUIRED in CMakeLists.txt), Ubuntu 22.04 only ships 3.22.
+# The image holds exactly the minimum version, so that the CI notices when the project starts to need a newer one.
+RUN pip3 install --no-cache-dir "cmake==3.24.*"
 

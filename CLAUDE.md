@@ -27,7 +27,9 @@ cmake -S . -B build && cmake --build build -j 8
 ./build/bin/pcore_file_example      # also pcore_inspector_example, pcore_converter_example (write into the cwd)
 ```
 
-Configuring needs network access (github.com) for FetchContent: the spec tag, googletest 1.12.1 and nlohmann/json 3.11.3. Protobuf **3.21.9** comes from the submodule `external/google-protobuf` (`git submodule update --init --recursive`) and is built once at configure time into `build/google/protobuf` by `scripts/install_protobuf.sh` (skipped when already installed). Generated code (`pcore.pb.h/.cc`, `PcoreVersion.h`) goes to `build/generated/pcore/` — never into the source tree, never hand-edited.
+Building needs CMake ≥ 3.24 (`CMAKE_MINIMUM_REQUIRED` in `CMakeLists.txt`). The CI image is built from `docker/` and holds exactly that version; its tag in `docker/deploy.env` and in `.gitlab-ci.yml` must be the same, and after changing `docker/Dockerfile` the image has to be built and pushed (`cd docker && make build push`) before the CI can use it.
+
+Configuring needs network access (github.com) for FetchContent: the spec tag, googletest 1.12.1 and nlohmann/json 3.11.3. Protobuf **3.21.9** comes from the submodule `external/google-protobuf` (`git submodule update --init --recursive`) and is built once at configure time into `build/google/protobuf` by `scripts/install_protobuf.sh` (skipped when exactly this submodule commit and build type are already installed; the script records them in `build/google/protobuf/.install_protobuf_stamp` and builds protobuf again when they change or when an earlier build was interrupted). Generated code (`pcore.pb.h/.cc`, `PcoreVersion.h`) goes to `build/generated/pcore/` — never into the source tree, never hand-edited.
 
 macOS note: the protobuf build caches the SDK path (e.g. `libz.tbd` of a specific `MacOSX15.x.sdk`). After an Xcode update, delete `build/CMakeCache.txt` (or `build/` completely) if linking fails with a missing `…/MacOSX<old>.sdk/usr/lib/libz.tbd`. Inside Claude Code's sandbox `xcrun` prints harmless cache warnings.
 

@@ -99,7 +99,7 @@ For more examples see `examples/` (`pcore_file_example`, `pcore_inspector_exampl
 
 ## Build and test
 
-Requirements: CMake ≥ 3.14, a C++17 compiler, git and network access to github.com when configuring.
+Requirements: CMake ≥ 3.24, a C++17 compiler, git and network access to github.com when configuring.
 
 ```bash
 git submodule update --init --recursive

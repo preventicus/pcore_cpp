@@ -30,7 +30,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.14)
+# 3.24 is needed for FetchContent: since that version the files of a downloaded archive get the time of their extraction
+# (policy CMP0135), so that a changed archive is rebuilt reliably.
+CMAKE_MINIMUM_REQUIRED(VERSION 3.24)
 
 # Version of this library (not of the pcore specification, see .pcore-version).
 # The values can be overwritten on the command line.
@@ -75,13 +77,14 @@ FETCHCONTENT_MAKEAVAILABLE(pcore)
   Protobuf
 
   Built from the submodule external/google-protobuf into the build directory when configuring.
+  The script builds it again when the commit of the submodule or the build type has changed.
 ]]
 SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
 SET(PROTOBUF_ROOT_BUILD ${PROJECT_BINARY_DIR}/google/protobuf_build)
 SET(ENV{CMAKE_EXECUTABLE} ${CMAKE_COMMAND})
 EXECUTE_PROCESS(
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
-    COMMAND ./install_protobuf.sh ${PROJECT_SOURCE_DIR}/external/google-protobuf/ ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD}
+    COMMAND ./install_protobuf.sh ${PROJECT_SOURCE_DIR}/external/google-protobuf ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD} "${CMAKE_BUILD_TYPE}"
     RESULT_VARIABLE INSTALL_PROTOBUF_RESULT
     OUTPUT_VARIABLE INSTALL_PROTOBUF_OUTPUT
     ERROR_VARIABLE INSTALL_PROTOBUF_ERROR
@@ -119,7 +122,6 @@ FETCHCONTENT_DECLARE(
         nlohmann_json
         URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
         URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FETCHCONTENT_MAKEAVAILABLE(nlohmann_json)
 
