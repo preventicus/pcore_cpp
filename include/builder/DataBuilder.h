@@ -34,6 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_DATABUILDER_H
 #define PCORE_CPP_DATABUILDER_H
 
+#include <utility>
 #include "models/Data.h"
 
 namespace PCore {
@@ -48,34 +49,48 @@ namespace PCore {
      * @param metadata The metadata.
      * @return The builder for chaining.
      */
-    DataBuilder& withMetadata(const Metadata& metadata);
+    DataBuilder& withMetadata(Metadata metadata) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    DataBuilder&& withMetadata(Metadata metadata) && { return std::move(withMetadata(std::move(metadata))); }
 
     /**
      * @brief Sets the timestamps.
      * @param timestamps The strictly increasing Unix timestamps in milliseconds.
      * @return The builder for chaining.
      */
-    DataBuilder& withTimestamps(const UnixTimestamps& timestamps);
+    DataBuilder& withTimestamps(UnixTimestamps timestamps) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    DataBuilder&& withTimestamps(UnixTimestamps timestamps) && { return std::move(withTimestamps(std::move(timestamps))); }
 
     /**
      * @brief Replaces the sensors.
      * @param sensors The sensors.
      * @return The builder for chaining.
      */
-    DataBuilder& withSensors(const Sensors& sensors);
+    DataBuilder& withSensors(Sensors sensors) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    DataBuilder&& withSensors(Sensors sensors) && { return std::move(withSensors(std::move(sensors))); }
 
     /**
      * @brief Adds a sensor.
      * @param sensor The sensor.
      * @return The builder for chaining.
      */
-    DataBuilder& withSensor(const Sensor& sensor);
+    DataBuilder& withSensor(Sensor sensor) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    DataBuilder&& withSensor(Sensor sensor) && { return std::move(withSensor(std::move(sensor))); }
 
     /**
      * @brief Returns the built data. It is a copy, so later changes to the builder do not affect it.
      * @return The data.
      */
-    [[nodiscard]] Data build() const;
+    [[nodiscard]] Data build() const&;
+
+    /**
+     * @brief Returns the built data of a temporary builder, e.g. DataBuilder().….build(): it is moved out instead of copied.
+     * @return The data.
+     */
+    [[nodiscard]] Data build() &&;
 
    private:
     Data data;

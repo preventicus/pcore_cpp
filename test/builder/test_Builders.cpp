@@ -106,3 +106,25 @@ TEST(DataBuilderTest, BuildReturnsCopyTest) {
   EXPECT_EQ(first.timestamps, (UnixTimestamps{1}));
   EXPECT_FALSE(first.metadata.has_value());
 }
+
+TEST(DataBuilderTest, BuildTwiceAndOnTemporaryTest) {
+  // A builder that is kept can build several times, each result a copy. A temporary builder, as in the usual chain, moves
+  // its values into the result instead of copying them; the result is the same.
+  const IntValues values = {5, 7, 9};
+  const UnixTimestamps timestamps = {1000, 1010, 1020};
+  SensorBuilder sensorBuilder;
+  sensorBuilder.withIntValues(values).withElectrocardiogramChannel(1);
+  const auto firstSensor = sensorBuilder.build();
+  const auto secondSensor = sensorBuilder.build();
+  EXPECT_EQ(firstSensor, secondSensor);
+  EXPECT_EQ(SensorBuilder().withIntValues(values).withElectrocardiogramChannel(1).build(), firstSensor);
+
+  DataBuilder dataBuilder;
+  dataBuilder.withTimestamps(timestamps).withSensor(firstSensor);
+  const auto data = DataBuilder().withTimestamps(timestamps).withSensor(SensorBuilder().withIntValues(values).withElectrocardiogramChannel(1).build()).build();
+  EXPECT_EQ(dataBuilder.build(), data);
+  EXPECT_EQ(dataBuilder.build(), data);
+  // the inputs are unchanged
+  EXPECT_EQ(values, (IntValues{5, 7, 9}));
+  EXPECT_EQ(timestamps, (UnixTimestamps{1000, 1010, 1020}));
+}

@@ -32,39 +32,44 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "builder/SensorBuilder.h"
+#include <utility>
 
 using namespace PCore;
 
-SensorBuilder& SensorBuilder::withIntValues(const IntValues& values) {
-  sensor.values = values;
+SensorBuilder& SensorBuilder::withIntValues(IntValues values) & {
+  sensor.values = std::move(values);
   return *this;
 }
 
-SensorBuilder& SensorBuilder::withDoubleValues(const DoubleValues& values) {
-  sensor.values = values;
+SensorBuilder& SensorBuilder::withDoubleValues(DoubleValues values) & {
+  sensor.values = std::move(values);
   return *this;
 }
 
-SensorBuilder& SensorBuilder::withPhotoplethysmographColor(const Color color, const Channel channel) {
+SensorBuilder& SensorBuilder::withPhotoplethysmographColor(const Color color, const Channel channel) & {
   sensor.type = Photoplethysmograph{color, channel};
   return *this;
 }
 
-SensorBuilder& SensorBuilder::withPhotoplethysmographWavelength(const Wavelength wavelengthNm, const Channel channel) {
+SensorBuilder& SensorBuilder::withPhotoplethysmographWavelength(const Wavelength wavelengthNm, const Channel channel) & {
   sensor.type = Photoplethysmograph{wavelengthNm, channel};
   return *this;
 }
 
-SensorBuilder& SensorBuilder::withAccelerometerType(const AccelerometerType type, const Channel channel) {
+SensorBuilder& SensorBuilder::withAccelerometerType(const AccelerometerType type, const Channel channel) & {
   sensor.type = Accelerometer{type, channel};
   return *this;
 }
 
-SensorBuilder& SensorBuilder::withElectrocardiogramChannel(const Channel channel) {
+SensorBuilder& SensorBuilder::withElectrocardiogramChannel(const Channel channel) & {
   sensor.type = Electrocardiogram{channel};
   return *this;
 }
 
-Sensor SensorBuilder::build() const {
+Sensor SensorBuilder::build() const& {
   return sensor;
+}
+
+Sensor SensorBuilder::build() && {
+  return std::move(sensor);
 }

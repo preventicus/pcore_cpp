@@ -32,29 +32,34 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include "builder/DataBuilder.h"
+#include <utility>
 
 using namespace PCore;
 
-DataBuilder& DataBuilder::withMetadata(const Metadata& metadata) {
-  data.metadata = metadata;
+DataBuilder& DataBuilder::withMetadata(Metadata metadata) & {
+  data.metadata = std::move(metadata);
   return *this;
 }
 
-DataBuilder& DataBuilder::withTimestamps(const UnixTimestamps& timestamps) {
-  data.timestamps = timestamps;
+DataBuilder& DataBuilder::withTimestamps(UnixTimestamps timestamps) & {
+  data.timestamps = std::move(timestamps);
   return *this;
 }
 
-DataBuilder& DataBuilder::withSensors(const Sensors& sensors) {
-  data.sensors = sensors;
+DataBuilder& DataBuilder::withSensors(Sensors sensors) & {
+  data.sensors = std::move(sensors);
   return *this;
 }
 
-DataBuilder& DataBuilder::withSensor(const Sensor& sensor) {
-  data.sensors.push_back(sensor);
+DataBuilder& DataBuilder::withSensor(Sensor sensor) & {
+  data.sensors.push_back(std::move(sensor));
   return *this;
 }
 
-Data DataBuilder::build() const {
+Data DataBuilder::build() const& {
   return data;
+}
+
+Data DataBuilder::build() && {
+  return std::move(data);
 }

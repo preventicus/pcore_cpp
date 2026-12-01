@@ -34,6 +34,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_SENSORBUILDER_H
 #define PCORE_CPP_SENSORBUILDER_H
 
+#include <utility>
 #include "models/Sensor.h"
 
 namespace PCore {
@@ -48,14 +49,18 @@ namespace PCore {
      * @param values The integer values.
      * @return The builder for chaining.
      */
-    SensorBuilder& withIntValues(const IntValues& values);
+    SensorBuilder& withIntValues(IntValues values) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withIntValues(IntValues values) && { return std::move(withIntValues(std::move(values))); }
 
     /**
      * @brief Sets double values.
      * @param values The double values.
      * @return The builder for chaining.
      */
-    SensorBuilder& withDoubleValues(const DoubleValues& values);
+    SensorBuilder& withDoubleValues(DoubleValues values) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withDoubleValues(DoubleValues values) && { return std::move(withDoubleValues(std::move(values))); }
 
     /**
      * @brief Sets the sensor type to a camera-based photoplethysmograph with a color.
@@ -63,7 +68,9 @@ namespace PCore {
      * @param channel Distinguishes several photoplethysmographs with the same light (default 0).
      * @return The builder for chaining.
      */
-    SensorBuilder& withPhotoplethysmographColor(Color color, Channel channel = 0);
+    SensorBuilder& withPhotoplethysmographColor(Color color, Channel channel = 0) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withPhotoplethysmographColor(Color color, Channel channel = 0) && { return std::move(withPhotoplethysmographColor(color, channel)); }
 
     /**
      * @brief Sets the sensor type to an LED-based photoplethysmograph with a wavelength.
@@ -71,7 +78,9 @@ namespace PCore {
      * @param channel Distinguishes several photoplethysmographs with the same light (default 0).
      * @return The builder for chaining.
      */
-    SensorBuilder& withPhotoplethysmographWavelength(Wavelength wavelengthNm, Channel channel = 0);
+    SensorBuilder& withPhotoplethysmographWavelength(Wavelength wavelengthNm, Channel channel = 0) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withPhotoplethysmographWavelength(Wavelength wavelengthNm, Channel channel = 0) && { return std::move(withPhotoplethysmographWavelength(wavelengthNm, channel)); }
 
     /**
      * @brief Sets the sensor type to an accelerometer.
@@ -79,20 +88,30 @@ namespace PCore {
      * @param channel Distinguishes several accelerometers of the same type (default 0).
      * @return The builder for chaining.
      */
-    SensorBuilder& withAccelerometerType(AccelerometerType type, Channel channel = 0);
+    SensorBuilder& withAccelerometerType(AccelerometerType type, Channel channel = 0) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withAccelerometerType(AccelerometerType type, Channel channel = 0) && { return std::move(withAccelerometerType(type, channel)); }
 
     /**
      * @brief Sets the sensor type to an electrocardiogram.
      * @param channel The ECG channel (lead).
      * @return The builder for chaining.
      */
-    SensorBuilder& withElectrocardiogramChannel(Channel channel);
+    SensorBuilder& withElectrocardiogramChannel(Channel channel) &;
+    /** @brief The same for a temporary builder, so that build() can move the result out (see build() &&). @return The builder as temporary. */
+    SensorBuilder&& withElectrocardiogramChannel(Channel channel) && { return std::move(withElectrocardiogramChannel(channel)); }
 
     /**
      * @brief Returns the built sensor. It is a copy, so later changes to the builder do not affect it.
      * @return The sensor.
      */
-    [[nodiscard]] Sensor build() const;
+    [[nodiscard]] Sensor build() const&;
+
+    /**
+     * @brief Returns the built sensor of a temporary builder, e.g. SensorBuilder().….build(): it is moved out instead of copied.
+     * @return The sensor.
+     */
+    [[nodiscard]] Sensor build() &&;
 
    private:
     Sensor sensor;
