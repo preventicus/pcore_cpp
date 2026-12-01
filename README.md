@@ -118,6 +118,20 @@ builds the library `pcore_extern` (`libpcore_extern.a`), the tests and the examp
 To implement a new version of the specification, change the tag in `.pcore-version` and reconfigure: the proto file, the version
 stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag.
 
+## Use in another CMake project
+
+The project can also be built as a part of another CMake project. Then only the library is built, and no setting of the
+other project is changed:
+
+```cmake
+add_subdirectory(pcore_cpp)  # or FetchContent
+target_link_libraries(my_target PRIVATE pcore_extern)
+```
+
+The include directories, protobuf and C++17 come with the target `pcore_extern`. The tests and examples are switched off in
+this case; `-DPCORE_BUILD_TESTS=ON` and `-DPCORE_BUILD_EXAMPLES=ON` switch them on, and `ctest --test-dir <build directory>/pcore_cpp`
+runs the tests. As in a build of its own, protobuf is built and the pcore specification is fetched when configuring.
+
 ## License
 
 Copyright © 2026 PREVENTICUS GmbH

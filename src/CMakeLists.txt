@@ -43,10 +43,9 @@ TARGET_LINK_LIBRARIES(pcore_extern
     PUBLIC protobuf::libprotobuf
     PRIVATE nlohmann_json::nlohmann_json
 )
-SET_TARGET_PROPERTIES(pcore_extern PROPERTIES
-    VERSION ${PCORE_CPP_VERSION}
-    SOVERSION ${PCORE_CPP_VERSION_MAJOR}
-)
+# the public headers need C++17 (std::optional, std::variant), also in a project that links the library
+TARGET_COMPILE_FEATURES(pcore_extern PUBLIC cxx_std_17)
+TARGET_COMPILE_OPTIONS(pcore_extern PRIVATE ${PCORE_COMPILE_OPTIONS})
 
 INSTALL(TARGETS pcore_extern
     RUNTIME DESTINATION pcore/bin

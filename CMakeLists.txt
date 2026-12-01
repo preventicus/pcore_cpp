@@ -45,7 +45,18 @@ PROJECT(pcore_cpp VERSION "${PCORE_CPP_VERSION}" LANGUAGES CXX)
 
 SET(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall")
+
+#[[
+  Use in another project
+
+  The project can be built on its own or as a part of another project (ADD_SUBDIRECTORY or FetchContent). As a part of
+  another project it only builds the library pcore_extern, unless that project switches the tests or examples on.
+  Nothing here changes settings of the other project: the compile options below are only given to the targets of this
+  project, and everything is written into PROJECT_BINARY_DIR.
+]]
+OPTION(PCORE_BUILD_TESTS "Build and register the tests of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
+OPTION(PCORE_BUILD_EXAMPLES "Build the examples of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
+SET(PCORE_COMPILE_OPTIONS -g -Wall)
 
 INCLUDE(FetchContent)
 
@@ -127,6 +138,10 @@ FETCHCONTENT_MAKEAVAILABLE(nlohmann_json)
 
 ADD_SUBDIRECTORY(src)
 
-ENABLE_TESTING()
-ADD_SUBDIRECTORY(test)
-ADD_SUBDIRECTORY(examples)
+IF(PCORE_BUILD_TESTS)
+    ENABLE_TESTING()
+    ADD_SUBDIRECTORY(test)
+ENDIF()
+IF(PCORE_BUILD_EXAMPLES)
+    ADD_SUBDIRECTORY(examples)
+ENDIF()

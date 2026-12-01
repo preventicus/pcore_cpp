@@ -36,10 +36,12 @@ FETCHCONTENT_DECLARE(
     GIT_TAG        release-1.12.1
     GIT_SHALLOW    TRUE
 )
+# googletest is only needed to build the tests, it is not installed together with the library
+SET(INSTALL_GTEST OFF)
 FETCHCONTENT_MAKEAVAILABLE(googletest)
 INCLUDE(GoogleTest)
 
-SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/test/bin)
+SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test/bin)
 
 # Tests of this implementation (everything except the spec test cases)
 FILE(GLOB_RECURSE UNIT_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/*.cpp)
@@ -47,6 +49,7 @@ LIST(FILTER UNIT_TEST_SRC_FILES EXCLUDE REGEX "${PROJECT_SOURCE_DIR}/test/spec/.
 ADD_EXECUTABLE(unitTest ${UNIT_TEST_SRC_FILES})
 TARGET_INCLUDE_DIRECTORIES(unitTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
 TARGET_LINK_LIBRARIES(unitTest gtest_main gmock pcore_extern nlohmann_json::nlohmann_json)
+TARGET_COMPILE_OPTIONS(unitTest PRIVATE ${PCORE_COMPILE_OPTIONS})
 GTEST_DISCOVER_TESTS(unitTest)
 
 # Language-neutral test cases of the pcore specification, read from unittest/**/*.json of the tag in .pcore-version
@@ -55,4 +58,5 @@ ADD_EXECUTABLE(specTest ${SPEC_TEST_SRC_FILES})
 TARGET_INCLUDE_DIRECTORIES(specTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
 TARGET_COMPILE_DEFINITIONS(specTest PRIVATE PCORE_SPEC_UNITTEST_DIR="${pcore_SOURCE_DIR}/unittest")
 TARGET_LINK_LIBRARIES(specTest gtest_main pcore_extern nlohmann_json::nlohmann_json)
+TARGET_COMPILE_OPTIONS(specTest PRIVATE ${PCORE_COMPILE_OPTIONS})
 GTEST_DISCOVER_TESTS(specTest)
