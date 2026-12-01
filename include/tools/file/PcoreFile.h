@@ -35,12 +35,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_PCOREFILE_H
 
 #include <string>
+#include <string_view>
 #include "ProtobufDefinitions.h"
 
 namespace PCore {
   /**
    * @struct ReadPcoreBinaryOptions
-   * @brief Options of PcoreFile::readPcoreBinary.
+   * @brief Options of PcoreFile::readPcoreBinary and PcoreFile::decodePcoreBinary.
    */
   struct ReadPcoreBinaryOptions {
     /**
@@ -93,6 +94,24 @@ namespace PCore {
      * @throws std::system_error If the file cannot be read, e.g. because it does not exist.
      */
     [[nodiscard]] static DataPb readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options = {});
+
+    /**
+     * @brief Decodes the content of a binary pcore file and validates it, like readPcoreBinary, but from bytes instead of a path.
+     *
+     * Use it for content that is not read from the local disk by this class, e.g. received over the network or read from a
+     * database. Do not decode such content with DataPb::ParseFromString alone: that does not validate it.
+     *
+     * @param bytes The content of a binary pcore file, e.g. a std::string; a std::vector<uint8_t> can be passed as
+     *              {reinterpret_cast<const char*>(bytes.data()), bytes.size()}.
+     * @param options Optional. {false} returns the decoded data without validating it, which is meant for examining data that
+     *                the validation rejects.
+     * @return The compressed data, validated unless the validation was switched off.
+     * @throws InvalidDataException If the bytes are 2 GiB or more (the largest data protobuf can parse), if they cannot be
+     *                              decoded (e.g. truncated content or content of another format), or if the data is structurally
+     *                              inconsistent, e.g. empty.
+     * @throws WrongValueException If a single value is outside of its allowed range.
+     */
+    [[nodiscard]] static DataPb decodePcoreBinary(std::string_view bytes, const ReadPcoreBinaryOptions& options = {});
 
     /**
      * @brief Writes a JSON string into a file (UTF-8).

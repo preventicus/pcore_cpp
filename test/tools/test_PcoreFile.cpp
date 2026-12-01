@@ -31,15 +31,18 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+#include <google/protobuf/util/message_differencer.h>
 #include <gtest/gtest.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <csignal>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <string_view>
 #include <system_error>
 #include <vector>
 #include "Exceptions.h"
@@ -53,6 +56,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 namespace fs = std::filesystem;
+using google::protobuf::util::MessageDifferencer;
 
 /*
  * The spec does not cover file handling, so these tests have no spec counterpart.
@@ -326,6 +330,55 @@ TEST_F(PcoreFileTest, DISABLED_PcoreWriteTooLargeDataTest) {
     EXPECT_NE(std::string(exception.what()).find("larger than 2 GiB"), std::string::npos) << exception.what();
   }
   EXPECT_FALSE(fs::exists(path("tooLargeTest.pcore")));
+}
+
+TEST_F(PcoreFileTest, PcoreDecodeBinaryTest) {
+  // content that is not read from the local disk by PcoreFile, e.g. received over the network, is decoded from bytes with
+  // the same checks as readPcoreBinary (as PcoreFileTest.PcoreDecodeBinaryTest in pcore_ts)
+  const auto dataPb = TestData::compressedEcgData();
+  const auto raw = dataPb.SerializeAsString();
+
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(raw), dataPb));
+  // a view into a larger buffer and bytes of a std::vector<uint8_t>
+  const std::string larger = "xx" + raw + "yy";
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(std::string_view(larger).substr(2, raw.size())), dataPb));
+  const std::vector<uint8_t> bytes(raw.begin(), raw.end());
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary({reinterpret_cast<const char*>(bytes.data()), bytes.size()}), dataPb));
+  // the same result as reading the file
+  PcoreFile::writePcoreBinary(dataPb, path("decodeBinaryTest.pcore"));
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(raw), PcoreFile::readPcoreBinary(path("decodeBinaryTest.pcore"))));
+
+  // validating is the default; it can be switched off for examining rejected data
+  auto invalidDataPb = dataPb;
+  invalidDataPb.mutable_metadata()->set_timezone_offset_min(900);
+  const auto invalidRaw = invalidDataPb.SerializeAsString();
+  EXPECT_THROW((void)PcoreFile::decodePcoreBinary(invalidRaw), WrongValueException);
+  EXPECT_THROW((void)PcoreFile::decodePcoreBinary(invalidRaw, {}), WrongValueException);
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(invalidRaw, {false}), invalidDataPb));
+  EXPECT_THROW((void)PcoreFile::decodePcoreBinary(""), InvalidDataException);
+
+  // content that cannot be decoded is rejected in any case, with the name of this function
+  const auto truncated = std::string_view(raw).substr(0, raw.size() - 1);
+  EXPECT_THROW((void)PcoreFile::decodePcoreBinary(truncated, {false}), InvalidDataException);
+  try {
+    (void)PcoreFile::decodePcoreBinary(truncated);
+    FAIL() << "no exception";
+  } catch (const InvalidDataException& exception) {
+    EXPECT_STREQ(exception.what(), "PcoreFile::decodePcoreBinary: The data cannot be decoded as pcore data");
+  }
+  EXPECT_THROW((void)PcoreFile::decodePcoreBinary("this is not pcore data"), InvalidDataException);
+}
+
+TEST_F(PcoreFileTest, DISABLED_PcoreDecodeTooLargeDataTest) {
+  // C++-specific: protobuf cannot parse data of 2 GiB or more. Disabled by default, since it needs 2 GiB of memory; run it
+  // with --gtest_also_run_disabled_tests.
+  const std::string tooLarge((size_t{1} << 31), '\0');
+  try {
+    (void)PcoreFile::decodePcoreBinary(tooLarge);
+    FAIL() << "no exception";
+  } catch (const InvalidDataException& exception) {
+    EXPECT_NE(std::string(exception.what()).find("larger than 2 GiB"), std::string::npos) << exception.what();
+  }
 }
 
 TEST_F(PcoreFileTest, PcoreNormalDataTest) {

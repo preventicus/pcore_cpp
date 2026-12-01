@@ -47,7 +47,7 @@ const Data decompressed = DataDecompressor::decompress(Converter::convertFromJso
 ### Validation
 
 Data is validated wherever it enters or leaves the library: `DataCompressor::compress`, `DataDecompressor::decompress`,
-`PcoreFile::readPcoreBinary`, `PcoreFile::writePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
+`PcoreFile::readPcoreBinary`, `PcoreFile::decodePcoreBinary`, `PcoreFile::writePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
 `InvalidDataException` or a `WrongValueException` for invalid data. The `get…` functions of the `Inspector` therefore do not
 validate again; for a protobuf object that was built by hand, call `Inspector::validateCompressed` first.
 
@@ -56,6 +56,17 @@ file that cannot be decoded at all is still rejected with an `InvalidDataExcepti
 
 ```cpp
 const auto dataPb = PcoreFile::readPcoreBinary("rejected.pcore", {false});
+```
+
+### Reading from bytes
+
+`PcoreFile::readPcoreBinary` reads a local file. For the content of a `.pcore` file that comes from somewhere else, e.g. over
+the network or from a database, use `PcoreFile::decodePcoreBinary`. It does the same checks and takes the same options (as
+`PcoreFile.decodePcoreBinary` in pcore_ts). Do not decode such content with `DataPb::ParseFromString` alone, which does not
+validate it:
+
+```cpp
+const auto dataPb = PcoreFile::decodePcoreBinary(bytes);  // bytes: std::string or std::string_view
 ```
 
 Errors of the file system (e.g. a missing file) are thrown as `std::system_error`.

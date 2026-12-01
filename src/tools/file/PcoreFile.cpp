@@ -189,6 +189,22 @@ namespace {
       throwFileError(functionName, path, error);
     }
   }
+
+  /*
+   * Decodes the content of a binary pcore file and, unless switched off, validates it. The size must have been checked to be
+   * smaller than 2 GiB. decodingErrorMessage is the message for content that cannot be decoded, which is truncated, damaged
+   * or not pcore data.
+   */
+  DataPb decodeAndValidate(const std::string_view bytes, const ReadPcoreBinaryOptions& options, const char* functionName, const std::string& decodingErrorMessage) {
+    DataPb dataPb;
+    if (!dataPb.ParseFromArray(bytes.data(), static_cast<int>(bytes.size()))) {
+      throw InvalidDataException(functionName, decodingErrorMessage);
+    }
+    if (options.validate) {
+      Inspector::validateCompressed(dataPb);
+    }
+    return dataPb;
+  }
 }  // namespace
 
 void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
@@ -207,15 +223,14 @@ void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) 
 
 DataPb PcoreFile::readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options) {
   const auto raw = readFile("PcoreFile::readPcoreBinary", path, MAX_PROTOBUF_MESSAGE_SIZE);
-  DataPb dataPb;
-  if (!dataPb.ParseFromString(raw)) {
-    // the file is truncated, damaged or not a pcore file
-    throw InvalidDataException("PcoreFile::readPcoreBinary", "The file cannot be decoded as pcore data: " + path);
+  return decodeAndValidate(raw, options, "PcoreFile::readPcoreBinary", "The file cannot be decoded as pcore data: " + path);
+}
+
+DataPb PcoreFile::decodePcoreBinary(const std::string_view bytes, const ReadPcoreBinaryOptions& options) {
+  if (bytes.size() > MAX_PROTOBUF_MESSAGE_SIZE) {
+    throw InvalidDataException("PcoreFile::decodePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
   }
-  if (options.validate) {
-    Inspector::validateCompressed(dataPb);
-  }
-  return dataPb;
+  return decodeAndValidate(bytes, options, "PcoreFile::decodePcoreBinary", "The data cannot be decoded as pcore data");
 }
 
 void PcoreFile::writePcoreJson(const std::string& json, const std::string& path) {
