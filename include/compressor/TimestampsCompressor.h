@@ -34,6 +34,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
 #define PCORE_CPP_TIMESTAMPSCOMPRESSOR_H
 
+#include <cstddef>
+#include <cstdint>
 #include "ProtobufDefinitions.h"
 #include "models/CompressedTimestamps.h"
 #include "models/SectionIdxs.h"
@@ -75,6 +77,42 @@ namespace PCore {
      * @return The indices of the timestamps at which a new section starts; empty for empty input.
      */
     [[nodiscard]] static SectionIdxs findSectionIdxs(const UnixTimestamps& unixTimestamps);
+
+    /**
+     * @brief Calls visit(sectionSize, outerSectionDurationInMs, innerSectionDurationInMs) for every section in order: the loop
+     *        of the algorithm CompressTimestamps of the pcore specification, without storing its result.
+     *
+     * Both compress functions and the check of rule 5 in Inspector::validateDecompressed use it, so that the formula exists
+     * only once and the validation does not have to build lists of the sections it only checks. The durations are 64-bit
+     * integers; for timestamps that are not strictly increasing and not negative they may have wrapped around.
+     *
+     * @param unixTimestamps The Unix timestamps in milliseconds.
+     * @param visit Called with the size (uint64_t) and the outer and inner duration (int64_t) of each section.
+     */
+    template <typename Visit>
+    static void forEachSection(const UnixTimestamps& unixTimestamps, Visit visit) {
+      const auto sectionStartIdxs = findSectionIdxs(unixTimestamps);
+      // the first section is its own predecessor, so its outer section duration is 0
+      SectionIdx previousStartIdx = 0;
+      for (size_t k = 0; k < sectionStartIdxs.size(); k++) {
+        const auto startIdx = sectionStartIdxs[k];
+        // each section ends where the next one starts, the last one at the end of the list
+        const auto endIdx = k + 1 < sectionStartIdxs.size() ? sectionStartIdxs[k + 1] : unixTimestamps.size();
+        const uint64_t sectionSize = endIdx - startIdx;
+        const int64_t outerSectionDurationInMs = differenceInMs(unixTimestamps[startIdx], unixTimestamps[previousStartIdx]);
+        const int64_t innerSectionDurationInMs = sectionSize > 1 ? differenceInMs(unixTimestamps[startIdx + 1], unixTimestamps[startIdx]) : 0;
+        visit(sectionSize, outerSectionDurationInMs, innerSectionDurationInMs);
+        previousStartIdx = startIdx;
+      }
+    }
+
+   private:
+    /*
+     * Returns later - earlier. Calculated unsigned, so that an overflow (excluded by the validation, whose rules 3 and 4
+     * guarantee strictly increasing, non-negative timestamps) wraps around instead of being undefined behavior. For every
+     * difference that fits into int64, also a negative one, the result is the same as in signed arithmetic.
+     */
+    static int64_t differenceInMs(const UnixTimestamp later, const UnixTimestamp earlier) noexcept { return static_cast<int64_t>(static_cast<uint64_t>(later) - static_cast<uint64_t>(earlier)); }
   };
 }  // namespace PCore
 

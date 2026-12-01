@@ -35,56 +35,32 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
-namespace {
-  /*
-   * Returns later - earlier. Calculated unsigned, so that an overflow (excluded by the validation, whose rules 3 and 4
-   * guarantee strictly increasing, non-negative timestamps) wraps around instead of being undefined behavior. For every
-   * difference that fits into int64, also a negative one, the result is the same as in signed arithmetic.
-   */
-  int64_t differenceInMs(const UnixTimestamp later, const UnixTimestamp earlier) noexcept {
-    return static_cast<int64_t>(static_cast<uint64_t>(later) - static_cast<uint64_t>(earlier));
-  }
-}  // namespace
-
 void TimestampsCompressor::compress(CompressedTimestampsContainerPb* compressedTimestampsContainerPb, const UnixTimestamps& unixTimestamps) {
   compressedTimestampsContainerPb->Clear();
-  const auto compressedTimestamps = TimestampsCompressor::compress(unixTimestamps);
-  if (compressedTimestamps.sectionsSizes.empty()) {
+  if (unixTimestamps.empty()) {
     return;
   }
   // the validation guarantees that the timestamps are not negative and that every value fits into its protobuf type
-  compressedTimestampsContainerPb->set_first_unix_timestamp_ms(static_cast<uint64_t>(compressedTimestamps.firstUnixTimestampInMs));
-  for (size_t k = 0; k < compressedTimestamps.sectionsSizes.size(); k++) {
-    compressedTimestampsContainerPb->add_outer_sections_durations_ms(static_cast<uint32_t>(compressedTimestamps.outerSectionsDurationsInMs[k]));
-    compressedTimestampsContainerPb->add_inner_sections_durations_ms(static_cast<uint32_t>(compressedTimestamps.innerSectionsDurationsInMs[k]));
-    compressedTimestampsContainerPb->add_sections_sizes(static_cast<uint32_t>(compressedTimestamps.sectionsSizes[k]));
-  }
+  compressedTimestampsContainerPb->set_first_unix_timestamp_ms(static_cast<uint64_t>(unixTimestamps[0]));
+  // written directly into the message, without the lists of compress(const UnixTimestamps&)
+  TimestampsCompressor::forEachSection(unixTimestamps, [compressedTimestampsContainerPb](const uint64_t sectionSize, const int64_t outerSectionDurationInMs, const int64_t innerSectionDurationInMs) {
+    compressedTimestampsContainerPb->add_outer_sections_durations_ms(static_cast<uint32_t>(outerSectionDurationInMs));
+    compressedTimestampsContainerPb->add_inner_sections_durations_ms(static_cast<uint32_t>(innerSectionDurationInMs));
+    compressedTimestampsContainerPb->add_sections_sizes(static_cast<uint32_t>(sectionSize));
+  });
 }
 
 CompressedTimestamps TimestampsCompressor::compress(const UnixTimestamps& unixTimestamps) {
   CompressedTimestamps compressedTimestamps;
-
-  const auto sectionStartIdxs = TimestampsCompressor::findSectionIdxs(unixTimestamps);
-  if (sectionStartIdxs.empty()) {
+  if (unixTimestamps.empty()) {
     return compressedTimestamps;
   }
-
   compressedTimestamps.firstUnixTimestampInMs = unixTimestamps[0];
-  // each section ends where the next one starts, the last one at the end of the list
-  SectionIdxs sectionEndIdxs(sectionStartIdxs.begin() + 1, sectionStartIdxs.end());
-  sectionEndIdxs.push_back(unixTimestamps.size());
-  // the first section is its own predecessor, so its outer section duration is 0
-  SectionIdx previousStartIdx = 0;
-  for (size_t k = 0; k < sectionStartIdxs.size(); k++) {
-    const auto startIdx = sectionStartIdxs[k];
-    const auto sectionSize = sectionEndIdxs[k] - startIdx;
-
+  TimestampsCompressor::forEachSection(unixTimestamps, [&compressedTimestamps](const uint64_t sectionSize, const int64_t outerSectionDurationInMs, const int64_t innerSectionDurationInMs) {
     compressedTimestamps.sectionsSizes.push_back(sectionSize);
-    compressedTimestamps.outerSectionsDurationsInMs.push_back(differenceInMs(unixTimestamps[startIdx], unixTimestamps[previousStartIdx]));
-    compressedTimestamps.innerSectionsDurationsInMs.push_back(sectionSize > 1 ? differenceInMs(unixTimestamps[startIdx + 1], unixTimestamps[startIdx]) : 0);
-    previousStartIdx = startIdx;
-  }
-
+    compressedTimestamps.outerSectionsDurationsInMs.push_back(outerSectionDurationInMs);
+    compressedTimestamps.innerSectionsDurationsInMs.push_back(innerSectionDurationInMs);
+  });
   return compressedTimestamps;
 }
 

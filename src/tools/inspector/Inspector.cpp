@@ -309,16 +309,14 @@ void Inspector::validateDecompressed(const Data& data) {
   }
 
   // Rule 5: every resulting inner and outer section duration fits into uint32.
-  // The durations are taken from the compressor, so that the formula of the specification exists only once.
-  // They cannot overflow int64, since the timestamps are strictly increasing and not negative (rules 3 and 4).
-  const auto compressedTimestamps = TimestampsCompressor::compress(unixTimestamps);
-  for (const auto& sectionsDurationsInMs : {compressedTimestamps.innerSectionsDurationsInMs, compressedTimestamps.outerSectionsDurationsInMs}) {
-    for (const auto sectionDurationInMs : sectionsDurationsInMs) {
-      if (sectionDurationInMs > UINT32_MAX_VALUE) {
-        throw WrongValueException("Inspector::validateDecompressed", "Section durations must fit into uint32");
-      }
+  // The sections are taken from the compressor, so that the formula of the specification exists only once; they are only
+  // visited and not stored. The durations cannot overflow int64, since the timestamps are strictly increasing and not
+  // negative (rules 3 and 4).
+  TimestampsCompressor::forEachSection(unixTimestamps, [](uint64_t, const int64_t outerSectionDurationInMs, const int64_t innerSectionDurationInMs) {
+    if (outerSectionDurationInMs > UINT32_MAX_VALUE || innerSectionDurationInMs > UINT32_MAX_VALUE) {
+      throw WrongValueException("Inspector::validateDecompressed", "Section durations must fit into uint32");
     }
-  }
+  });
 
   // Rule 6: every difference between consecutive integer values (and the first value itself) fits into int64
   for (const auto& sensor : data.sensors) {
