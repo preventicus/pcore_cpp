@@ -11,7 +11,7 @@ This repo is **one implementation of a language-agnostic format spec**. Two sibl
 - `../pcore` (`github.com/preventicus/pcore`) — the **normative spec**: `protobuf_definitions/pcore.proto`, `README.md` (pseudocode of every algorithm, the numbered validation rules with the exception per rule, the test file format) and `unittest/**/*.json` (the cross-language test cases). When behavior is in question, the spec decides, not this code.
 - `../pcore_ts` (`github.com/preventicus/pcore_ts`) — the TypeScript implementation and **functional reference**. This library is meant to behave like it (same API concepts, same validation, same JSON forms); deviations are C++-specific and listed below.
 
-`.pcore-version` (currently `v2.1.0`) names the tag of the spec repo this library implements. CMake fetches exactly that tag (FetchContent, not the sibling checkout), compiles the proto from it, generates `PcoreVersion.h` from it and runs the spec test cases of it. To move to a new spec version: bump `.pcore-version`, reconfigure, make `specTest` green.
+`.pcore-version` (currently `v2.1.0`) names the tag of the spec repo this library implements. CMake fetches exactly that tag (FetchContent, not the sibling checkout; deliberately by tag and not by commit hash, as in pcore_ts: a moved tag is moved on purpose), compiles the proto from it, generates `PcoreVersion.h` from it and runs the spec test cases of it. To move to a new spec version: bump `.pcore-version`, reconfigure, make `specTest` green.
 
 ## Commands
 
