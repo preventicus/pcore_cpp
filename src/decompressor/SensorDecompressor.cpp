@@ -38,17 +38,43 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
+namespace {
+  /*
+   * The algorithms DecompressIntegerValues and DecompressDoubleValues of the pcore specification. They read the stored
+   * values from any range, the values of a protobuf message or a vector, and return the decompressed values, so that
+   * decompress reads them directly from the protobuf message, without a copy in between and with the same code as
+   * decompressIntValues/decompressDoubleValues.
+   */
+  template <typename Range>
+  IntValues decompressIntValuesOf(const Range& compressedValues) {
+    IntValues values;
+    values.reserve(static_cast<size_t>(compressedValues.size()));
+    // cumulative sum of the differences, starting from zero. Calculated unsigned, so that an overflow (excluded by the
+    // validation) wraps around instead of being undefined behavior.
+    uint64_t cumulativeSum = 0;
+    for (const int64_t difference : compressedValues) {
+      cumulativeSum += static_cast<uint64_t>(difference);
+      values.push_back(static_cast<int64_t>(cumulativeSum));
+    }
+    return values;
+  }
+
+  template <typename Range>
+  DoubleValues decompressDoubleValuesOf(const Range& compressedValues) {
+    // double values are stored unchanged
+    return DoubleValues(compressedValues.begin(), compressedValues.end());
+  }
+}  // namespace
+
 void SensorDecompressor::decompress(Sensor& sensor, const SensorPb& sensorPb) {
   sensor.type = SensorDecompressor::decompressType(sensorPb);
 
   sensor.values = std::nullopt;
   if (sensorPb.has_int_values_container()) {
-    const auto& valuesPb = sensorPb.int_values_container().values();
-    sensor.values = SensorDecompressor::decompressIntValues(IntValues(valuesPb.begin(), valuesPb.end()));
+    sensor.values = decompressIntValuesOf(sensorPb.int_values_container().values());
   }
   if (sensorPb.has_double_values_container()) {
-    const auto& valuesPb = sensorPb.double_values_container().values();
-    sensor.values = SensorDecompressor::decompressDoubleValues(DoubleValues(valuesPb.begin(), valuesPb.end()));
+    sensor.values = decompressDoubleValuesOf(sensorPb.double_values_container().values());
   }
 }
 
@@ -72,19 +98,9 @@ SensorType SensorDecompressor::decompressType(const SensorPb& sensorPb) noexcept
 }
 
 IntValues SensorDecompressor::decompressIntValues(const IntValues& compressedValues) {
-  IntValues values;
-  values.reserve(compressedValues.size());
-  // DecompressIntegerValues: cumulative sum of the differences, starting from zero.
-  // Calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behavior.
-  uint64_t cumulativeSum = 0;
-  for (const auto difference : compressedValues) {
-    cumulativeSum += static_cast<uint64_t>(difference);
-    values.push_back(static_cast<int64_t>(cumulativeSum));
-  }
-  return values;
+  return decompressIntValuesOf(compressedValues);
 }
 
 DoubleValues SensorDecompressor::decompressDoubleValues(const DoubleValues& compressedValues) {
-  // DecompressDoubleValues: double values are stored unchanged
-  return compressedValues;
+  return decompressDoubleValuesOf(compressedValues);
 }

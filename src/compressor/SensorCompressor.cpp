@@ -38,6 +38,34 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace PCore;
 
+namespace {
+  /*
+   * The algorithms CompressIntegerValues and CompressDoubleValues of the pcore specification. They hand every stored value
+   * to append, so that compress writes them directly into the protobuf message and compressIntValues/compressDoubleValues
+   * into a vector, without a copy in between and with the same code.
+   */
+  template <typename Append>
+  void forEachCompressedIntValue(const IntValues& values, Append append) {
+    if (values.empty()) {
+      return;
+    }
+    // the first value is stored as difference to zero
+    append(values[0]);
+    for (size_t i = 1; i < values.size(); i++) {
+      // calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behavior
+      append(static_cast<int64_t>(static_cast<uint64_t>(values[i]) - static_cast<uint64_t>(values[i - 1])));
+    }
+  }
+
+  template <typename Append>
+  void forEachCompressedDoubleValue(const DoubleValues& values, Append append) {
+    // double values are stored unchanged
+    for (const double value : values) {
+      append(value);
+    }
+  }
+}  // namespace
+
 void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
   sensorPb->Clear();
   if (sensor.typeHolds<Photoplethysmograph>()) {
@@ -51,31 +79,29 @@ void SensorCompressor::compress(SensorPb* sensorPb, const Sensor& sensor) {
   }
 
   if (sensor.valuesHolds<IntValues>()) {
-    const auto compressedValues = SensorCompressor::compressIntValues(std::get<IntValues>(*sensor.values));
-    sensorPb->mutable_int_values_container()->mutable_values()->Add(compressedValues.begin(), compressedValues.end());
+    const auto& values = std::get<IntValues>(*sensor.values);
+    auto* valuesPb = sensorPb->mutable_int_values_container()->mutable_values();
+    valuesPb->Reserve(static_cast<int>(values.size()));  // the validation limits the number of values to int
+    forEachCompressedIntValue(values, [valuesPb](const int64_t difference) { valuesPb->AddAlreadyReserved(difference); });
   }
   if (sensor.valuesHolds<DoubleValues>()) {
-    const auto compressedValues = SensorCompressor::compressDoubleValues(std::get<DoubleValues>(*sensor.values));
-    sensorPb->mutable_double_values_container()->mutable_values()->Add(compressedValues.begin(), compressedValues.end());
+    const auto& values = std::get<DoubleValues>(*sensor.values);
+    auto* valuesPb = sensorPb->mutable_double_values_container()->mutable_values();
+    valuesPb->Reserve(static_cast<int>(values.size()));
+    forEachCompressedDoubleValue(values, [valuesPb](const double value) { valuesPb->AddAlreadyReserved(value); });
   }
 }
 
 IntValues SensorCompressor::compressIntValues(const IntValues& values) {
   IntValues compressedValues;
-  if (values.empty()) {
-    return compressedValues;
-  }
   compressedValues.reserve(values.size());
-  // CompressIntegerValues: the first value is stored as difference to zero
-  compressedValues.push_back(values[0]);
-  for (size_t i = 1; i < values.size(); i++) {
-    // calculated unsigned, so that an overflow (excluded by the validation) wraps around instead of being undefined behavior
-    compressedValues.push_back(static_cast<int64_t>(static_cast<uint64_t>(values[i]) - static_cast<uint64_t>(values[i - 1])));
-  }
+  forEachCompressedIntValue(values, [&compressedValues](const int64_t difference) { compressedValues.push_back(difference); });
   return compressedValues;
 }
 
 DoubleValues SensorCompressor::compressDoubleValues(const DoubleValues& values) {
-  // CompressDoubleValues: double values are stored unchanged
-  return values;
+  DoubleValues compressedValues;
+  compressedValues.reserve(values.size());
+  forEachCompressedDoubleValue(values, [&compressedValues](const double value) { compressedValues.push_back(value); });
+  return compressedValues;
 }
