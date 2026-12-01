@@ -30,11 +30,12 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
 
+# The archive of the tag release-1.12.1 with its checksum: should the tag ever be moved, the build stops instead of
+# silently testing with other code (as for nlohmann/json in the main CMakeLists.txt)
 FETCHCONTENT_DECLARE(
     googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        release-1.12.1
-    GIT_SHALLOW    TRUE
+    URL      https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz
+    URL_HASH SHA256=81964fe578e9bd7c94dfdb09c8e4d6e6759e19967e397dbea48d1c10e45d0df2
 )
 # googletest is only needed to build the tests, it is not installed together with the library
 SET(INSTALL_GTEST OFF)
