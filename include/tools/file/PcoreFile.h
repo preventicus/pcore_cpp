@@ -68,7 +68,8 @@ namespace PCore {
      * @brief Writes compressed data as a binary pcore file. The data is validated first, so no invalid file is written.
      * @param dataPb The compressed data.
      * @param path The path of the file.
-     * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty.
+     * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty, or larger than 2 GiB, the largest data
+     *                              protobuf can serialize.
      * @throws WrongValueException If a single value is outside of its allowed range.
      * @throws std::system_error If the file cannot be written.
      */
@@ -83,7 +84,8 @@ namespace PCore {
      * @param options Optional. {false} returns the decoded data without validating it, which is meant for examining a file
      *                that the validation rejects.
      * @return The compressed data, validated unless the validation was switched off.
-     * @throws InvalidDataException If the content cannot be decoded (e.g. a truncated file or a file of another format),
+     * @throws InvalidDataException If the file is larger than 2 GiB (the largest data protobuf can parse; it is not read then),
+     *                              if the content cannot be decoded (e.g. a truncated file or a file of another format),
      *                              or if the data is structurally inconsistent, e.g. empty.
      * @throws WrongValueException If a single value is outside of its allowed range.
      * @throws std::system_error If the file cannot be read, e.g. because it does not exist.

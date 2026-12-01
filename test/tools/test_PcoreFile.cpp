@@ -280,6 +280,40 @@ TEST_F(PcoreFileTest, PcoreReadLargeFileTest) {
   EXPECT_EQ(PcoreFile::readPcoreJson(path("largeTest.json")), json);
 }
 
+TEST_F(PcoreFileTest, PcoreReadTooLargeFileTest) {
+  // C++-specific: protobuf cannot parse data of 2 GiB or more. Such a file is rejected before it is read, with a clear message
+  // instead of "cannot be decoded". The file is sparse, so it takes no space on the disk.
+  { std::ofstream stream(path("tooLargeTest.pcore"), std::ios::binary); }
+  fs::resize_file(path("tooLargeTest.pcore"), (std::uintmax_t{3} << 30));
+  for (const auto validate : {true, false}) {
+    try {
+      (void)PcoreFile::readPcoreBinary(path("tooLargeTest.pcore"), {validate});
+      FAIL() << "no exception";
+    } catch (const InvalidDataException& exception) {
+      EXPECT_NE(std::string(exception.what()).find("larger than 2 GiB"), std::string::npos) << exception.what();
+    }
+  }
+  fs::remove(path("tooLargeTest.pcore"));
+}
+
+TEST_F(PcoreFileTest, DISABLED_PcoreWriteTooLargeDataTest) {
+  // C++-specific: data of 2 GiB or more cannot be serialized by protobuf. Disabled by default, since it needs about 5 GiB of
+  // memory; run it with --gtest_also_run_disabled_tests.
+  constexpr size_t numberOfValues = (size_t{1} << 31) / sizeof(double) + 1;
+  DataPb dataPb = TestData::buildTimestampsDataPb(0, {static_cast<uint32_t>(numberOfValues)}, {1}, {0});
+  auto* valuesPb = dataPb.add_sensors()->mutable_double_values_container()->mutable_values();
+  valuesPb->Resize(static_cast<int>(numberOfValues), 1.5);
+  dataPb.mutable_sensors(0)->mutable_electrocardiogram()->set_channel(1);
+
+  try {
+    PcoreFile::writePcoreBinary(dataPb, path("tooLargeTest.pcore"));
+    FAIL() << "no exception";
+  } catch (const InvalidDataException& exception) {
+    EXPECT_NE(std::string(exception.what()).find("larger than 2 GiB"), std::string::npos) << exception.what();
+  }
+  EXPECT_FALSE(fs::exists(path("tooLargeTest.pcore")));
+}
+
 TEST_F(PcoreFileTest, PcoreNormalDataTest) {
   const auto dataWritePb = DataCompressor::compress(TestData::buildNormalData());
   PcoreFile::writePcoreBinary(dataWritePb, path("normalTest.pcore"));

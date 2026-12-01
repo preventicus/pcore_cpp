@@ -99,7 +99,8 @@ namespace PCore {
     /**
      * @brief Validates decompressed data before it is compressed (compression rules 1 to 12 of the pcore specification).
      *
-     * In addition (C++-specific), the strings of the device must be valid UTF-8, see checkDeviceStrings.
+     * In addition (C++-specific), the strings of the device must be valid UTF-8, see checkDeviceStrings, and the data must
+     * hold at most 2^31 - 1 Unix timestamps, the number of elements that a repeated field of protobuf can hold.
      *
      * @param data The decompressed data.
      * @throws InvalidDataException If the data is structurally inconsistent.

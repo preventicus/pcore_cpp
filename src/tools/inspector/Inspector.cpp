@@ -51,6 +51,8 @@ namespace {
   constexpr Wavelength MIN_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM = 350;
   constexpr Wavelength MAX_PHOTOPLETHYSMOGRAPH_WAVELENGTH_NM = 1000;
   constexpr Channel MAX_ELECTROCARDIOGRAM_CHANNEL = 22;
+  // protobuf counts the elements of a repeated field with an int
+  constexpr size_t MAX_NUMBER_OF_UNIX_TIMESTAMPS = std::numeric_limits<int32_t>::max();
 
   size_t numberOfValues(const SensorPb& sensorPb) noexcept {
     if (sensorPb.has_int_values_container()) {
@@ -280,6 +282,12 @@ void Inspector::validateDecompressed(const Data& data) {
   // Rule 1: at least one Unix timestamp and at least one sensor
   if (numberOfUnixTimestamps == 0 || data.sensors.empty()) {
     throw InvalidDataException("Inspector::validateDecompressed", "Data must hold at least one Unix timestamp and at least one sensor");
+  }
+
+  // C++-specific: protobuf cannot hold more values in a repeated field. Every sensor holds as many values (rule 2), and no
+  // section can be larger than uint32, so this also is the limit for the values and the sections sizes.
+  if (numberOfUnixTimestamps > MAX_NUMBER_OF_UNIX_TIMESTAMPS) {
+    throw InvalidDataException("Inspector::validateDecompressed", "Data must hold at most 2^31 - 1 Unix timestamps, the limit of protobuf");
   }
 
   // Rule 2: every sensor has as many values as there are Unix timestamps

@@ -37,6 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <unistd.h>
 #include <cerrno>
 #include <filesystem>
+#include <limits>
 #include <random>
 #include <system_error>
 #include "Exceptions.h"
@@ -45,6 +46,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace {
+  // Protobuf can only serialize and parse messages smaller than 2 GiB.
+  constexpr size_t MAX_PROTOBUF_MESSAGE_SIZE = std::numeric_limits<int32_t>::max();
+  const std::string TOO_LARGE_MESSAGE = "is larger than 2 GiB, the largest data protobuf can serialize and parse";
+
   [[noreturn]] void throwFileError(const std::string& functionName, const std::string& path, const int error) {
     throw std::system_error(error, std::generic_category(), functionName + ": " + path);
   }
@@ -52,9 +57,10 @@ namespace {
   /*
    * Reads the whole content of a file. Every error of the file system is thrown as std::system_error with the error number
    * of the failing call: a directory (EISDIR, as in pcore_ts), a missing file, but also a read error in the middle of the
-   * file, which must not look like the end of the file.
+   * file, which must not look like the end of the file. A file larger than maxSize is rejected with an InvalidDataException,
+   * if possible before it is read.
    */
-  std::string readFile(const std::string& functionName, const std::string& path) {
+  std::string readFile(const std::string& functionName, const std::string& path, const size_t maxSize = std::numeric_limits<size_t>::max()) {
     const int descriptor = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
     if (descriptor < 0) {
       throwFileError(functionName, path, errno);
@@ -71,8 +77,15 @@ namespace {
     if (S_ISDIR(status.st_mode)) {
       fail(EISDIR);
     }
+    const auto tooLarge = [&] {
+      ::close(descriptor);
+      throw InvalidDataException(functionName, "The file " + TOO_LARGE_MESSAGE + ": " + path);
+    };
     std::string content;
     if (S_ISREG(status.st_mode)) {
+      if (static_cast<uint64_t>(status.st_size) > maxSize) {
+        tooLarge();
+      }
       content.reserve(static_cast<size_t>(status.st_size));
     }
     // read until the end, also beyond the size above, which may change or be 0 (e.g. for a pipe)
@@ -89,6 +102,10 @@ namespace {
         fail(errno);
       }
       content.append(buffer, static_cast<size_t>(numberOfBytes));
+      // the size above may have been 0 (e.g. for a pipe) or the file may have grown since
+      if (content.size() > maxSize) {
+        tooLarge();
+      }
     }
     ::close(descriptor);
     return content;
@@ -175,16 +192,20 @@ namespace {
 
 void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
   Inspector::validateCompressed(dataPb);
+  // checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
+  if (dataPb.ByteSizeLong() > MAX_PROTOBUF_MESSAGE_SIZE) {
+    throw InvalidDataException("PcoreFile::writePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
+  }
   std::string raw;
   if (!dataPb.SerializeToString(&raw)) {
-    // unreachable: a proto3 message without required fields can always be serialized
+    // unreachable: a proto3 message without required fields and smaller than 2 GiB can always be serialized
     throw InvalidDataException("PcoreFile::writePcoreBinary", "The data cannot be serialized");
   }
   writeFile("PcoreFile::writePcoreBinary", raw, path);
 }
 
 DataPb PcoreFile::readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options) {
-  const auto raw = readFile("PcoreFile::readPcoreBinary", path);
+  const auto raw = readFile("PcoreFile::readPcoreBinary", path, MAX_PROTOBUF_MESSAGE_SIZE);
   DataPb dataPb;
   if (!dataPb.ParseFromString(raw)) {
     // the file is truncated, damaged or not a pcore file
