@@ -43,6 +43,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
+#include "decompressor/DataDecompressor.h"
 #include "helpers/TestData.h"
 #include "tools/converter/Converter.h"
 #include "tools/inspector/Inspector.h"
@@ -476,6 +477,33 @@ TEST(ConverterTest, ConvertFromDecompressedJsonWrongIntegerTest) {
   };
   for (const auto& json : wrongJsons) {
     EXPECT_THROW((void)Converter::convertFromJson(json.dump()), WrongValueException) << json;
+  }
+}
+
+TEST(ConverterTest, ConvertFromDecompressedJsonIntegralDecimalsTest) {
+  // integers written with a decimal point or an exponent, as JSON of other tools often does, are read as in pcore_ts
+  const auto json = [](const std::string& timestamps, const std::string& values, const std::string& channel, const std::string& wavelength) {
+    return "{\"timestamps\":" + timestamps + ",\"sensors\":[{\"valuesType\":\"intValuesContainer\",\"values\":" + values + ",\"electrocardiogram\":{\"channel\":" + channel +
+           "}},{\"valuesType\":\"intValuesContainer\",\"values\":[1,2],\"photoplethysmograph\":{\"wavelengthNm\":" + wavelength + ",\"channel\":0}}]}";
+  };
+  const auto expectedPb = Converter::convertFromJson(json("[10,20]", "[-1,2]", "1", "530"));
+
+  for (const auto& decimalJson : {json("[10.0,20.0]", "[-1.0,2.0]", "1.0", "530.0"), json("[1e1,2E1]", "[-1e0,0.2e1]", "1e0", "5.3e2"), json("[10.000,20]", "[-1,2]", "1", "530")}) {
+    EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(decimalJson), expectedPb)) << decimalJson;
+  }
+  // 2^53 is the last integer that every double holds exactly
+  const auto largest = DataDecompressor::decompress(Converter::convertFromJson(json("[9007199254740982,9007199254740992.0]", "[9007199254740992.0,-9007199254740992.0]", "1", "530")));
+  EXPECT_EQ(largest.timestamps[1], int64_t{1} << 53);
+  EXPECT_EQ(std::get<IntValues>(*largest.sensors[0].values), (IntValues{int64_t{1} << 53, -(int64_t{1} << 53)}));
+
+  const std::vector<std::string> wrongJsons = {
+      json("[10.5,20]", "[1,2]", "1", "530"),                                                                                                          // not an integer
+      json("[10,20]", "[1,2]", "1.5", "530"),          json("[10,20]", "[1,2]", "1", "530.5"),  json("[10,9007199254740994.0]", "[1,2]", "1", "530"),  // beyond 2^53, where a double would not be exact
+      json("[10,1e300]", "[1,2]", "1", "530"),         json("[10,20]", "[1,2]", "-1.0", "530"),                                                        // not an unsigned 32-bit integer
+      json("[10,20]", "[1,2]", "4294967296.0", "530"),
+  };
+  for (const auto& wrongJson : wrongJsons) {
+    EXPECT_THROW((void)Converter::convertFromJson(wrongJson), WrongValueException) << wrongJson;
   }
 }
 

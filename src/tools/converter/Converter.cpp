@@ -35,6 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <google/protobuf/descriptor.h>
 #include <google/protobuf/util/json_util.h>
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -202,22 +203,49 @@ namespace {
     }
   }
 
+  // the largest integer up to which a double holds every integer exactly
+  constexpr double MAX_EXACT_INTEGER_IN_DOUBLE = 9007199254740992.0;  // 2^53
+
+  /*
+   * Returns the integer of a JSON number written with a decimal point or an exponent, e.g. 10.0 or 1e1, as JSON of other
+   * tools often writes integers (Python writes a float 10.0 as "10.0"), and as pcore_ts reads them. Such a number is read as
+   * a double, so it is only accepted up to 2^53, where every integer is still exact: 9007199254740993.0 would silently
+   * become 9007199254740992. Integers written without decimal point or exponent are read exactly in the full 64-bit range.
+   */
+  std::optional<int64_t> integralDouble(const Json& value) {
+    if (!value.is_number_float()) {
+      return std::nullopt;
+    }
+    const double number = value.get<double>();
+    if (std::trunc(number) != number || std::fabs(number) > MAX_EXACT_INTEGER_IN_DOUBLE) {
+      return std::nullopt;
+    }
+    return static_cast<int64_t>(number);
+  }
+
   // C++-specific: a JSON number is not limited to the types of this library, so integers are checked when they are read
   int64_t toInt64(const Json& value, const std::string& valueName) {
     if (value.is_number_unsigned() && value.get<uint64_t>() > static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) {
       throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must fit into int64");
     }
-    if (!value.is_number_integer()) {
-      throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be integers");
+    if (value.is_number_integer()) {
+      return value.get<int64_t>();
     }
-    return value.get<int64_t>();
+    if (const auto integer = integralDouble(value)) {
+      return *integer;
+    }
+    throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be integers (with a decimal point or an exponent only up to 2^53)");
   }
 
   uint32_t toUint32(const Json& value, const std::string& valueName) {
-    if (!value.is_number_unsigned() || value.get<uint64_t>() > std::numeric_limits<uint32_t>::max()) {
+    std::optional<int64_t> integer = integralDouble(value);
+    if (value.is_number_unsigned() && value.get<uint64_t>() <= std::numeric_limits<uint32_t>::max()) {
+      integer = static_cast<int64_t>(value.get<uint64_t>());
+    }
+    if (!integer.has_value() || *integer < 0 || *integer > std::numeric_limits<uint32_t>::max()) {
       throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be an unsigned 32-bit integer");
     }
-    return value.get<uint32_t>();
+    return static_cast<uint32_t>(*integer);
   }
 
   // Returns the enum value with the given name (without prefix), or 0 (UNSPECIFIED) for an unknown name,
