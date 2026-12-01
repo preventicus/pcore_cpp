@@ -19,6 +19,14 @@ test-job:
   script:
     - make unittest
 
+# the tests again, with AddressSanitizer and UndefinedBehaviorSanitizer (see the target sanitize in the Makefile)
+sanitizer-job:
+  stage: test
+  variables:
+    UBSAN_OPTIONS: print_stacktrace=1
+  script:
+    - make sanitize
+
 doxygen-job:
   stage: build
   script:

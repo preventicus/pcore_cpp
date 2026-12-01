@@ -123,6 +123,8 @@ builds the library `pcore_extern` (`libpcore_extern.a`), the tests and the examp
 - `build/test/bin/unitTest` — the tests of this implementation
 
 `make format` formats the sources with clang-format, `make doxygen` generates the API documentation into `html/`.
+`make sanitize` builds and runs the tests once more with AddressSanitizer and UndefinedBehaviorSanitizer in `build-sanitize/`,
+which stop a test at every access outside of memory and every undefined behavior (as the CI does).
 
 To implement a new version of the specification, change the tag in `.pcore-version` and reconfigure: the proto file, the version
 stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag.

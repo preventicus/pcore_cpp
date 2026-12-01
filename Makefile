@@ -40,7 +40,14 @@ unittest:
 build:
 		mkdir -p build && cd build && cmake .. && make -j 8
 
+# Builds and runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer in a build directory of its own: every
+# access outside of memory and every undefined behavior that a test triggers stops the test. Protobuf itself is not
+# instrumented.
+SANITIZE_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+sanitize:
+		mkdir -p build-sanitize && cd build-sanitize && cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$(SANITIZE_FLAGS)" -DCMAKE_EXE_LINKER_FLAGS="$(SANITIZE_FLAGS)" && make -j 8 && ctest --output-on-failure
+
 doxygen:
 		doxygen doxyConfig
 
-.PHONY: all format unittest build doxygen
+.PHONY: all format unittest build sanitize doxygen
