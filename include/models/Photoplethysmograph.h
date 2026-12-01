@@ -46,7 +46,7 @@ namespace PCore {
    * @typedef Color
    * @brief The protobuf enum Data.Sensor.Photoplethysmograph.Color: the color channel of a camera-based PPG.
    */
-  using Color = com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color;
+  using Color = PhotoplethysmographPb::Color;
 
   /**
    * @typedef Wavelength

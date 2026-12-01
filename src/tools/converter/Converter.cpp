@@ -126,7 +126,7 @@ namespace {
     if (sensor.typeHolds<Accelerometer>()) {
       const auto& accelerometer = std::get<Accelerometer>(*sensor.type);
       OrderedJson accelerometerJson;
-      accelerometerJson["type"] = enumToJson(accelerometer.type, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Name(accelerometer.type), ACCELEROMETER_TYPE_PREFIX);
+      accelerometerJson["type"] = enumToJson(accelerometer.type, AccelerometerPb::Type_Name(accelerometer.type), ACCELEROMETER_TYPE_PREFIX);
       accelerometerJson["channel"] = accelerometer.channel;
       json["accelerometer"] = accelerometerJson;
     }
@@ -138,7 +138,7 @@ namespace {
       }
       if (photoplethysmograph.lightHolds<Color>()) {
         const auto color = std::get<Color>(*photoplethysmograph.light);
-        photoplethysmographJson["color"] = enumToJson(color, com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Name(color), COLOR_PREFIX);
+        photoplethysmographJson["color"] = enumToJson(color, PhotoplethysmographPb::Color_Name(color), COLOR_PREFIX);
       }
       photoplethysmographJson["channel"] = photoplethysmograph.channel;
       json["photoplethysmograph"] = photoplethysmographJson;
@@ -383,9 +383,8 @@ namespace {
     const auto readChannel = [](const Json& typeJson) { return typeJson.contains("channel") ? toUint32(typeJson["channel"], "Sensor channel") : Channel{0}; };
     if (json.contains("accelerometer")) {
       const auto& accelerometerJson = json["accelerometer"];
-      const auto type = accelerometerJson.contains("type")
-                            ? enumFromJson<AccelerometerType>(accelerometerJson["type"], ACCELEROMETER_TYPE_PREFIX, com::preventicus::pcore::Data_Sensor_Accelerometer_Type_Parse, "Accelerometer type")
-                            : AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
+      const auto type = accelerometerJson.contains("type") ? enumFromJson<AccelerometerType>(accelerometerJson["type"], ACCELEROMETER_TYPE_PREFIX, AccelerometerPb::Type_Parse, "Accelerometer type")
+                                                           : AccelerometerType::Data_Sensor_Accelerometer_Type_TYPE_UNSPECIFIED;
       sensor.type = Accelerometer{type, readChannel(accelerometerJson)};
     } else if (json.contains("electrocardiogram")) {
       sensor.type = Electrocardiogram{readChannel(json["electrocardiogram"])};
@@ -393,8 +392,7 @@ namespace {
       const auto& photoplethysmographJson = json["photoplethysmograph"];
       Photoplethysmograph photoplethysmograph;
       if (photoplethysmographJson.contains("color")) {
-        photoplethysmograph.light =
-            enumFromJson<Color>(photoplethysmographJson["color"], COLOR_PREFIX, com::preventicus::pcore::Data_Sensor_Photoplethysmograph_Color_Parse, "Photoplethysmograph color");
+        photoplethysmograph.light = enumFromJson<Color>(photoplethysmographJson["color"], COLOR_PREFIX, PhotoplethysmographPb::Color_Parse, "Photoplethysmograph color");
       } else if (photoplethysmographJson.contains("wavelengthNm")) {
         photoplethysmograph.light = toUint32(photoplethysmographJson["wavelengthNm"], "Photoplethysmograph wavelength");
       }

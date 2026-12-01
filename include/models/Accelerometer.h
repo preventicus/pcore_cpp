@@ -42,7 +42,7 @@ namespace PCore {
    * @typedef AccelerometerType
    * @brief The protobuf enum Data.Sensor.Accelerometer.Type (x, y or z coordinate or the Euclidean differences norm).
    */
-  using AccelerometerType = com::preventicus::pcore::Data_Sensor_Accelerometer_Type;
+  using AccelerometerType = AccelerometerPb::Type;
 
   /**
    * @struct Accelerometer
