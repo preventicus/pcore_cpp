@@ -38,6 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <algorithm>
 #include <functional>
 #include <nlohmann/json.hpp>
+#include <utility>
 #include "Exceptions.h"
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
@@ -388,6 +389,35 @@ TEST(ConverterTest, ConvertFromJsonNumberTooLargeTest) {
   };
   for (const auto& json : jsons) {
     EXPECT_THROW((void)Converter::convertFromJson(json), WrongValueException) << json;
+  }
+}
+
+TEST(ConverterTest, ConvertFromJsonMessagesWithoutInputValuesTest) {
+  // Exception messages end up in logs and must not quote values of the input, which may be personal data. The path of a
+  // field of the proto file is kept, since it helps to find the error.
+  const Json sensor = ECG_SENSOR_JSON;
+  auto unknownValuesType = sensor;
+  unknownValuesType["valuesType"] = "Patient Max Mustermann";
+  auto compressedJson = Json::parse(compressedEcgJson());
+  compressedJson["metadata"] = {{"device", {{"id", 4711}}}};
+
+  const std::vector<std::pair<std::string, std::string>> jsonsAndFieldPaths = {
+      {Json{{"timestamps", {10, 20, 30}}, {"sensors", {unknownValuesType}}}.dump(), ""},
+      {Json{{"metadata", {{"timezoneOffsetMin", "Patient Max Mustermann"}}}, {"timestamps", {10, 20, 30}}, {"sensors", {sensor}}}.dump(), "timezone_offset_min"},
+      {Json{{"metadata", {{"device", {{"id", 4711}}}}}, {"timestamps", {10, 20, 30}}, {"sensors", {sensor}}}.dump(), "device.id"},
+      {Json{{"metadata", {{"device", {{"firmwareVersion", "Patient Max Mustermann"}}}}}, {"timestamps", {10, 20, 30}}, {"sensors", {sensor}}}.dump(), "device.firmware_version"},
+      {compressedJson.dump(), "metadata.device.id"},
+  };
+  for (const auto& [json, fieldPath] : jsonsAndFieldPaths) {
+    try {
+      (void)Converter::convertFromJson(json);
+      ADD_FAILURE() << "no exception for " << json;
+    } catch (const InvalidDataException& exception) {
+      const std::string message = exception.what();
+      EXPECT_EQ(message.find("Mustermann"), std::string::npos) << message;
+      EXPECT_EQ(message.find("4711"), std::string::npos) << message;
+      EXPECT_NE(message.find(fieldPath), std::string::npos) << message;
+    }
   }
 }
 

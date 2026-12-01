@@ -60,6 +60,10 @@ const auto dataPb = PcoreFile::readPcoreBinary("rejected.pcore", {false});
 
 Errors of the file system (e.g. a missing file) are thrown as `std::system_error`.
 
+Exception messages do not quote values of the data (e.g. a device id or a wrong timezone offset), since messages often end
+up in logs; a message about malformed JSON names the field instead. Messages of `PcoreFile` contain the path of the file,
+which may itself be personal data if file names contain e.g. patient identifiers.
+
 Writing replaces a file as a whole: the content goes into a new file next to it, which then takes the place of the old one.
 If writing fails, e.g. because the disk is full, the old file stays as it was. The directory must be writable.
 

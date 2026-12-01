@@ -231,6 +231,30 @@ namespace {
     return value;
   }
 
+  /*
+   * Returns a description of a failed protobuf JSON read for an exception message, e.g. " (field device.id has a wrong type)".
+   *
+   * The message of the status is not used as it is, since it quotes the value it could not read (e.g. a device id or the
+   * text of a wrong timezone offset), and exception messages end up in logs. Only the path of the field is taken from it,
+   * which consists of names of the proto file; anything else gives an empty description.
+   */
+  std::string describeFailedRead(const google::protobuf::util::Status& status) {
+    const std::string message(status.message());
+    if (message.size() < 3 || message[0] != '(') {
+      return "";
+    }
+    const auto end = message.find(')');
+    if (end == std::string::npos || end == 1 || end > 200) {
+      return "";
+    }
+    const auto fieldPath = message.substr(1, end - 1);
+    const bool isFieldPath = std::all_of(fieldPath.begin(), fieldPath.end(), [](const char character) {
+      return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9') || character == '_' || character == '.' || character == '[' ||
+             character == ']';
+    });
+    return isFieldPath ? " (field " + fieldPath + " has a wrong type or value)" : "";
+  }
+
   // Reads protobuf JSON into messagePb. Unknown fields are ignored, so that JSON of a newer version of the format can be read.
   auto parseProtobufJson(const std::string& json, google::protobuf::Message* messagePb) {
     google::protobuf::util::JsonParseOptions options;
@@ -282,7 +306,7 @@ namespace {
     MetadataPb metadataPb;
     const auto status = parseProtobufJson(reducedToMessageFields(json["metadata"], *MetadataPb::descriptor()).dump(), &metadataPb);
     if (!status.ok()) {
-      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata is malformed (" + status.ToString() + ")");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Metadata is malformed" + describeFailedRead(status));
     }
     Metadata metadata;
     MetadataDecompressor::decompress(metadata, metadataPb);
@@ -303,7 +327,7 @@ namespace {
     } else if (valuesType == DOUBLE_VALUES_CONTAINER) {
       sensor.values = json["values"].get<DoubleValues>();
     } else {
-      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "Unsupported valuesType: " + valuesType);
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "valuesType must be " + INT_VALUES_CONTAINER + " or " + DOUBLE_VALUES_CONTAINER);
     }
 
     const auto readChannel = [](const Json& typeJson) { return typeJson.contains("channel") ? toUint32(typeJson["channel"], "Sensor channel") : Channel{0}; };
@@ -360,7 +384,7 @@ std::string Converter::convertToJson(const DataPb& dataPb, const DataForm dataFo
       const auto status = google::protobuf::util::MessageToJsonString(dataPb, &json);
       if (!status.ok()) {
         // unreachable: every message can be written as protobuf JSON
-        throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "The data cannot be written as JSON (" + status.ToString() + ")");
+        throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "The data cannot be written as JSON");
       }
       // re-indented with nlohmann/json, since protobuf only knows one fixed indentation
       return indent > 0 ? dump(OrderedJson::parse(json), indent) : json;
@@ -404,7 +428,7 @@ DataPb Converter::convertFromJson(const std::string& json) {
     DataPb dataPb;
     const auto status = parseProtobufJson(json, &dataPb);
     if (!status.ok()) {
-      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON is not compressed pcore data in the protobuf JSON format (" + status.ToString() + ")");
+      throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON is not compressed pcore data in the protobuf JSON format" + describeFailedRead(status));
     }
     Inspector::validateCompressed(dataPb);
     return dataPb;
