@@ -460,7 +460,10 @@ std::string Converter::convertToJson(const DataPb& dataPb, const DataForm dataFo
   throw InvalidDataException(CONVERT_TO_JSON_FUNCTION_NAME, "Unknown data form");
 }
 
-DataPb Converter::convertFromJson(const std::string& json) {
+DataPb Converter::convertFromJson(const std::string& json, const ConvertFromJsonOptions& options) {
+  if (options.maxSizeInBytes.has_value() && json.size() > *options.maxSizeInBytes) {
+    throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON is larger than the maximum of " + std::to_string(*options.maxSizeInBytes) + " bytes given in the options");
+  }
   bool isCompressedForm = false;
   Json parsedJson;  // only filled for the decompressed form
   try {

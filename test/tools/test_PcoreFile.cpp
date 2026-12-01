@@ -381,6 +381,36 @@ TEST_F(PcoreFileTest, DISABLED_PcoreDecodeTooLargeDataTest) {
   }
 }
 
+TEST_F(PcoreFileTest, PcoreMaxSizeTest) {
+  // a reader of files from sources it does not control can limit their size; larger input is rejected before it is decoded
+  const auto dataPb = TestData::compressedEcgData();
+  const auto raw = dataPb.SerializeAsString();
+  PcoreFile::writePcoreBinary(dataPb, path("maxSizeTest.pcore"));
+  PcoreFile::writePcoreJson("{\"a\": 1}", path("maxSizeTest.json"));
+  const auto expectTooLarge = [](const std::function<void()>& read, const std::string& expectedMessage) {
+    try {
+      read();
+      ADD_FAILURE() << "no exception";
+    } catch (const InvalidDataException& exception) {
+      EXPECT_NE(std::string(exception.what()).find(expectedMessage), std::string::npos) << exception.what();
+    }
+  };
+
+  // exactly the size is accepted, one byte less is not; also without validation
+  EXPECT_NO_THROW((void)PcoreFile::readPcoreBinary(path("maxSizeTest.pcore"), {true, raw.size()}));
+  EXPECT_NO_THROW((void)PcoreFile::decodePcoreBinary(raw, {true, raw.size()}));
+  const auto tooSmall = raw.size() - 1;
+  const auto message = "larger than the maximum of " + std::to_string(tooSmall) + " bytes given in the options";
+  expectTooLarge([&] { (void)PcoreFile::readPcoreBinary(path("maxSizeTest.pcore"), {true, tooSmall}); }, message);
+  expectTooLarge([&] { (void)PcoreFile::readPcoreBinary(path("maxSizeTest.pcore"), {false, tooSmall}); }, message);
+  expectTooLarge([&] { (void)PcoreFile::decodePcoreBinary(raw, {false, tooSmall}); }, message);
+
+  EXPECT_EQ(PcoreFile::readPcoreJson(path("maxSizeTest.json"), {8}), "{\"a\": 1}");
+  expectTooLarge([&] { (void)PcoreFile::readPcoreJson(path("maxSizeTest.json"), {7}); }, "larger than the maximum of 7 bytes");
+  // without the option there is no limit for JSON, and the limit of protobuf for binary data
+  EXPECT_EQ(PcoreFile::readPcoreJson(path("maxSizeTest.json")), "{\"a\": 1}");
+}
+
 TEST_F(PcoreFileTest, PcoreNormalDataTest) {
   const auto dataWritePb = DataCompressor::compress(TestData::buildNormalData());
   PcoreFile::writePcoreBinary(dataWritePb, path("normalTest.pcore"));

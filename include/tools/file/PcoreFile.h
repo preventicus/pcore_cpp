@@ -34,6 +34,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_PCOREFILE_H
 #define PCORE_CPP_PCOREFILE_H
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include "ProtobufDefinitions.h"
@@ -53,6 +55,27 @@ namespace PCore {
      * and decompressing or converting it still fails.
      */
     bool validate = true;
+
+    /**
+     * @brief The largest accepted size of the file or bytes in bytes; larger input is rejected before it is read or decoded.
+     *
+     * Unset (the default), only the limit of protobuf applies (2 GiB). Set it when the data comes from a source you do not
+     * control: decoding and decompressing can need about 35 times the size of the data in memory, e.g. 1.7 GiB for a valid
+     * file of 48 MiB with one byte per value. Usual recordings are far smaller (about 500 KB), so e.g. 50 MB leaves room.
+     */
+    std::optional<size_t> maxSizeInBytes;
+  };
+
+  /**
+   * @struct ReadPcoreJsonOptions
+   * @brief Options of PcoreFile::readPcoreJson.
+   */
+  struct ReadPcoreJsonOptions {
+    /**
+     * @brief The largest accepted size of the file in bytes; a larger file is rejected before it is read. Unset (the default),
+     *        there is no limit. See ReadPcoreBinaryOptions::maxSizeInBytes.
+     */
+    std::optional<size_t> maxSizeInBytes;
   };
 
   /**
@@ -87,7 +110,8 @@ namespace PCore {
      * @param options Optional. {false} returns the decoded data without validating it, which is meant for examining a file
      *                that the validation rejects.
      * @return The compressed data, validated unless the validation was switched off.
-     * @throws InvalidDataException If the file is larger than 2 GiB (the largest data protobuf can parse; it is not read then),
+     * @throws InvalidDataException If the file is larger than options.maxSizeInBytes or than 2 GiB (the largest data protobuf can
+     *                              parse; it is not read then),
      *                              if the content cannot be decoded (e.g. a truncated file or a file of another format),
      *                              or if the data is structurally inconsistent, e.g. empty.
      * @throws WrongValueException If a single value is outside of its allowed range.
@@ -106,7 +130,8 @@ namespace PCore {
      * @param options Optional. {false} returns the decoded data without validating it, which is meant for examining data that
      *                the validation rejects.
      * @return The compressed data, validated unless the validation was switched off.
-     * @throws InvalidDataException If the bytes are 2 GiB or more (the largest data protobuf can parse), if they cannot be
+     * @throws InvalidDataException If the bytes are more than options.maxSizeInBytes or 2 GiB or more (the largest data protobuf can
+     *                              parse), if they cannot be
      *                              decoded (e.g. truncated content or content of another format), or if the data is structurally
      *                              inconsistent, e.g. empty.
      * @throws WrongValueException If a single value is outside of its allowed range.
@@ -124,10 +149,12 @@ namespace PCore {
     /**
      * @brief Reads the content of a JSON file.
      * @param path The path of the file.
+     * @param options Optional. {maxSizeInBytes} rejects a larger file before it is read.
      * @return The content of the file, e.g. for Converter::convertFromJson.
+     * @throws InvalidDataException If the file is larger than options.maxSizeInBytes.
      * @throws std::system_error If the file cannot be read.
      */
-    [[nodiscard]] static std::string readPcoreJson(const std::string& path);
+    [[nodiscard]] static std::string readPcoreJson(const std::string& path, const ReadPcoreJsonOptions& options = {});
   };
 }  // namespace PCore
 

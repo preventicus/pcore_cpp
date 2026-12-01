@@ -80,6 +80,23 @@ If writing fails, e.g. because the disk is full, the old file stays as it was. T
 A new file can only be read and written by its owner (permissions `0600`), since it holds health data. To share it with
 other users, change its permissions after writing; an existing file keeps its permissions when it is written again.
 
+### Data from sources you do not control
+
+Decoding and decompressing can need about 35 times the size of the data in memory: a valid file in which every value takes
+one byte grows by a factor of eight for every list of values and timestamps. A file of 48 MiB, for example, needs about
+1.7 GiB. Usual recordings are far smaller (about 500 KB). If you read files or JSON from sources you do not control, e.g.
+uploads to a service, limit their size, so that a crafted file cannot exhaust the memory:
+
+```cpp
+const auto dataPb = PcoreFile::readPcoreBinary(path, {true, 50'000'000});   // validate, at most 50 MB
+const auto bytesPb = PcoreFile::decodePcoreBinary(bytes, {true, 50'000'000});
+const auto json = PcoreFile::readPcoreJson(path, {50'000'000});
+const auto jsonPb = Converter::convertFromJson(json, {50'000'000});
+```
+
+Larger input is rejected with an `InvalidDataException` before it is read or parsed. Without the option only the limit of
+protobuf applies to binary data (2 GiB) and there is no limit for JSON. Best reject large uploads already when receiving them.
+
 ### 64-bit integers
 
 Unix timestamps (`UnixTimestamp`, milliseconds) and integer sensor values are signed 64-bit integers. The full range is

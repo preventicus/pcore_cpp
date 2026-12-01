@@ -460,6 +460,21 @@ TEST(ConverterTest, ConvertFromJsonMessagesWithoutInputValuesTest) {
   }
 }
 
+TEST(ConverterTest, ConvertFromJsonMaxSizeTest) {
+  // a reader of JSON from sources it does not control can limit its size; a larger string is rejected before it is parsed
+  for (const auto& json : {compressedEcgJson(), Converter::convertToJson(TestData::compressedEcgData(), DataForm::Decompressed)}) {
+    EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(json, {json.size()}), TestData::compressedEcgData()));
+    try {
+      (void)Converter::convertFromJson(json, {json.size() - 1});
+      ADD_FAILURE() << "no exception";
+    } catch (const InvalidDataException& exception) {
+      EXPECT_NE(std::string(exception.what()).find("larger than the maximum of " + std::to_string(json.size() - 1) + " bytes"), std::string::npos);
+    }
+  }
+  // the limit is checked before parsing, so also JSON that is not valid is rejected because of its size
+  EXPECT_THROW((void)Converter::convertFromJson("{nope", {3}), InvalidDataException);
+}
+
 TEST(ConverterTest, ConvertFromJsonMalformedMetadataTest) {
   // metadata fields of the wrong type are rejected when reading
   const std::vector<Json> malformedMetadata = {

@@ -38,8 +38,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <cerrno>
 #include <filesystem>
 #include <limits>
+#include <optional>
 #include <random>
 #include <system_error>
+#include <utility>
 #include "Exceptions.h"
 #include "tools/inspector/Inspector.h"
 
@@ -50,6 +52,19 @@ namespace {
   constexpr size_t MAX_PROTOBUF_MESSAGE_SIZE = std::numeric_limits<int32_t>::max();
   const std::string TOO_LARGE_MESSAGE = "is larger than 2 GiB, the largest data protobuf can serialize and parse";
 
+  // the message for input larger than the maximum of the options; the maximum is a setting, not a value of the data
+  std::string largerThanMaximumMessage(const std::string& subject, const size_t maxSizeInBytes) {
+    return subject + " is larger than the maximum of " + std::to_string(maxSizeInBytes) + " bytes given in the options";
+  }
+
+  // the effective limit of binary data and the message for data beyond it: the maximum of the options or the limit of protobuf
+  std::pair<size_t, std::string> binarySizeLimit(const std::string& subject, const std::optional<size_t> maxSizeInBytes) {
+    if (maxSizeInBytes.has_value() && *maxSizeInBytes < MAX_PROTOBUF_MESSAGE_SIZE) {
+      return {*maxSizeInBytes, largerThanMaximumMessage(subject, *maxSizeInBytes)};
+    }
+    return {MAX_PROTOBUF_MESSAGE_SIZE, subject + " " + TOO_LARGE_MESSAGE};
+  }
+
   [[noreturn]] void throwFileError(const std::string& functionName, const std::string& path, const int error) {
     throw std::system_error(error, std::generic_category(), functionName + ": " + path);
   }
@@ -57,10 +72,10 @@ namespace {
   /*
    * Reads the whole content of a file. Every error of the file system is thrown as std::system_error with the error number
    * of the failing call: a directory (EISDIR, as in pcore_ts), a missing file, but also a read error in the middle of the
-   * file, which must not look like the end of the file. A file larger than maxSize is rejected with an InvalidDataException,
-   * if possible before it is read.
+   * file, which must not look like the end of the file. A file larger than maxSize is rejected with an InvalidDataException
+   * with tooLargeMessage, if possible before it is read.
    */
-  std::string readFile(const std::string& functionName, const std::string& path, const size_t maxSize = std::numeric_limits<size_t>::max()) {
+  std::string readFile(const std::string& functionName, const std::string& path, const std::optional<size_t> maxSize, const std::string& tooLargeMessage) {
     const int descriptor = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
     if (descriptor < 0) {
       throwFileError(functionName, path, errno);
@@ -79,11 +94,11 @@ namespace {
     }
     const auto tooLarge = [&] {
       ::close(descriptor);
-      throw InvalidDataException(functionName, "The file " + TOO_LARGE_MESSAGE + ": " + path);
+      throw InvalidDataException(functionName, tooLargeMessage + ": " + path);
     };
     std::string content;
     if (S_ISREG(status.st_mode)) {
-      if (static_cast<uint64_t>(status.st_size) > maxSize) {
+      if (maxSize.has_value() && static_cast<uint64_t>(status.st_size) > *maxSize) {
         tooLarge();
       }
       content.reserve(static_cast<size_t>(status.st_size));
@@ -103,7 +118,7 @@ namespace {
       }
       content.append(buffer, static_cast<size_t>(numberOfBytes));
       // the size above may have been 0 (e.g. for a pipe) or the file may have grown since
-      if (content.size() > maxSize) {
+      if (maxSize.has_value() && content.size() > *maxSize) {
         tooLarge();
       }
     }
@@ -222,13 +237,15 @@ void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) 
 }
 
 DataPb PcoreFile::readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options) {
-  const auto raw = readFile("PcoreFile::readPcoreBinary", path, MAX_PROTOBUF_MESSAGE_SIZE);
+  const auto [maxSize, tooLargeMessage] = binarySizeLimit("The file", options.maxSizeInBytes);
+  const auto raw = readFile("PcoreFile::readPcoreBinary", path, maxSize, tooLargeMessage);
   return decodeAndValidate(raw, options, "PcoreFile::readPcoreBinary", "The file cannot be decoded as pcore data: " + path);
 }
 
 DataPb PcoreFile::decodePcoreBinary(const std::string_view bytes, const ReadPcoreBinaryOptions& options) {
-  if (bytes.size() > MAX_PROTOBUF_MESSAGE_SIZE) {
-    throw InvalidDataException("PcoreFile::decodePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
+  const auto [maxSize, tooLargeMessage] = binarySizeLimit("The data", options.maxSizeInBytes);
+  if (bytes.size() > maxSize) {
+    throw InvalidDataException("PcoreFile::decodePcoreBinary", tooLargeMessage);
   }
   return decodeAndValidate(bytes, options, "PcoreFile::decodePcoreBinary", "The data cannot be decoded as pcore data");
 }
@@ -237,6 +254,7 @@ void PcoreFile::writePcoreJson(const std::string& json, const std::string& path)
   writeFile("PcoreFile::writePcoreJson", json, path);
 }
 
-std::string PcoreFile::readPcoreJson(const std::string& path) {
-  return readFile("PcoreFile::readPcoreJson", path);
+std::string PcoreFile::readPcoreJson(const std::string& path, const ReadPcoreJsonOptions& options) {
+  const auto tooLargeMessage = options.maxSizeInBytes.has_value() ? largerThanMaximumMessage("The file", *options.maxSizeInBytes) : std::string();
+  return readFile("PcoreFile::readPcoreJson", path, options.maxSizeInBytes, tooLargeMessage);
 }

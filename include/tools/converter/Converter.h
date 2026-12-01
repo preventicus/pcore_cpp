@@ -34,11 +34,25 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef PCORE_CPP_CONVERTER_H
 #define PCORE_CPP_CONVERTER_H
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include "ProtobufDefinitions.h"
 #include "tools/converter/DataForm.h"
 
 namespace PCore {
+  /**
+   * @struct ConvertFromJsonOptions
+   * @brief Options of Converter::convertFromJson.
+   */
+  struct ConvertFromJsonOptions {
+    /**
+     * @brief The largest accepted size of the JSON string in bytes; a larger string is rejected before it is parsed.
+     *        Unset (the default), there is no limit. See ReadPcoreBinaryOptions::maxSizeInBytes.
+     */
+    std::optional<size_t> maxSizeInBytes;
+  };
+
   /**
    * @class Converter
    * @brief Converts compressed data (DataPb) into JSON and back.
@@ -71,13 +85,14 @@ namespace PCore {
      * @brief Converts a JSON string of either form into compressed data. The form is recognized by the timestamps container
      *        (compressedTimestampsContainer or compressed_timestamps_container).
      * @param json The JSON string.
+     * @param options Optional. {maxSizeInBytes} rejects a larger string before it is parsed.
      * @return The compressed data, validated.
-     * @throws InvalidDataException If the string is not valid JSON, does not have the structure of one of the two forms or
-     *                              holds structurally inconsistent data.
+     * @throws InvalidDataException If the string is larger than options.maxSizeInBytes, is not valid JSON, does not have the
+     *                              structure of one of the two forms or holds structurally inconsistent data.
      * @throws WrongValueException If a single value is outside of its allowed range. This includes a number that does not fit
      *                             into a 64-bit floating-point number (e.g. 1e999), wherever it stands in the JSON (C++-specific).
      */
-    [[nodiscard]] static DataPb convertFromJson(const std::string& json);
+    [[nodiscard]] static DataPb convertFromJson(const std::string& json, const ConvertFromJsonOptions& options = {});
   };
 }  // namespace PCore
 
