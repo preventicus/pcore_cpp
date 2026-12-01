@@ -42,8 +42,9 @@ namespace PCore {
    * @typedef UnixTimestamp
    * @brief A Unix timestamp in milliseconds (UTC).
    *
-   * It is a signed 64-bit integer, because the pcore specification demands signed 64-bit arithmetic.
-   * Negative timestamps are rejected when compressing, since first_unix_timestamp_ms is a uint64.
+   * C++-specific: it is a signed 64-bit integer, because the pcore specification demands signed 64-bit arithmetic (pcore_ts
+   * uses a JavaScript number, limited to ±(2^53 - 1)). Negative timestamps are rejected when compressing, since
+   * first_unix_timestamp_ms is a uint64; decompressed timestamps beyond INT64_MAX are rejected by Inspector::validateCompressed.
    */
   using UnixTimestamp = int64_t;
 

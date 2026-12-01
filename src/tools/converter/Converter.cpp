@@ -62,6 +62,7 @@ namespace {
   const std::string INT_VALUES_CONTAINER = "intValuesContainer";
   const std::string DOUBLE_VALUES_CONTAINER = "doubleValuesContainer";
 
+  // C++-specific: doubles are written the nlohmann way, e.g. 3.0 where pcore_ts (JavaScript) writes 3; both libraries read either
   std::string dump(const OrderedJson& json, const int indent) {
     // The validation rejects strings that are not valid UTF-8 before any JSON is written. Should one get here anyway,
     // it is replaced instead of failing.
@@ -245,6 +246,7 @@ namespace {
     throw WrongValueException(CONVERT_FROM_JSON_FUNCTION_NAME, valueName + " must be integers (with a decimal point or an exponent only up to 2^53)");
   }
 
+  // C++-specific: as toInt64, for channel and wavelength, which are uint32 in protobuf
   uint32_t toUint32(const Json& value, const std::string& valueName) {
     std::optional<int64_t> integer = integralDouble(value);
     if (value.is_number_unsigned() && value.get<uint64_t>() <= std::numeric_limits<uint32_t>::max()) {
@@ -477,6 +479,8 @@ DataPb Converter::convertFromJson(const std::string& json) {
 
   if (isCompressedForm) {
     DataPb dataPb;
+    // C++-specific: a 64-bit integer that does not fit into its protobuf type is a parse error of the protobuf JSON reader
+    // (InvalidDataException), where pcore_ts, which checks the safe-integer range itself, throws a WrongValueException
     const auto status = parseProtobufJson(json, &dataPb);
     if (!status.ok()) {
       throw InvalidDataException(CONVERT_FROM_JSON_FUNCTION_NAME, "The JSON is not compressed pcore data in the protobuf JSON format" + describeFailedRead(status));

@@ -46,7 +46,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace PCore;
 
 namespace {
-  // Protobuf can only serialize and parse messages smaller than 2 GiB.
+  // C++-specific: protobuf can only serialize and parse messages smaller than 2 GiB (pcore_ts runs out of memory long before).
   constexpr size_t MAX_PROTOBUF_MESSAGE_SIZE = std::numeric_limits<int32_t>::max();
   const std::string TOO_LARGE_MESSAGE = "is larger than 2 GiB, the largest data protobuf can serialize and parse";
 
@@ -209,7 +209,7 @@ namespace {
 
 void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
   Inspector::validateCompressed(dataPb);
-  // checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
+  // C++-specific, checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
   if (dataPb.ByteSizeLong() > MAX_PROTOBUF_MESSAGE_SIZE) {
     throw InvalidDataException("PcoreFile::writePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
   }
