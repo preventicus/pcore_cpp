@@ -10,3 +10,5 @@ cmake-build-default
 /html*/
 *.pcore
 *.pcore.json
+# review reports of /full-review stay local
+/docs/review-*.md
