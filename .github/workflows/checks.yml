@@ -1,0 +1,93 @@
+name: Checks
+
+# Runs the checks of CLAUDE.md on every pull request and on pushes to master, like the GitLab CI (.gitlab-ci.yml) does.
+# The GitLab CI runs in the image of docker/, which lies in an internal registry; GitHub builds on ubuntu-22.04, the base
+# of that image, and installs the same tool versions: g++ 11, clang-format 14 and CMake 3.24, the minimum version.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# Read-only token: the checks only read files. Pull requests from forks run with their own code, so the workflow must not
+# get write access or secrets.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request makes an older run obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # make format must leave no diff (= style-job)
+  style:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      # another version of clang-format can format differently, so the version is pinned
+      - name: Install clang-format 14
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-14
+          clang-format-14 --version
+
+      - name: Format
+        run: make format CLANG_FORMAT=clang-format-14
+
+      - name: Check for differences
+        run: git diff --exit-code
+
+  # the tests (= test-job) and the tests with AddressSanitizer and UndefinedBehaviorSanitizer (= sanitizer-job)
+  tests:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: unittest
+            build-dir: build
+          - target: sanitize
+            build-dir: build-sanitize
+    env:
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      # the minimum version of CMAKE_MINIMUM_REQUIRED in CMakeLists.txt, so that the CI notices when the project starts
+      # to need a newer one (the runner itself has a newer CMake)
+      - name: Install CMake 3.24
+        run: |
+          python3 -m pip install --user "cmake==3.24.*"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # the AddressSanitizer of g++ 11 cannot handle the 32 random bits of mmap of newer kernels and stops every test
+      # with "AddressSanitizer:DEADLYSIGNAL"; 28 bits is the usual value
+      - name: Limit mmap randomization for AddressSanitizer
+        if: matrix.target == 'sanitize'
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Show tool versions
+        id: versions
+        run: |
+          cmake --version
+          g++ --version
+          echo "protobuf=$(git rev-parse HEAD:external/google-protobuf)" >> "$GITHUB_OUTPUT"
+          echo "compiler=$(g++ -dumpfullversion)" >> "$GITHUB_OUTPUT"
+
+      # building protobuf takes most of the time; scripts/install_protobuf.sh skips it if its stamp (commit, build type,
+      # compiler) matches the installed one, otherwise it builds protobuf again
+      - name: Cache protobuf
+        uses: actions/cache@v4
+        with:
+          path: ${{ matrix.build-dir }}/google/protobuf
+          key: protobuf-${{ matrix.target }}-${{ steps.versions.outputs.protobuf }}-gcc-${{ steps.versions.outputs.compiler }}
+
+      - name: Build and test
+        run: make ${{ matrix.target }}

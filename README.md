@@ -155,6 +155,9 @@ builds the library `pcore_extern` (`libpcore_extern.a`), the tests and the examp
 `make sanitize` builds and runs the tests once more with AddressSanitizer and UndefinedBehaviorSanitizer in `build-sanitize/`,
 which stop a test at every access outside of memory and every undefined behavior (as the CI does).
 
+The checks run on every pull request on GitHub (`.github/workflows/checks.yml`): `make format` with clang-format 14 must leave
+no diff, and `make unittest` and `make sanitize` must pass, with g++ 11 and CMake 3.24, the minimum version.
+
 To implement a new version of the specification, change the tag in `.pcore-version` and reconfigure: the proto file, the version
 stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag.
 

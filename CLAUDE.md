@@ -17,7 +17,7 @@ This repo is **one implementation of a language-agnostic format spec**. Two sibl
 
 ```bash
 make unittest                       # mkdir build, cmake, make -j 8, ctest (= CI test-job); Release unless -DCMAKE_BUILD_TYPE is given
-make format                         # clang-format -i on src, include, test, examples (= CI style-job, must leave no diff)
+make format                         # clang-format -i on src, include, test, examples (= CI style-job, must leave no diff); the CI uses clang-format 14 (CLANG_FORMAT=clang-format-14)
 make doxygen                        # html/ from include/
 make sanitize                       # tests with AddressSanitizer + UndefinedBehaviorSanitizer in build-sanitize/ (= CI sanitizer-job)
 
@@ -28,7 +28,10 @@ cmake -S . -B build && cmake --build build -j 8
 ./build/bin/pcore_file_example      # also pcore_inspector_example, pcore_converter_example (write into the cwd)
 ```
 
-Building needs CMake ≥ 3.24 (`CMAKE_MINIMUM_REQUIRED` in `CMakeLists.txt`). The CI image is built from `docker/` and holds exactly that version; its tag in `docker/deploy.env` and in `.gitlab-ci.yml` must be the same, and after changing `docker/Dockerfile` the image has to be built and pushed (`cd docker && make build push`) before the CI can use it.
+Building needs CMake ≥ 3.24 (`CMAKE_MINIMUM_REQUIRED` in `CMakeLists.txt`). There are two CIs with the same checks (style, tests, tests with sanitizers), both on Ubuntu 22.04 with g++ 11, clang-format 14 and exactly that CMake version; keep them alike:
+
+- **GitLab** (`origin`, `.gitlab-ci.yml`) runs in the image built from `docker/`; its tag in `docker/deploy.env` and in `.gitlab-ci.yml` must be the same, and after changing `docker/Dockerfile` the image has to be built and pushed (`cd docker && make build push`) before the CI can use it.
+- **GitHub** (`github` = `preventicus/pcore_cpp`, `.github/workflows/checks.yml`, as in pcore_ts) runs on every pull request and push to `master` on the runner `ubuntu-22.04`, which cannot use the internal image and installs the same versions itself; it caches the protobuf build per submodule commit and compiler.
 
 Configuring needs network access (github.com) for FetchContent: the spec tag, googletest 1.12.1 and nlohmann/json 3.11.3. Protobuf **3.21.9** comes from the submodule `external/google-protobuf` (`git submodule update --init --recursive`) and is built once at configure time into `build/google/protobuf` by `scripts/install_protobuf.sh` (skipped when exactly this submodule commit and build type are already installed; the script records them in `build/google/protobuf/.install_protobuf_stamp` and builds protobuf again when they change or when an earlier build was interrupted). Generated code (`pcore.pb.h/.cc`, `PcoreVersion.h`) goes to `build/generated/pcore/` — never into the source tree, never hand-edited.
 

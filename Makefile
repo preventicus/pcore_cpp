@@ -30,9 +30,11 @@
 all: format unittest
 
 SOURCE_DIRS = src include test examples
+# another version of clang-format can format differently; the CI pins version 14 with make format CLANG_FORMAT=clang-format-14
+CLANG_FORMAT ?= clang-format
 
 format:
-		find $(SOURCE_DIRS) -name "*.cpp" -o -name "*.h" | xargs clang-format -i
+		find $(SOURCE_DIRS) -name "*.cpp" -o -name "*.h" | xargs $(CLANG_FORMAT) -i
 
 unittest:
 		mkdir -p build && cd build && cmake .. && make -j 8 && ctest --output-on-failure
