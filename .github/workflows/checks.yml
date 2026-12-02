@@ -1,8 +1,7 @@
 name: Checks
 
-# Runs the checks of CLAUDE.md on every pull request and on pushes to master, like the GitLab CI (.gitlab-ci.yml) does.
-# The GitLab CI runs in the image of docker/, which lies in an internal registry; GitHub builds on ubuntu-22.04, the base
-# of that image, and installs the same tool versions: g++ 11, clang-format 14 and CMake 3.24, the minimum version.
+# Runs the checks of CLAUDE.md on every pull request and on pushes to master: on ubuntu-22.04 with g++ 11, clang-format 14
+# and CMake 3.24, the minimum version.
 on:
   pull_request:
   push:
@@ -19,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # make format must leave no diff (= style-job)
+  # make format must leave no diff
   style:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
@@ -40,7 +39,7 @@ jobs:
       - name: Check for differences
         run: git diff --exit-code
 
-  # the tests (= test-job) and the tests with AddressSanitizer and UndefinedBehaviorSanitizer (= sanitizer-job)
+  # the tests (make unittest) and the tests with AddressSanitizer and UndefinedBehaviorSanitizer (make sanitize)
   tests:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
