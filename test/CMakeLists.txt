@@ -28,35 +28,38 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
-SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/test/lib)
-SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/test/lib)
-SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/test/bin)
-SET(BINARY ${CMAKE_PROJECT_NAME}_test)
-SET(FACTORIES_INCLUDES ${PROJECT_SOURCE_DIR}/test/exampleFactories/include/)
-SET(JSON ${PROJECT_SOURCE_DIR}/test/JsonDataTest/})
-INCLUDE_DIRECTORIES(${FACTORIES_INCLUDES})
-INCLUDE_DIRECTORIES(${COMMON_INCLUDES})
-INCLUDE_DIRECTORIES(${JSON})
-INCLUDE(FetchContent)
+
+
+# The archive of the tag release-1.12.1 with its checksum: should the tag ever be moved, the build stops instead of
+# silently testing with other code (as for nlohmann/json in the main CMakeLists.txt)
 FETCHCONTENT_DECLARE(
     googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        release-1.12.1
+    URL      https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz
+    URL_HASH SHA256=81964fe578e9bd7c94dfdb09c8e4d6e6759e19967e397dbea48d1c10e45d0df2
 )
+# googletest is only needed to build the tests, it is not installed together with the library
+SET(INSTALL_GTEST OFF)
 FETCHCONTENT_MAKEAVAILABLE(googletest)
-INCLUDE_DIRECTORIES(${gtest__INCLUDE_DIRS})
-
-FILE(GLOB TEST_SRC_FILES ${PROJECT_SOURCE_DIR}/test/*.cpp)
-File(GLOB FACTORIES_SRC ${PROJECT_SOURCE_DIR}/test/exampleFactories/src/*.cpp)
-File(GLOB FACTORIES_H ${PROJECT_SOURCE_DIR}/test/exampleFactories/include/*.h)
-FILE(GLOB JSON_FLIES ${PROJECT_SOURCE_DIR}/test/JsonTestData/*.json)
-ADD_LIBRARY(FACTORIES STATIC ${FACTORIES_H} ${FACTORIES_SRC})
-TARGET_LINK_LIBRARIES(FACTORIES jsoncpp_lib)
-
-ADD_EXECUTABLE(
-    runUnitTest ${TEST_SRC_FILES})
-
 INCLUDE(GoogleTest)
-TARGET_LINK_LIBRARIES(runUnitTest  gtest gtest_main)
-TARGET_LINK_LIBRARIES(runUnitTest FACTORIES libpcore_extern)
-gtest_DISCOVER_TESTS(runUnitTest)
+
+SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test/bin)
+
+FILE(GLOB SPEC_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/spec/*.cpp)
+
+# Tests of this implementation: every source file below test/ except the spec test sources. They are removed by name and
+# not with a pattern, since the path of the project may contain characters that have a meaning in a regular expression.
+FILE(GLOB_RECURSE UNIT_TEST_SRC_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/test/*.cpp)
+LIST(REMOVE_ITEM UNIT_TEST_SRC_FILES ${SPEC_TEST_SRC_FILES})
+ADD_EXECUTABLE(unitTest ${UNIT_TEST_SRC_FILES})
+TARGET_INCLUDE_DIRECTORIES(unitTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
+TARGET_LINK_LIBRARIES(unitTest gtest_main pcore_extern nlohmann_json::nlohmann_json)
+TARGET_COMPILE_OPTIONS(unitTest PRIVATE ${PCORE_COMPILE_OPTIONS})
+GTEST_DISCOVER_TESTS(unitTest)
+
+# Language-neutral test cases of the pcore specification, read from unittest/**/*.json of the tag in .pcore-version
+ADD_EXECUTABLE(specTest ${SPEC_TEST_SRC_FILES})
+TARGET_INCLUDE_DIRECTORIES(specTest PRIVATE ${PROJECT_SOURCE_DIR}/test)
+TARGET_COMPILE_DEFINITIONS(specTest PRIVATE PCORE_SPEC_UNITTEST_DIR="${pcore_SOURCE_DIR}/unittest")
+TARGET_LINK_LIBRARIES(specTest gtest_main pcore_extern nlohmann_json::nlohmann_json)
+TARGET_COMPILE_OPTIONS(specTest PRIVATE ${PCORE_COMPILE_OPTIONS})
+GTEST_DISCOVER_TESTS(specTest)

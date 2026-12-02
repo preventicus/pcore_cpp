@@ -27,14 +27,29 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-make all: format unit 
+all: format unittest
+
+SOURCE_DIRS = src include test examples
+# another version of clang-format can format differently; the CI pins version 14 with make format CLANG_FORMAT=clang-format-14
+CLANG_FORMAT ?= clang-format
+
 format:
-		find src -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		find test/ | grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		find include -not -path "*/protobuf*"| grep ".*/.*\.\(c\|cpp\|h\)$$"| xargs clang-format -i
-		
-unit:
-		cd build && cmake .. && make && ctest 
+		find $(SOURCE_DIRS) -name "*.cpp" -o -name "*.h" | xargs $(CLANG_FORMAT) -i
+
+unittest:
+		mkdir -p build && cd build && cmake .. && make -j 8 && ctest --output-on-failure
 
 build:
-		cd build && cmake .. && make 
+		mkdir -p build && cd build && cmake .. && make -j 8
+
+# Builds and runs the tests with AddressSanitizer and UndefinedBehaviorSanitizer in a build directory of its own: every
+# access outside of memory and every undefined behavior that a test triggers stops the test. Protobuf itself is not
+# instrumented.
+SANITIZE_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+sanitize:
+		mkdir -p build-sanitize && cd build-sanitize && cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="$(SANITIZE_FLAGS)" -DCMAKE_EXE_LINKER_FLAGS="$(SANITIZE_FLAGS)" && make -j 8 && ctest --output-on-failure
+
+doxygen:
+		doxygen doxyConfig
+
+.PHONY: all format unittest build sanitize doxygen

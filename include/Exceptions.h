@@ -1,8 +1,8 @@
 /*
 
-Created by Steve Merschel 2023
+Created by Steve Merschel 2026
 
-Copyright © 2023 PREVENTICUS GmbH
+Copyright © 2026 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -31,118 +31,73 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-#pragma once
+#ifndef PCORE_CPP_EXCEPTIONS_H
+#define PCORE_CPP_EXCEPTIONS_H
 
 #include <exception>
-#include <utility>
-#include "string"
+#include <string>
 
 namespace PCore {
-/**
- * @class PcoreException
- * @brief Base class for custom exceptions in the PCore namespace.
- */
-class PcoreException : public std::exception {
- public:
   /**
-   * @brief Get the error message associated with the exception.
-   * @return The error message as a null-terminated character array.
+   * @class Exception
+   * @brief Base class of the exceptions that are thrown when data violates the pcore validation rules.
+   *
+   * The message has the form "<function name>: <message>".
    */
-  [[nodiscard]] const char* what() const noexcept final { return message.c_str(); }
+  class Exception : public std::exception {
+   public:
+    /**
+     * @brief Returns the message of the exception.
+     * @return The message as a null-terminated character array.
+     */
+    [[nodiscard]] const char* what() const noexcept final { return message.c_str(); }
 
- protected:
+    /**
+     * @brief Returns the name of the function that threw the exception.
+     * @return The function name, e.g. "Inspector::validateCompressed".
+     */
+    [[nodiscard]] const std::string& getFunctionName() const noexcept { return functionName; }
+
+   protected:
+    /**
+     * @brief Constructs an exception.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
+     */
+    Exception(const std::string& functionName, const std::string& message) : functionName(functionName), message(functionName + ": " + message) {}
+
+   private:
+    std::string functionName;
+    std::string message;
+  };
+
   /**
-   * @brief Construct a PcoreException with the given function name.
-   * @param functionName The name of the function where the exception occurred.
+   * @class InvalidDataException
+   * @brief The data is structurally inconsistent (missing parts, mismatching lengths, timestamps that are not strictly increasing, ...).
    */
-  explicit PcoreException(std::string functionName) : functionName(std::move(functionName)), message() {}
+  class InvalidDataException : public Exception {
+   public:
+    /**
+     * @brief Constructs an InvalidDataException.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
+     */
+    InvalidDataException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
+  };
 
-  const std::string functionName;
-  std::string message;
-};
-
-/**
- * @class PCore::NullPointerException
- * @brief Exception thrown when a null pointer is encountered in a function.
- *
- * The `NullPointerException` class is used to indicate a situation where a null pointer is encountered
- * in a function. It includes the name of the function and the name of the null pointer in the error message.
- */
-class NullPointerException : public PcoreException {
- public:
   /**
-   * @brief Construct a NullPointerException with the given function name and pointer name.
-   * @param functionName The name of the function where the null pointer was encountered.
-   * @param pointerName The name of the null pointer that caused the exception.
+   * @class WrongValueException
+   * @brief A single value is outside of its allowed range.
    */
-  explicit NullPointerException(const std::string& functionName, const std::string& pointerName) noexcept
-      : PcoreException(functionName), pointerName(pointerName) {
-    message = "NullPointerException: In " + functionName + " pointer " + pointerName + " is null.\n";
-  }
-
- private:
-  const std::string pointerName;
-};
-
-/**
- * @class PCore::WrongDataFormException
- * @brief Exception thrown when the DataForm value is unexpected in a function.
- *
- * The `WrongDataFormException` class is used to indicate a situation where the `DataForm` value is unexpected
- * in a function. It includes a custom text message to provide additional details.
- */
-class WrongDataFormException : public PcoreException {
- public:
-  /**
-   * @brief Construct a WrongDataFormException with the given function name and custom text message.
-   * @param functionName The name of the function where the exception occurred.
-   * @param text The custom text message describing the unexpected data form.
-   */
-  explicit WrongDataFormException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
-    message = "Wrong DataForm: In " + functionName + ": " + text + "\n";
-  }
-
- private:
-  const std::string text;
-};
-
-/**
- * @class PCore::WrongValueException
- * @brief Exception thrown when a function receives an unexpected value.
- *
- * The `WrongValueException` class is used to indicate a situation where a function receives an unexpected value.
- * It includes a custom text message to provide additional details.
- */
-class WrongValueException : public PcoreException {
- public:
-  /**
-   * @brief Construct a WrongValueException with the given function name and custom text message.
-   * @param functionName The name of the function where the exception occurred.
-   * @param text The custom text message describing the unexpected value.
-   */
-  explicit WrongValueException(const std::string& functionName, const std::string& text) noexcept : PcoreException(functionName), text(text) {
-    message = "Wrong Value: In " + functionName + ": " + text + "\n";
-  }
-
- private:
-  const std::string text;
-};
-
-/**
- * @class PCore::ShouldNotBeCalledException
- * @brief Exception thrown when a function should not be called.
- *
- * The `ShouldNotBeCalledException` class is used to indicate a situation where a function should not be called,
- * but it is called unexpectedly. It includes the name of the function in the error message.
- */
-class ShouldNotBeCalledException : public PcoreException {
- public:
-  /**
-   * @brief Construct a ShouldNotBeCalledException with the given function name.
-   * @param functionName The name of the function that should not be called.
-   */
-  explicit ShouldNotBeCalledException(const std::string& functionName) noexcept : PcoreException(functionName) {
-    message = functionName + " should not be called\n";
-  }
-};
+  class WrongValueException : public Exception {
+   public:
+    /**
+     * @brief Constructs a WrongValueException.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
+     */
+    WrongValueException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
+  };
 }  // namespace PCore
+
+#endif  // PCORE_CPP_EXCEPTIONS_H

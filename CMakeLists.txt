@@ -29,114 +29,144 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 
-# Minimum required version
-CMAKE_MINIMUM_REQUIRED(VERSION 3.12.0)
 
-# TODO with first release: Receive the current version from git
-#EXECUTE_PROCESS(COMMAND git describe --tags
-#    OUTPUT_VARIABLE GIT_TAG_VERSION
-#    OUTPUT_STRIP_TRAILING_WHITESPACE
-# )
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\1" PCORE_MAJOR_VERSION_GIT ${GIT_TAG_VERSION})
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\2" PCORE_MINOR_VERSION_GIT ${GIT_TAG_VERSION})
-#STRING(REGEX REPLACE "v([0-9]+)\\.([0-9]+)\\.([0-9]+).*" "\\3" PCORE_PATCH_VERSION_GIT ${GIT_TAG_VERSION})
-# Write default version numbers. Values can be overwritten on command line.
-#SET(PCORE_MAJOR_VERSION "${PCORE_MAJOR_VERSION_GIT}" CACHE STRING "pcore major version")
-#SET(PCORE_MINOR_VERSION "${PCORE_MINOR_VERSION_GIT}" CACHE STRING "pcore minor version")
-#SET(PCORE_PATCH_VERSION "${PCORE_PATCH_VERSION_GIT}" CACHE STRING "pcore patch version")
-#SET(PCORE_PRE_RELEASE_VERSION "" CACHE STRING "pcore pre-release version")
+# 3.24 is needed for FetchContent: since that version the files of a downloaded archive get the time of their extraction
+# (policy CMP0135), so that a changed archive is rebuilt reliably.
+CMAKE_MINIMUM_REQUIRED(VERSION 3.24)
 
-SET(PCORE_MAJOR_VERSION "0" CACHE STRING "pcore major version")
-SET(PCORE_MINOR_VERSION "0" CACHE STRING "pcore minor version")
-SET(PCORE_PATCH_VERSION "1" CACHE STRING "pcore patch version")
-STRING(CONCAT PCORE_VERSION "${PCORE_MAJOR_VERSION}.${PCORE_MINOR_VERSION}.${PCORE_PATCH_VERSION}")
+# Version of this library (not of the pcore specification, see .pcore-version).
+# The values can be overwritten on the command line.
+SET(PCORE_CPP_VERSION_MAJOR "0" CACHE STRING "pcore_cpp major version")
+SET(PCORE_CPP_VERSION_MINOR "0" CACHE STRING "pcore_cpp minor version")
+SET(PCORE_CPP_VERSION_PATCH "1" CACHE STRING "pcore_cpp patch version")
+STRING(CONCAT PCORE_CPP_VERSION "${PCORE_CPP_VERSION_MAJOR}.${PCORE_CPP_VERSION_MINOR}.${PCORE_CPP_VERSION_PATCH}")
 
-# Set project title
-PROJECT(pcore_cpp VERSION "${PCORE_VERSION}")
-CONFIGURE_FILE(configure/pcoreConfig.h.in include/pcoreConfig.h)
+PROJECT(pcore_cpp VERSION "${PCORE_CPP_VERSION}" LANGUAGES CXX)
 
-SET(CMAKE_CXX_FLAGS "-g -Wall")
 SET(CMAKE_CXX_STANDARD 17)
-SET(COMMON_INCLUDES ${PROJECT_SOURCE_DIR}/include)
-LIST(APPEND COMMON_INCLUDES ${PROJECT_SOURCE_DIR}/build/google/protobuf/include)
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-INCLUDE_DIRECTORIES(${COMMON_INCLUDES})
+# Without a build type, CMake compiles without any optimization. A build of its own therefore defaults to Release; a
+# project that includes this one decides itself. Debug or RelWithDebInfo (both with debug information) can be chosen with
+# -DCMAKE_BUILD_TYPE=...; the type is passed on to the build of protobuf.
+IF(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    SET(CMAKE_BUILD_TYPE Release CACHE STRING "Build type: Release, Debug, RelWithDebInfo or MinSizeRel" FORCE)
+ENDIF()
+MESSAGE(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
+
+#[[
+  Use in another project
+
+  The project can be built on its own or as a part of another project (ADD_SUBDIRECTORY or FetchContent). As a part of
+  another project it only builds the library pcore_extern, unless that project switches the tests or examples on.
+  Nothing here changes settings of the other project: the compile options below are only given to the targets of this
+  project, and everything is written into PROJECT_BINARY_DIR.
+]]
+OPTION(PCORE_BUILD_TESTS "Build and register the tests of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
+OPTION(PCORE_BUILD_EXAMPLES "Build the examples of pcore_cpp" ${PROJECT_IS_TOP_LEVEL})
+SET(PCORE_COMPILE_OPTIONS -Wall)
 
 INCLUDE(FetchContent)
 
-FETCHCONTENT_DECLARE(
-        jsoncpp
-        GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
-        GIT_TAG        1.9.5
-)
-FETCHCONTENT_MAKEAVAILABLE(jsoncpp)
+#[[
+  pcore specification
 
-#Build Protobuf
-SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
-EXECUTE_PROCESS(
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
-    COMMAND ./INSTALL_PROTOBUF.sh  ${PROJECT_SOURCE_DIR}/external/google-protobuf ${PROTOBUF_ROOT})
-#Include Protobuf
-LIST(APPEND CMAKE_PREFIX_PATH ${PROTOBUF_ROOT}) 
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-config.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-module.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-options.cmake)
-INCLUDE(${PROTOBUF_ROOT}/lib/cmake/protobuf/protobuf-targets.cmake)
-
-INCLUDE(FindProtobuf)
-FIND_PACKAGE( Protobuf REQUIRED PATHS ${PROTOBUF_ROOT}/bin/lib/cmake/protobuf )
-if ( Protobuf_FOUND )
-    MESSAGE( STATUS "Protobuf version : ${Protobuf_VERSION}" )
-    MESSAGE( STATUS "Protobuf include path : ${Protobuf_INCLUDE_DIRS}" )
-    MESSAGE( STATUS "Protobuf libraries : ${Protobuf_LIBRARIES}" )
-    MESSAGE( STATUS "Protobuf compiler libraries : ${Protobuf_PROTOC_LIBRARIES}")
-    MESSAGE( STATUS "Protobuf lite libraries : ${Protobuf_LITE_LIBRARIES}")
-else()
-    MESSAGE( WARNING "Protobuf package not found -> specify search path via PROTOBUF_ROOT variable")
-endif()
+  The tag of github.com/preventicus/pcore that this library implements is named in .pcore-version.
+  The proto file is compiled from that tag, and the spec test cases (unittest/**/*.json) are read from it.
+]]
+# a changed .pcore-version makes the next build configure again
+SET_PROPERTY(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/.pcore-version)
+FILE(STRINGS ${PROJECT_SOURCE_DIR}/.pcore-version PCORE_SPEC_TAG LIMIT_COUNT 1)
+STRING(STRIP "${PCORE_SPEC_TAG}" PCORE_SPEC_TAG)
+IF(NOT PCORE_SPEC_TAG MATCHES "^v([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+    MESSAGE(FATAL_ERROR ".pcore-version must contain a tag of the form vMAJOR.MINOR.PATCH, but contains '${PCORE_SPEC_TAG}'")
+ENDIF()
+SET(PCORE_SPEC_VERSION_MAJOR ${CMAKE_MATCH_1})
+SET(PCORE_SPEC_VERSION_MINOR ${CMAKE_MATCH_2})
+SET(PCORE_SPEC_VERSION_PATCH ${CMAKE_MATCH_3})
+MESSAGE(STATUS "pcore specification: ${PCORE_SPEC_TAG}")
 
 FETCHCONTENT_DECLARE(
         pcore
         GIT_REPOSITORY https://github.com/preventicus/pcore.git
-        GIT_TAG        main
+        GIT_TAG        ${PCORE_SPEC_TAG}
+        GIT_SHALLOW    TRUE
 )
 FETCHCONTENT_MAKEAVAILABLE(pcore)
 
-FILE(TO_NATIVE_PATH ${CMAKE_CURRENT_BINARY_DIR}/_deps/pcore-src/protobuf_definitions/ PROTOMODEL_PATH)
-FILE(TO_NATIVE_PATH ${PROJECT_SOURCE_DIR}/include/protobuf PROTOBINDING_PATH)
+#[[
+  Protobuf
 
-FILE(GLOB DATAMODEL_PROTOS ${CMAKE_CURRENT_BINARY_DIR}/_deps/pcore-src/protobuf_definitions/*.proto)
+  Built from the submodule external/google-protobuf into the build directory when configuring.
+  The script builds it again when the commit of the submodule or the build type has changed.
+]]
+SET(PROTOBUF_ROOT ${PROJECT_BINARY_DIR}/google/protobuf)
+SET(PROTOBUF_ROOT_BUILD ${PROJECT_BINARY_DIR}/google/protobuf_build)
+# protobuf is built with the same cmake, compiler, toolchain and SDK as this project, so that the libraries fit together
+SET(ENV{CMAKE_EXECUTABLE} ${CMAKE_COMMAND})
+SET(ENV{CXX} ${CMAKE_CXX_COMPILER})
+IF(CMAKE_TOOLCHAIN_FILE)
+    SET(ENV{CMAKE_TOOLCHAIN_FILE} ${CMAKE_TOOLCHAIN_FILE})
+ENDIF()
+IF(CMAKE_OSX_SYSROOT)
+    SET(ENV{SDKROOT} ${CMAKE_OSX_SYSROOT})
+ENDIF()
+EXECUTE_PROCESS(
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/scripts/
+    COMMAND ./install_protobuf.sh ${PROJECT_SOURCE_DIR}/external/google-protobuf ${PROTOBUF_ROOT} ${PROTOBUF_ROOT_BUILD} "${CMAKE_BUILD_TYPE}"
+    RESULT_VARIABLE INSTALL_PROTOBUF_RESULT
+    OUTPUT_VARIABLE INSTALL_PROTOBUF_OUTPUT
+    ERROR_VARIABLE INSTALL_PROTOBUF_ERROR
+)
+IF(NOT INSTALL_PROTOBUF_RESULT EQUAL 0)
+    MESSAGE(FATAL_ERROR "install_protobuf.sh failed (exit code ${INSTALL_PROTOBUF_RESULT}).\n--- error output:\n${INSTALL_PROTOBUF_ERROR}\n--- output:\n${INSTALL_PROTOBUF_OUTPUT}")
+ENDIF()
 
+FIND_PACKAGE(Protobuf CONFIG REQUIRED PATHS ${PROTOBUF_ROOT} NO_DEFAULT_PATH)
+MESSAGE(STATUS "Protobuf version: ${Protobuf_VERSION}")
+SET(PROTOC_EXECUTABLE ${PROTOBUF_ROOT}/bin/protoc)
 
-FOREACH(proto ${DATAMODEL_PROTOS})
-   FILE(TO_NATIVE_PATH ${proto} proto_native)
-   EXECUTE_PROCESS(COMMAND ${PROTOBUF_PROTOC_EXECUTABLE} --proto_path=${PROTOMODEL_PATH} --cpp_out=${PROTOBINDING_PATH} ${proto_native}
-   RESULT_VARIABLE rv)
-   IF(${rv})
-        MESSAGE("Generation of data model returned ${rv} for proto ${proto_native}")
-   ENDIF()
-ENDFOREACH(proto)
+#[[
+  Generated code
 
+  pcore.pb.h/.cc and PcoreVersion.h are generated into the build directory, never into the source tree.
+  protoc writes into a directory of its own, and the files are only copied when their content has changed: protoc gives
+  its files a new time stamp on every run, and since nearly every source includes pcore.pb.h, every configure would
+  otherwise rebuild everything.
+]]
+SET(PCORE_GENERATED_DIR ${PROJECT_BINARY_DIR}/generated/pcore)
+SET(PCORE_PROTOC_OUTPUT_DIR ${PROJECT_BINARY_DIR}/generated/protoc-output)
+FILE(MAKE_DIRECTORY ${PCORE_GENERATED_DIR} ${PCORE_PROTOC_OUTPUT_DIR})
+SET(PCORE_PROTO_DIR ${pcore_SOURCE_DIR}/protobuf_definitions)
+EXECUTE_PROCESS(
+        COMMAND ${PROTOC_EXECUTABLE} --proto_path=${PCORE_PROTO_DIR} --cpp_out=${PCORE_PROTOC_OUTPUT_DIR} ${PCORE_PROTO_DIR}/pcore.proto
+        RESULT_VARIABLE PROTOC_RESULT
+        ERROR_VARIABLE PROTOC_ERROR
+)
+IF(NOT PROTOC_RESULT EQUAL 0)
+    MESSAGE(FATAL_ERROR "protoc failed with error: ${PROTOC_ERROR}")
+ENDIF()
+FOREACH(GENERATED_FILE pcore.pb.h pcore.pb.cc)
+    FILE(COPY_FILE ${PCORE_PROTOC_OUTPUT_DIR}/${GENERATED_FILE} ${PCORE_GENERATED_DIR}/${GENERATED_FILE} ONLY_IF_DIFFERENT)
+ENDFOREACH()
+CONFIGURE_FILE(configure/PcoreVersion.h.in ${PCORE_GENERATED_DIR}/PcoreVersion.h @ONLY)
 
-FILE(GLOB PROTO_SRC ${PROJECT_SOURCE_DIR}/include/protobuf/*.cc)
-FILE(GLOB PROTO_H ${PROJECT_SOURCE_DIR}/include/protobuf/*.h)
-
-
-INCLUDE_DIRECTORIES(${PROJECT_BINARY_DIR})
-
-LIST(APPEND CMAKE_PREFIX_PATH ${PROTO_ROOT})
-
-INCLUDE_DIRECTORIES(${Jsoncpp_INCLUDE_DIR})
-INCLUDE_DIRECTORIES(${Protobuf_INCLUDE_DIRS})
-INCLUDE_DIRECTORIES(${Pcore_INCLUDE_DIR})
-
-# Add source directory
+#[[
+  JSON library, used by the Converter and by the spec tests
+]]
+FETCHCONTENT_DECLARE(
+        nlohmann_json
+        URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+        URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+)
+FETCHCONTENT_MAKEAVAILABLE(nlohmann_json)
 
 ADD_SUBDIRECTORY(src)
 
-# Do some unit testing
-
-ENABLE_TESTING()
-
-
-ADD_SUBDIRECTORY(test)
+IF(PCORE_BUILD_TESTS)
+    ENABLE_TESTING()
+    ADD_SUBDIRECTORY(test)
+ENDIF()
+IF(PCORE_BUILD_EXAMPLES)
+    ADD_SUBDIRECTORY(examples)
+ENDIF()

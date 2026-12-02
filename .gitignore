@@ -1,10 +1,15 @@
 .DS_Store
 CMakeLists.txt.user
-build*
-include/protobuf/*
+/build*/
 .idea
 cmake-build-debug
 cmake-build-release
 cmake-build-debug-coverage
 cmake-build-default
 .vscode/
+/html*/
+*.pcore
+*.pcore.json
+# review reports of /full-review and plans stay local
+/docs/review-*.md
+/docs/plan-*.md
