@@ -177,7 +177,7 @@ runs the tests. As in a build of its own, protobuf is built and the pcore specif
 
 ## License
 
-Copyright © 2026 PREVENTICUS GmbH
+Copyright © 2023 PREVENTICUS GmbH
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
