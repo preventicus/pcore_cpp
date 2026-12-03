@@ -187,7 +187,11 @@ scheme as the TypeScript implementation pcore_ts:
 | PATCH | A fix of the library. |
 
 The library version counts independently of the version of the specification it implements (`.pcore-version`).
-Version 2.0.0 is the first release; it implements pcore 2.1.0.
+Which release implements which version of the specification:
+
+| pcore_cpp | pcore specification |
+|---|---|
+| [2.0.0](https://github.com/preventicus/pcore_cpp/releases/tag/v2.0.0) (first release) | [2.1.0](https://github.com/preventicus/pcore/tree/v2.1.0) |
 
 ## License
 
