@@ -175,6 +175,20 @@ The include directories, protobuf and C++17 come with the target `pcore_extern`.
 this case; `-DPCORE_BUILD_TESTS=ON` and `-DPCORE_BUILD_EXAMPLES=ON` switch them on, and `ctest --test-dir <build directory>/pcore_cpp`
 runs the tests. As in a build of its own, protobuf is built and the pcore specification is fetched when configuring.
 
+## Versioning
+
+Releases are git tags of the form `vMAJOR.MINOR.PATCH`, equal to `PCORE_CPP_VERSION_*` in `CMakeLists.txt`, the same
+scheme as the TypeScript implementation pcore_ts:
+
+| Part | Meaning |
+|---|---|
+| MAJOR | The generation of the pcore format that the library implements: `2` for pcore2. pcore1 is outdated and not supported. |
+| MINOR | A new feature or a changed interface of the library, also for a new minor version of the pcore specification. |
+| PATCH | A fix of the library. |
+
+The library version counts independently of the version of the specification it implements (`.pcore-version`).
+Version 2.0.0 is the first release; it implements pcore 2.1.0.
+
 ## License
 
 Copyright © 2023 PREVENTICUS GmbH
