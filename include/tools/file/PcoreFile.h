@@ -130,6 +130,42 @@ namespace PCore {
     static void writePcoreBinary(const DataPb& dataPb, const std::string& path);
 
     /**
+     * @brief Compresses data and returns the content of a binary pcore file, like writePcoreBinary, but as bytes instead of a file.
+     *
+     * Use it for content that is not written to the local disk by this class, e.g. sent over the network or stored in a
+     * database; it is the counterpart of decodePcoreBinary. The bytes are the same that writePcoreBinary writes into the file.
+     *
+     * @param data The decompressed data.
+     * @return The content of the binary pcore file.
+     * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty, or larger than 2 GiB, the largest data
+     *                              protobuf can serialize.
+     * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the pcore version of the data is newer than the version this library implements, or
+     *         of another major version.
+     */
+    [[nodiscard]] static std::string encodePcoreBinary(const Data& data);
+
+    /**
+     * @brief Returns the content of a binary pcore file for compressed data, after decompressing and compressing it again, like
+     *        writePcoreBinary, but as bytes instead of a file.
+     *
+     * Always use it, and never DataPb::SerializeAsString or SerializeToString alone, to give out compressed data in any way:
+     * only data that this library has compressed itself may be written (rule for writing of the pcore specification), and a
+     * compressed object does not tell whether that is the case. So the data is decompressed and compressed again, with the same
+     * rules as in writePcoreBinary(const DataPb&, ...): data of an older version gets the implemented version, data of a newer
+     * version is rejected. To pass on the bytes of a file unchanged, pass on the bytes that were read.
+     *
+     * @param dataPb The compressed data.
+     * @return The content of the binary pcore file.
+     * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty, or larger than 2 GiB, the largest data
+     *                              protobuf can serialize.
+     * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version, if it has none) is
+     *         not supported, or its pcore version is newer than the version this library implements, or of another major version.
+     */
+    [[nodiscard]] static std::string encodePcoreBinary(const DataPb& dataPb);
+
+    /**
      * @brief Reads a binary pcore file and validates its content.
      *
      * Data from a file is therefore valid compressed data, as the Inspector and the Converter expect it.
@@ -153,7 +189,8 @@ namespace PCore {
      * @brief Decodes the content of a binary pcore file and validates it, like readPcoreBinary, but from bytes instead of a path.
      *
      * Use it for content that is not read from the local disk by this class, e.g. received over the network or read from a
-     * database. Do not decode such content with DataPb::ParseFromString alone: that does not validate it.
+     * database; it is the counterpart of encodePcoreBinary. Do not decode such content with DataPb::ParseFromString alone: that
+     * does not validate it.
      *
      * @param bytes The content of a binary pcore file, e.g. a std::string; a std::vector<uint8_t> can be passed as
      *              {reinterpret_cast<const char*>(bytes.data()), bytes.size()}.

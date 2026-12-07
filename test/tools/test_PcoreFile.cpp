@@ -425,6 +425,48 @@ TEST_F(PcoreFileTest, PcoreDecodeBinaryTest) {
   EXPECT_THROW((void)PcoreFile::decodePcoreBinary("this is not pcore data"), InvalidDataException);
 }
 
+TEST_F(PcoreFileTest, PcoreEncodeBinaryTest) {
+  // content that is not written to the local disk by PcoreFile, e.g. sent over the network, is encoded to bytes with the same
+  // rules as writePcoreBinary (rule for writing of the pcore specification, as PcoreFile.encodePcoreBinary in pcore_ts)
+  const auto data = TestData::buildNormalData();
+  const auto dataPb = DataCompressor::compress(data);
+
+  // the same bytes as the file written by writePcoreBinary, from decompressed and from compressed data
+  PcoreFile::writePcoreBinary(data, path("encodeBinaryDataTest.pcore"));
+  EXPECT_EQ(PcoreFile::encodePcoreBinary(data), readRaw("encodeBinaryDataTest.pcore"));
+  PcoreFile::writePcoreBinary(dataPb, path("encodeBinaryDataPbTest.pcore"));
+  EXPECT_EQ(PcoreFile::encodePcoreBinary(dataPb), readRaw("encodeBinaryDataPbTest.pcore"));
+
+  // data that this library has compressed itself stays unchanged, and decoding the bytes gives the data back
+  EXPECT_EQ(PcoreFile::encodePcoreBinary(dataPb), dataPb.SerializeAsString());
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(PcoreFile::encodePcoreBinary(dataPb)), dataPb));
+  EXPECT_TRUE(MessageDifferencer::Equals(PcoreFile::decodePcoreBinary(PcoreFile::encodePcoreBinary(data)), dataPb));
+
+  // data of an older version is encoded as data of the implemented version
+  const auto olderDataPb = TestData::compressedEcgDataWithVersions(Version{2, 1, 0}, std::nullopt);
+  const auto encodedPb = PcoreFile::decodePcoreBinary(PcoreFile::encodePcoreBinary(olderDataPb));
+  TestData::expectCurrentPcoreVersion(encodedPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(encodedPb.metadata().min_reader_version());
+  EXPECT_TRUE(MessageDifferencer::Equals(encodedPb.compressed_timestamps_container(), olderDataPb.compressed_timestamps_container()));
+  EXPECT_TRUE(MessageDifferencer::Equals(encodedPb.sensors(0), olderDataPb.sensors(0)));
+
+  // data of a newer version may be read, but not compressed and therefore not encoded
+  const Version implemented = PcoreVersion::asVersion();
+  const auto newerDataPb = TestData::compressedEcgDataWithVersions(Version{implemented.major, implemented.minor + 1, 0}, implemented);
+  EXPECT_THROW((void)PcoreFile::encodePcoreBinary(newerDataPb), UnsupportedVersionException);
+  const auto newerData = DataDecompressor::decompress(newerDataPb);
+  EXPECT_THROW((void)PcoreFile::encodePcoreBinary(newerData), UnsupportedVersionException);
+
+  // a file written before the channel fields existed, with two sensors of the same identification, violates rule 10 for compressing
+  auto legacyDataPb = TestData::compressedEcgDataWithVersions(Version{2, 0, 0}, std::nullopt);
+  legacyDataPb.add_sensors()->CopyFrom(legacyDataPb.sensors(0));
+  EXPECT_THROW((void)PcoreFile::encodePcoreBinary(legacyDataPb), InvalidDataException);
+
+  // empty data is not valid and is not encoded
+  EXPECT_THROW((void)PcoreFile::encodePcoreBinary(DataPb()), InvalidDataException);
+  EXPECT_THROW((void)PcoreFile::encodePcoreBinary(Data()), InvalidDataException);
+}
+
 TEST_F(PcoreFileTest, DISABLED_PcoreDecodeTooLargeDataTest) {
   // C++-specific: protobuf cannot parse data of 2 GiB or more. Disabled by default, since it needs 2 GiB of memory; run it
   // with --gtest_also_run_disabled_tests.

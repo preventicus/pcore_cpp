@@ -48,7 +48,7 @@ const Data decompressed = DataDecompressor::decompress(Converter::convertFromJso
 ### Validation
 
 Data is validated wherever it enters or leaves the library: `DataCompressor::compress`, `DataDecompressor::decompress`,
-`PcoreFile::readPcoreBinary`, `PcoreFile::decodePcoreBinary`, `PcoreFile::writePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
+`PcoreFile::readPcoreBinary`, `PcoreFile::decodePcoreBinary`, `PcoreFile::writePcoreBinary`, `PcoreFile::encodePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
 `InvalidDataException` or a `WrongValueException` for invalid data, and an `UnsupportedVersionException` for data of a version
 that this library does not support (see [Versions of the data](#versions-of-the-data)). The `get…` functions of the `Inspector` therefore do not
 validate again; for a protobuf object that was built by hand, call `Inspector::validateCompressed` first.
@@ -60,15 +60,21 @@ file that cannot be decoded at all is still rejected with an `InvalidDataExcepti
 const auto dataPb = PcoreFile::readPcoreBinary("rejected.pcore", {false});
 ```
 
-### Reading from bytes
+### Reading and writing bytes
 
 `PcoreFile::readPcoreBinary` reads a local file. For the content of a `.pcore` file that comes from somewhere else, e.g. over
 the network or from a database, use `PcoreFile::decodePcoreBinary`. It does the same checks and takes the same options (as
 `PcoreFile.decodePcoreBinary` in pcore_ts). Do not decode such content with `DataPb::ParseFromString` alone, which does not
-validate it:
+validate it.
+
+Its counterpart `PcoreFile::encodePcoreBinary` returns the bytes that `PcoreFile::writePcoreBinary` would write into the file,
+with the same rules (see [Versions of the data](#versions-of-the-data)), for content that goes somewhere else than a local
+file (as `PcoreFile.encodePcoreBinary` in pcore_ts). Do not give out compressed data with `DataPb::SerializeAsString` alone,
+which bypasses the rule for writing:
 
 ```cpp
 const auto dataPb = PcoreFile::decodePcoreBinary(bytes);  // bytes: std::string or std::string_view
+const std::string encoded = PcoreFile::encodePcoreBinary(dataPb);  // or encodePcoreBinary(data) for decompressed data
 ```
 
 Errors of the file system (e.g. a missing file) are thrown as `std::system_error`.
@@ -115,7 +121,7 @@ The version rule is checked before all other rules and throws an `UnsupportedVer
   does not know and must never be saved.
 - **Compressing** (also `Converter::convertFromJson` of the decompressed form, which compresses) needs a supported pcore version.
   Since decompressing keeps it, data of a newer version can be read and shown, but not saved again.
-- **Writing** a binary file: only data that this library has compressed itself is written, so every file carries the implemented
+- **Writing** a binary file or its bytes (`PcoreFile::encodePcoreBinary`, the same rules): only data that this library has compressed itself is written, so every file carries the implemented
   version and satisfies all rules for compressing. `PcoreFile::writePcoreBinary(const Data&, path)` compresses the data.
   `PcoreFile::writePcoreBinary(const DataPb&, path)` decompresses and compresses it again, since a compressed object does not
   tell where it comes from: data of an older version is written as data of the implemented version, data of a newer version is
@@ -126,8 +132,8 @@ const auto dataPb = PcoreFile::readPcoreBinary("old.pcore");  // e.g. version 2.
 PcoreFile::writePcoreBinary(dataPb, "new.pcore");             // written as version 2.3.0
 ```
 
-  To give out compressed data in another way, e.g. to send it, serialize the result of `DataCompressor::compress`, not data
-  that was read. Passing on exactly the bytes that were read is not writing.
+  To give out compressed data in another way, e.g. to send it, use `PcoreFile::encodePcoreBinary`, not
+  `DataPb::SerializeAsString`. Passing on exactly the bytes that were read is not writing.
 
 A version is supported if it has the same major number and at most the minor number of the implemented version; the patch number
 is not compared. Data without version and data of version 0.0.0 counts as 2.0.0.

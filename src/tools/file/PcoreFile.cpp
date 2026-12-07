@@ -222,26 +222,44 @@ namespace {
     }
     return dataPb;
   }
+
+  /*
+   * Compresses data and returns the content of a binary pcore file for it, the part of writing shared by encodePcoreBinary and
+   * writePcoreBinary. Rule for writing of the pcore specification: only data that this library has compressed itself is given
+   * out. functionName is the name of the public function, for the message of data that is too large.
+   */
+  std::string encode(const Data& data, const char* functionName) {
+    const auto dataPb = DataCompressor::compress(data);  // validation is done in the compress method
+    // C++-specific, checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
+    if (dataPb.ByteSizeLong() > MAX_PROTOBUF_MESSAGE_SIZE) {
+      throw InvalidDataException(functionName, "The data " + TOO_LARGE_MESSAGE);
+    }
+    std::string raw;
+    if (!dataPb.SerializeToString(&raw)) {
+      // unreachable: a proto3 message without required fields and smaller than 2 GiB can always be serialized
+      throw InvalidDataException(functionName, "The data cannot be serialized");
+    }
+    return raw;
+  }
 }  // namespace
 
+std::string PcoreFile::encodePcoreBinary(const Data& data) {
+  return encode(data, "PcoreFile::encodePcoreBinary");
+}
+
+std::string PcoreFile::encodePcoreBinary(const DataPb& dataPb) {
+  // A compressed object does not tell whether this library has compressed it (rule for writing of the pcore specification),
+  // so it is decompressed and compressed again, with all rules for reading and compressing
+  return encodePcoreBinary(DataDecompressor::decompress(dataPb));
+}
+
 void PcoreFile::writePcoreBinary(const Data& data, const std::string& path) {
-  // Rule for writing of the pcore specification: only data that this library has compressed itself is written
-  const auto dataPb = DataCompressor::compress(data);  // validation is done in the compress method
-  // C++-specific, checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
-  if (dataPb.ByteSizeLong() > MAX_PROTOBUF_MESSAGE_SIZE) {
-    throw InvalidDataException("PcoreFile::writePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
-  }
-  std::string raw;
-  if (!dataPb.SerializeToString(&raw)) {
-    // unreachable: a proto3 message without required fields and smaller than 2 GiB can always be serialized
-    throw InvalidDataException("PcoreFile::writePcoreBinary", "The data cannot be serialized");
-  }
-  writeFile("PcoreFile::writePcoreBinary", raw, path);
+  // the same content as encodePcoreBinary; the message of data that is too large names this function
+  writeFile("PcoreFile::writePcoreBinary", encode(data, "PcoreFile::writePcoreBinary"), path);
 }
 
 void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
-  // A compressed object does not tell whether this library has compressed it (rule for writing of the pcore specification),
-  // so it is decompressed and compressed again, with all rules for reading and compressing
+  // decompressed and compressed again, as in encodePcoreBinary
   writePcoreBinary(DataDecompressor::decompress(dataPb), path);
 }
 
