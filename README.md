@@ -237,6 +237,7 @@ Which release implements which version of the specification:
 | pcore_cpp | pcore specification |
 |---|---|
 | [2.0.0](https://github.com/preventicus/pcore_cpp/releases/tag/v2.0.0) (first release) | [2.1.0](https://github.com/preventicus/pcore/tree/v2.1.0) |
+| [2.1.0](https://github.com/preventicus/pcore_cpp/releases/tag/v2.1.0) | [2.3.0](https://github.com/preventicus/pcore/tree/v2.3.0) |
 
 ## License
 

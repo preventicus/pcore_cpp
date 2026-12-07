@@ -37,7 +37,7 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.24)
 # Version of this library (not of the pcore specification, see .pcore-version).
 # The values can be overwritten on the command line.
 SET(PCORE_CPP_VERSION_MAJOR "2" CACHE STRING "pcore_cpp major version")
-SET(PCORE_CPP_VERSION_MINOR "0" CACHE STRING "pcore_cpp minor version")
+SET(PCORE_CPP_VERSION_MINOR "1" CACHE STRING "pcore_cpp minor version")
 SET(PCORE_CPP_VERSION_PATCH "0" CACHE STRING "pcore_cpp patch version")
 STRING(CONCAT PCORE_CPP_VERSION "${PCORE_CPP_VERSION_MAJOR}.${PCORE_CPP_VERSION_MINOR}.${PCORE_CPP_VERSION_PATCH}")
 
