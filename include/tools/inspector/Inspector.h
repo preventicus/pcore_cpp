@@ -35,6 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define PCORE_CPP_INSPECTOR_H
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 #include "ProtobufDefinitions.h"
@@ -42,6 +43,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "models/Metadata.h"
 #include "models/Sensor.h"
 #include "models/UnixTimestamp.h"
+#include "models/Version.h"
 
 namespace PCore {
   /**
@@ -97,7 +99,11 @@ namespace PCore {
     [[nodiscard]] static std::vector<SensorType> getSensorTypes(const DataPb& dataPb);
 
     /**
-     * @brief Validates decompressed data before it is compressed (compression rules 1 to 12 of the pcore specification).
+     * @brief Validates decompressed data before it is compressed (the version rule and compression rules 1 to 12 of the pcore
+     *        specification).
+     *
+     * The version rule is checked first: the pcore version of the metadata must be supported (see isUnsupportedVersion); the
+     * minimum reader version is not considered. So data of a newer version that could be decompressed is not compressed again.
      *
      * In addition (C++-specific), the strings of the device must be valid UTF-8, see checkDeviceStrings, and the data must
      * hold at most 2^31 - 1 Unix timestamps, the number of elements that a repeated field of protobuf can hold.
@@ -105,12 +111,16 @@ namespace PCore {
      * @param data The decompressed data.
      * @throws InvalidDataException If the data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the pcore version of the data is not supported.
      */
     static void validateDecompressed(const Data& data);
 
     /**
-     * @brief Validates compressed data before it is decompressed (decompression rules 1 to 12 of the pcore specification).
+     * @brief Validates compressed data before it is decompressed (the version rule and decompression rules 1 to 12 of the pcore
+     *        specification).
      *
+     * The version rule is checked first: the minimum reader version of the metadata, or its pcore version if it has none (data
+     * written before version 2.2.0), must be supported (see isUnsupportedVersion).
      * Sensor types and the uniqueness of sensor identifications are intentionally not checked, so that files written before
      * the channel fields existed can be read. In addition (C++-specific), every decompressed Unix timestamp must fit into the
      * signed 64-bit UnixTimestamp, and the strings of the device must be valid UTF-8 (see checkDeviceStrings).
@@ -118,10 +128,24 @@ namespace PCore {
      * @param dataPb The compressed data.
      * @throws InvalidDataException If the compressed data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version) is not supported.
      */
     static void validateCompressed(const DataPb& dataPb);
 
    private:
+    /**
+     * @brief Returns whether data of a version must be rejected (IsUnsupportedVersion of the version rule of the pcore specification).
+     *
+     * A version is supported if it has the same major number and not a higher minor number than the implemented version; the
+     * patch number is not compared. A version that is not set or is 0.0.0 counts as 2.0.0, since files of version 2.0.0 exist
+     * that do not carry their version.
+     *
+     * @param dataVersion The version from the metadata of the data, std::nullopt if it is not set.
+     * @param implementedVersion The version of the specification that this library implements (PcoreVersion).
+     * @return true if the data must be rejected.
+     */
+    [[nodiscard]] static bool isUnsupportedVersion(std::optional<Version> dataVersion, const Version& implementedVersion) noexcept;
+
     /**
      * @brief Checks that every double value is finite (compression rule 7, decompression rule 9).
      * @tparam DoubleRange A range of doubles: DoubleValues or the values of a DoubleValuesContainerPb.

@@ -64,6 +64,7 @@ TEST(MetadataBuilderTest, WithoutDeviceTest) {
   const auto metadata = MetadataBuilder().withTimezoneOffset(60).build();
   EXPECT_EQ(metadata.timezoneOffsetInMin, 60);
   EXPECT_EQ(metadata.pcoreVersion, PcoreVersion::asVersion());
+  EXPECT_EQ(metadata.minReaderVersion, PcoreMinReaderVersion::asVersion());
   EXPECT_FALSE(metadata.device.has_value());
 }
 

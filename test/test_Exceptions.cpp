@@ -50,11 +50,16 @@ TEST(ExceptionsTest, MessageStartsWithFunctionNameTest) {
   const WrongValueException wrongValueException("Class::otherFunction", "a value is out of range");
   EXPECT_STREQ(wrongValueException.what(), "Class::otherFunction: a value is out of range");
   EXPECT_EQ(wrongValueException.getFunctionName(), "Class::otherFunction");
+
+  const UnsupportedVersionException unsupportedVersionException("Class::thirdFunction", "the version is too new");
+  EXPECT_STREQ(unsupportedVersionException.what(), "Class::thirdFunction: the version is too new");
+  EXPECT_EQ(unsupportedVersionException.getFunctionName(), "Class::thirdFunction");
 }
 
-TEST(ExceptionsTest, BothExceptionsAreCaughtAsBaseClassTest) {
+TEST(ExceptionsTest, AllExceptionsAreCaughtAsBaseClassTest) {
   EXPECT_THROW(throw InvalidDataException("f", "m"), Exception);
   EXPECT_THROW(throw WrongValueException("f", "m"), Exception);
+  EXPECT_THROW(throw UnsupportedVersionException("f", "m"), Exception);
   EXPECT_THROW(throw WrongValueException("f", "m"), std::exception);
 }
 

@@ -38,6 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
+#include "compressor/VersionCompressor.h"
 
 using namespace PCore;
 
@@ -81,9 +82,29 @@ namespace TestData {
     return DataCompressor::compress(DataBuilder().withSensor(sensor).withTimestamps({10, 20, 30}).build());
   }
 
+  DataPb compressedEcgDataWithVersions(const std::optional<Version>& pcoreVersion, const std::optional<Version>& minReaderVersion) {
+    auto dataPb = compressedEcgData();
+    auto* metadataPb = dataPb.mutable_metadata();
+    metadataPb->clear_pcore_version();
+    metadataPb->clear_min_reader_version();
+    if (pcoreVersion.has_value()) {
+      VersionCompressor::compress(metadataPb->mutable_pcore_version(), *pcoreVersion);
+    }
+    if (minReaderVersion.has_value()) {
+      VersionCompressor::compress(metadataPb->mutable_min_reader_version(), *minReaderVersion);
+    }
+    return dataPb;
+  }
+
   void expectCurrentPcoreVersion(const VersionPb& versionPb) {
     EXPECT_EQ(versionPb.major(), PcoreVersion::major);
     EXPECT_EQ(versionPb.minor(), PcoreVersion::minor);
     EXPECT_EQ(versionPb.patch(), PcoreVersion::patch);
+  }
+
+  void expectCurrentMinReaderVersion(const VersionPb& versionPb) {
+    EXPECT_EQ(versionPb.major(), PcoreMinReaderVersion::major);
+    EXPECT_EQ(versionPb.minor(), PcoreMinReaderVersion::minor);
+    EXPECT_EQ(versionPb.patch(), PcoreMinReaderVersion::patch);
   }
 }  // namespace TestData

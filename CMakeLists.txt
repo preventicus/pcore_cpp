@@ -37,7 +37,7 @@ CMAKE_MINIMUM_REQUIRED(VERSION 3.24)
 # Version of this library (not of the pcore specification, see .pcore-version).
 # The values can be overwritten on the command line.
 SET(PCORE_CPP_VERSION_MAJOR "2" CACHE STRING "pcore_cpp major version")
-SET(PCORE_CPP_VERSION_MINOR "0" CACHE STRING "pcore_cpp minor version")
+SET(PCORE_CPP_VERSION_MINOR "1" CACHE STRING "pcore_cpp minor version")
 SET(PCORE_CPP_VERSION_PATCH "0" CACHE STRING "pcore_cpp patch version")
 STRING(CONCAT PCORE_CPP_VERSION "${PCORE_CPP_VERSION_MAJOR}.${PCORE_CPP_VERSION_MINOR}.${PCORE_CPP_VERSION_PATCH}")
 
@@ -85,6 +85,20 @@ SET(PCORE_SPEC_VERSION_MAJOR ${CMAKE_MATCH_1})
 SET(PCORE_SPEC_VERSION_MINOR ${CMAKE_MATCH_2})
 SET(PCORE_SPEC_VERSION_PATCH ${CMAKE_MATCH_3})
 MESSAGE(STATUS "pcore specification: ${PCORE_SPEC_TAG}")
+
+#[[
+  Minimum reader version: the oldest version of the specification whose implementations read the data that this library writes
+  (metadata.min_reader_version). It is not part of the tag, but fixed for every version of the specification in the table
+  "Minimum reader version" of its README. A new minor or major version of the specification must be looked up there.
+]]
+SET(PCORE_MIN_READER_VERSION_OF_SPEC "2.3")
+SET(PCORE_MIN_READER_VERSION_MAJOR 2)
+SET(PCORE_MIN_READER_VERSION_MINOR 1)
+SET(PCORE_MIN_READER_VERSION_PATCH 0)
+IF(NOT "${PCORE_SPEC_VERSION_MAJOR}.${PCORE_SPEC_VERSION_MINOR}" STREQUAL PCORE_MIN_READER_VERSION_OF_SPEC)
+    MESSAGE(FATAL_ERROR "The minimum reader version in CMakeLists.txt belongs to version ${PCORE_MIN_READER_VERSION_OF_SPEC} of the specification, "
+            "but .pcore-version names ${PCORE_SPEC_TAG}: take the minimum reader version of this version from the README of the specification")
+ENDIF()
 
 FETCHCONTENT_DECLARE(
         pcore

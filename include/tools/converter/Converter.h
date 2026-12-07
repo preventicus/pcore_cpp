@@ -78,6 +78,10 @@ namespace PCore {
      * @return The JSON string.
      * @throws InvalidDataException If the data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version, if it has none) is
+     *         newer than the version this library implements, or of another major version. Data of an older or a newer version
+     *         that may be read is shown in both forms; JSON is a view for inspection, not an exchange format, and JSON of data
+     *         of a newer version may lack fields that this library does not know.
      */
     [[nodiscard]] static std::string convertToJson(const DataPb& dataPb, DataForm dataForm, int indent = 0);
 
@@ -91,6 +95,9 @@ namespace PCore {
      *                              structure of one of the two forms or holds structurally inconsistent data.
      * @throws WrongValueException If a single value is outside of its allowed range. This includes a number that does not fit
      *                             into a 64-bit floating-point number (e.g. 1e999), wherever it stands in the JSON (C++-specific).
+     * @throws UnsupportedVersionException If the version of the data is newer than the version this library implements, or of
+     *         another major version: for the compressed form its minimum reader version (or its pcore version, if it has none),
+     *         for the decompressed form, which is compressed, its pcore version.
      */
     [[nodiscard]] static DataPb convertFromJson(const std::string& json, const ConvertFromJsonOptions& options = {});
   };

@@ -96,9 +96,11 @@ TEST(ConverterTest, NormalDataTest) {
 TEST(ConverterTest, DecompressedJsonFormTest) {
   // the same form as written by pcore_ts, including the order of the keys
   const auto json = Converter::convertToJson(TestData::compressedEcgData(), DataForm::Decompressed);
-  // the version of the specification comes from .pcore-version, so that this test does not have to change with it
-  const auto pcoreVersionJson = "{\"major\":" + std::to_string(PcoreVersion::major) + ",\"minor\":" + std::to_string(PcoreVersion::minor) + ",\"patch\":" + std::to_string(PcoreVersion::patch) + "}";
-  EXPECT_EQ(json, "{\"metadata\":{\"timezoneOffsetMin\":0,\"pcoreVersion\":" + pcoreVersionJson +
+  // the versions come from .pcore-version and CMakeLists.txt, so that this test does not have to change with them
+  const auto versionJson = [](const Version& version) {
+    return "{\"major\":" + std::to_string(version.major) + ",\"minor\":" + std::to_string(version.minor) + ",\"patch\":" + std::to_string(version.patch) + "}";
+  };
+  EXPECT_EQ(json, "{\"metadata\":{\"timezoneOffsetMin\":0,\"pcoreVersion\":" + versionJson(PcoreVersion::asVersion()) + ",\"minReaderVersion\":" + versionJson(PcoreMinReaderVersion::asVersion()) +
                       "},\"timestamps\":[10,20,30],"
                       "\"sensors\":[{\"valuesType\":\"intValuesContainer\",\"values\":[1,2,3],\"electrocardiogram\":{\"channel\":1}}]}");
 
@@ -193,6 +195,25 @@ TEST(ConverterTest, ConvertToJsonCompressedWithoutSensorTypeTest) {
   auto dataPb = TestData::compressedEcgData();
   dataPb.mutable_sensors(0)->clear_electrocardiogram();
   EXPECT_TRUE(MessageDifferencer::Equals(Converter::convertFromJson(Converter::convertToJson(dataPb, DataForm::Compressed)), dataPb));
+}
+
+TEST(ConverterTest, ConvertToJsonOtherVersionTest) {
+  // JSON is a view, not written data: every data that may be read is shown in both forms with its versions unchanged, data of
+  // an older version as well as data of a newer version
+  const auto olderDataPb = TestData::compressedEcgDataWithVersions(Version{2, 1, 0}, std::nullopt);
+  const auto compressedJson = Json::parse(Converter::convertToJson(olderDataPb, DataForm::Compressed));
+  EXPECT_EQ(compressedJson["metadata"]["pcoreVersion"], (Json{{"major", 2}, {"minor", 1}}));
+  EXPECT_FALSE(compressedJson["metadata"].contains("minReaderVersion"));
+  const auto decompressedJson = Json::parse(Converter::convertToJson(olderDataPb, DataForm::Decompressed));
+  EXPECT_EQ(decompressedJson["metadata"]["pcoreVersion"], (Json{{"major", 2}, {"minor", 1}, {"patch", 0}}));
+  EXPECT_FALSE(decompressedJson["metadata"].contains("minReaderVersion"));
+
+  const Version implemented = PcoreVersion::asVersion();
+  const auto newerDataPb = TestData::compressedEcgDataWithVersions(Version{implemented.major, implemented.minor + 1, 0}, implemented);
+  EXPECT_NO_THROW((void)Converter::convertToJson(newerDataPb, DataForm::Compressed));
+  EXPECT_NO_THROW((void)Converter::convertToJson(newerDataPb, DataForm::Decompressed));
+  // but JSON of a newer version is not saved: compressing it is rejected
+  EXPECT_THROW((void)Converter::convertFromJson(Converter::convertToJson(newerDataPb, DataForm::Decompressed)), UnsupportedVersionException);
 }
 
 TEST(ConverterTest, ConvertFromJsonErrorInSensorValuesTest) {

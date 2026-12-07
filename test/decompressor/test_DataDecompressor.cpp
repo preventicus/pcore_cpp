@@ -76,6 +76,7 @@ TEST(DataDecompressorTest, MetaDataTest) {
   ASSERT_TRUE(data.metadata.has_value());
   EXPECT_EQ(data.metadata->timezoneOffsetInMin, 400);
   EXPECT_EQ(data.metadata->pcoreVersion, PcoreVersion::asVersion());
+  EXPECT_EQ(data.metadata->minReaderVersion, PcoreMinReaderVersion::asVersion());
   ASSERT_TRUE(data.metadata->device.has_value());
   EXPECT_EQ(data.metadata->device->name, "ABC");
   EXPECT_EQ(data.metadata->device->manufacturer, "XYZ");
@@ -99,6 +100,7 @@ TEST(DataDecompressorTest, MetadataWithoutVersionAndDeviceTest) {
   EXPECT_EQ(data.metadata->timezoneOffsetInMin, -60);
   EXPECT_FALSE(data.metadata->pcoreVersion.has_value());
   EXPECT_FALSE(data.metadata->device.has_value());
+  EXPECT_FALSE(data.metadata->minReaderVersion.has_value());
 }
 
 TEST(DataDecompressorTest, UnixTimestampBeyondInt64Test) {

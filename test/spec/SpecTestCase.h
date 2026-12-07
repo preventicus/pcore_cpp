@@ -89,11 +89,17 @@ namespace SpecTest {
   // Test name for INSTANTIATE_TEST_SUITE_P: the name of the spec test case
   std::string testName(const testing::TestParamInfo<SpecTestCase>& info);
 
-  // Converts an input or expected value of compress_data (unix_timestamps, sensors, timezone_offset_min) into decompressed data
+  // Converts an input or expected value of compress_data (unix_timestamps, sensors, timezone_offset_min, versions) into decompressed data
   PCore::Data toData(const nlohmann::json& json);
 
-  // Converts an input or expected value of decompress_data (compressed timestamps, sensors, timezone_offset_min) into compressed data
+  // Converts an input or expected value of decompress_data (compressed timestamps, sensors, timezone_offset_min, versions) into compressed data
   PCore::DataPb toDataPb(const nlohmann::json& json);
+
+  // Whether a version ("pcore_version" or "min_reader_version") is listed, as version, as offset or as null
+  bool listsVersion(const nlohmann::json& json, const std::string& key);
+
+  // Returns a version of an input or expected value, given as version or as offset to PcoreVersion; std::nullopt if it is null or not listed
+  std::optional<PCore::Version> toVersion(const nlohmann::json& json, const std::string& key);
 
   // Runs an operation and checks the expected error: the name of the exception or null for no exception
   void expectError(const std::optional<std::string>& expectedError, const std::function<void()>& operation);

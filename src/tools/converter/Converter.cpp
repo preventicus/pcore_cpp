@@ -107,6 +107,10 @@ namespace {
       }
       json["device"] = device;
     }
+    // after the device, in the order of the fields of the proto file, as in pcore_ts
+    if (metadata.minReaderVersion.has_value()) {
+      json["minReaderVersion"] = versionToJson(*metadata.minReaderVersion);
+    }
     return json;
   }
 
@@ -432,6 +436,7 @@ namespace {
 std::string Converter::convertToJson(const DataPb& dataPb, const DataForm dataForm, const int indent) {
   switch (dataForm) {
     case DataForm::Compressed: {
+      // showing compressed data as JSON is not writing it (JSON is no exchange format), so every data that may be read is shown
       Inspector::validateCompressed(dataPb);
       std::string json;
       const auto status = google::protobuf::util::MessageToJsonString(dataPb, &json);

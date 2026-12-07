@@ -41,9 +41,8 @@ using namespace PCore;
 // Writes the example data as binary pcore file and as decompressed JSON file and reads both again.
 int main() {
   try {
-    // writing binary
-    const auto dataWritePb = DataCompressor::compress(buildExampleData());
-    PcoreFile::writePcoreBinary(dataWritePb, "dataWrite.pcore");
+    // writing binary: writePcoreBinary compresses the data itself, so the file carries the implemented version
+    PcoreFile::writePcoreBinary(buildExampleData(), "dataWrite.pcore");
 
     // reading binary
     const auto dataReadPb = PcoreFile::readPcoreBinary("dataWrite.pcore");

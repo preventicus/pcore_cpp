@@ -37,6 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <set>
 #include <string>
 #include "Exceptions.h"
+#include "PcoreVersion.h"
 #include "compressor/TimestampsCompressor.h"
 #include "decompressor/SensorDecompressor.h"
 #include "decompressor/TimestampsDecompressor.h"
@@ -176,6 +177,20 @@ void Inspector::checkDoubleValuesFinite(const DoubleRange& values) {
   }
 }
 
+/*
+ * Transliteration of IsUnsupportedVersion of the pcore specification ("Validation" → "Version").
+ * The patch number is not compared, since a patch version does not change the format.
+ */
+bool Inspector::isUnsupportedVersion(std::optional<Version> dataVersion, const Version& implementedVersion) noexcept {
+  if (!dataVersion.has_value() || *dataVersion == Version{0, 0, 0}) {
+    dataVersion = Version{2, 0, 0};
+  }
+  if (dataVersion->major != implementedVersion.major) {
+    return true;
+  }
+  return dataVersion->minor > implementedVersion.minor;
+}
+
 void Inspector::checkTimezoneOffset(const TimezoneOffset timezoneOffsetInMin) {
   if (timezoneOffsetInMin < MIN_TIMEZONE_OFFSET_IN_MIN || timezoneOffsetInMin > MAX_TIMEZONE_OFFSET_IN_MIN) {
     throw WrongValueException("Inspector::checkTimezoneOffset", "Timezone offset must be between -720 and 840");
@@ -275,6 +290,13 @@ std::vector<SensorType> Inspector::getSensorTypes(const DataPb& dataPb) {
 }
 
 void Inspector::validateDecompressed(const Data& data) {
+  // Version rule, checked before all other rules: the pcore version of the data is supported; its minimum reader version is
+  // not considered when compressing
+  const auto pcoreVersion = data.metadata.has_value() ? data.metadata->pcoreVersion : std::nullopt;
+  if (isUnsupportedVersion(pcoreVersion, PcoreVersion::asVersion())) {
+    throw UnsupportedVersionException("Inspector::validateDecompressed", "Data must have a pcore version with the major version and at most the minor version of the implemented pcore specification");
+  }
+
   const auto& unixTimestamps = data.timestamps;
   const auto numberOfUnixTimestamps = unixTimestamps.size();
 
@@ -377,6 +399,20 @@ void Inspector::validateDecompressed(const Data& data) {
 }
 
 void Inspector::validateCompressed(const DataPb& dataPb) {
+  // Version rule, checked before all other rules: the minimum reader version of the data is supported. Data written before
+  // version 2.2.0 has no min_reader_version; then its pcore_version takes its place.
+  const auto& metadataPb = dataPb.metadata();
+  std::optional<Version> minReaderVersion;
+  if (metadataPb.has_min_reader_version()) {
+    minReaderVersion = Version{metadataPb.min_reader_version().major(), metadataPb.min_reader_version().minor(), metadataPb.min_reader_version().patch()};
+  } else if (metadataPb.has_pcore_version()) {
+    minReaderVersion = Version{metadataPb.pcore_version().major(), metadataPb.pcore_version().minor(), metadataPb.pcore_version().patch()};
+  }
+  if (isUnsupportedVersion(minReaderVersion, PcoreVersion::asVersion())) {
+    throw UnsupportedVersionException("Inspector::validateCompressed",
+                                      "Data must have a minimum reader version with the major version and at most the minor version of the implemented pcore specification");
+  }
+
   // Rule 1: compressed timestamps with at least one section and at least one sensor
   if (!dataPb.has_compressed_timestamps_container() || dataPb.compressed_timestamps_container().sections_sizes().empty() || dataPb.sensors().empty()) {
     throw InvalidDataException("Inspector::validateCompressed", "Data must hold compressed timestamps with at least one section and at least one sensor");

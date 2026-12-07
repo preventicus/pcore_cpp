@@ -33,9 +33,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <google/protobuf/util/message_differencer.h>
 #include <gtest/gtest.h>
+#include <string>
 #include "compressor/DataCompressor.h"
 #include "decompressor/DataDecompressor.h"
 #include "spec/SpecTestCase.h"
+#include "tools/file/PcoreFile.h"
 
 using namespace PCore;
 using namespace SpecTest;
@@ -67,26 +69,58 @@ TEST_P(CompressData, Spec) {
 
 INSTANTIATE_TEST_SUITE_P(Spec, CompressData, testing::ValuesIn(load("compression/compressionData.json", "compress_data")), testName);
 
-// unittest/decompression/decompressionData.json, compared as described for compressionData.json
+/*
+ * unittest/decompression/decompressionData.json, compared as described for compressionData.json. In addition, the versions are
+ * compared where "expected" lists them: decompressing passes the versions of the data on unchanged, null means not set.
+ */
 class DecompressData : public SpecTestFixture {};
+
+namespace {
+  // Compares decompressed data with the "expected" of a data test or file test
+  void expectDecompressedData(const Data& data, const nlohmann::json& expected) {
+    const auto expectedData = toData(expected);
+    EXPECT_EQ(data.timestamps, expectedData.timestamps);
+    ASSERT_EQ(data.sensors.size(), expectedData.sensors.size());
+    for (size_t i = 0; i < data.sensors.size(); i++) {
+      EXPECT_TRUE(data.sensors[i] == expectedData.sensors[i]) << "sensor " << i;
+    }
+    if (expected.contains("timezone_offset_min")) {
+      ASSERT_TRUE(data.metadata.has_value());
+      EXPECT_EQ(data.metadata->timezoneOffsetInMin, expectedData.metadata->timezoneOffsetInMin);
+    }
+    if (listsVersion(expected, "pcore_version")) {
+      EXPECT_EQ(data.metadata.has_value() ? data.metadata->pcoreVersion : std::nullopt, toVersion(expected, "pcore_version"));
+    }
+    if (listsVersion(expected, "min_reader_version")) {
+      EXPECT_EQ(data.metadata.has_value() ? data.metadata->minReaderVersion : std::nullopt, toVersion(expected, "min_reader_version"));
+    }
+  }
+}  // namespace
 
 TEST_P(DecompressData, Spec) {
   const auto& testCase = GetParam();
-  const auto data = DataDecompressor::decompress(toDataPb(testCase.input));
-
-  const auto expectedData = toData(*testCase.expected);
-  EXPECT_EQ(data.timestamps, expectedData.timestamps);
-  ASSERT_EQ(data.sensors.size(), expectedData.sensors.size());
-  for (size_t i = 0; i < data.sensors.size(); i++) {
-    EXPECT_TRUE(data.sensors[i] == expectedData.sensors[i]) << "sensor " << i;
-  }
-  if (testCase.expected->contains("timezone_offset_min")) {
-    ASSERT_TRUE(data.metadata.has_value());
-    EXPECT_EQ(data.metadata->timezoneOffsetInMin, expectedData.metadata->timezoneOffsetInMin);
-  }
+  expectDecompressedData(DataDecompressor::decompress(toDataPb(testCase.input)), *testCase.expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(Spec, DecompressData, testing::ValuesIn(load("decompression/decompressionData.json", "decompress_data")), testName);
+
+/*
+ * unittest/decompression/decompressionFiles.json: a binary *.pcore file of unittest/files/ is read with all rules for reading
+ * (PcoreFile::readPcoreBinary) and decompressed; the result is compared as in the data tests, or the expected error is thrown.
+ */
+class ReadFile : public SpecTestFixture {};
+
+TEST_P(ReadFile, Spec) {
+  const auto& testCase = GetParam();
+  const auto path = std::string(PCORE_SPEC_UNITTEST_DIR) + "/" + testCase.input.at("file").get<std::string>();
+  if (testCase.expectedError.has_value()) {
+    expectError(*testCase.expectedError, [&path] { (void)DataDecompressor::decompress(PcoreFile::readPcoreBinary(path)); });
+    return;
+  }
+  expectDecompressedData(DataDecompressor::decompress(PcoreFile::readPcoreBinary(path)), *testCase.expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(Spec, ReadFile, testing::ValuesIn(load("decompression/decompressionFiles.json", "read_file")), testName);
 
 // unittest/validation/dataValidation.json, operation compress_data
 class CompressDataValidation : public SpecTestFixture {};
