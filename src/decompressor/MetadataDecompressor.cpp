@@ -51,4 +51,10 @@ void MetadataDecompressor::decompress(Metadata& metadata, const MetadataPb& meta
     DeviceDecompressor::decompress(device, metadataPb.device());
     metadata.device = device;
   }
+  metadata.minReaderVersion = std::nullopt;
+  if (metadataPb.has_min_reader_version()) {
+    Version minReaderVersion;
+    VersionDecompressor::decompress(minReaderVersion, metadataPb.min_reader_version());
+    metadata.minReaderVersion = minReaderVersion;
+  }
 }

@@ -41,6 +41,7 @@ using namespace PCore;
 void MetadataCompressor::compress(MetadataPb* metadataPb, const std::optional<Metadata>& metadata) {
   metadataPb->Clear();
   VersionCompressor::compress(metadataPb->mutable_pcore_version(), PcoreVersion::asVersion());
+  VersionCompressor::compress(metadataPb->mutable_min_reader_version(), PcoreMinReaderVersion::asVersion());
   if (!metadata.has_value()) {
     return;
   }

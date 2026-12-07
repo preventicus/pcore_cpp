@@ -39,6 +39,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <string>
 #include <string_view>
 #include "ProtobufDefinitions.h"
+#include "models/Data.h"
 
 namespace PCore {
   /**
@@ -91,12 +92,39 @@ namespace PCore {
   class PcoreFile {
    public:
     /**
-     * @brief Writes compressed data as a binary pcore file. The data is validated first, so no invalid file is written.
+     * @brief Compresses data and writes it as a binary pcore file.
+     *
+     * Only data that this library has compressed itself is written (rule for writing of the pcore specification), so every file
+     * carries the implemented version (PcoreVersion, PcoreMinReaderVersion) and satisfies all rules for compressing.
+     *
+     * @param data The decompressed data.
+     * @param path The path of the file.
+     * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty, or larger than 2 GiB, the largest data
+     *                              protobuf can serialize.
+     * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the pcore version of the data is newer than the version this library implements, or
+     *         of another major version.
+     * @throws std::system_error If the file cannot be written.
+     */
+    static void writePcoreBinary(const Data& data, const std::string& path);
+
+    /**
+     * @brief Writes compressed data as a binary pcore file, after decompressing and compressing it again.
+     *
+     * A compressed object does not tell whether this library has compressed it, but only data that it has compressed itself is
+     * written (rule for writing of the pcore specification). So the data is decompressed and compressed again, with all rules for
+     * reading and compressing: data of an older version is written as data of the implemented version, data of a newer version
+     * is rejected, also if it may be read, and data that violates a rule for compressing, e.g. a file written before the channel
+     * fields existed with two sensors of the same identification, is rejected. Prefer writePcoreBinary(const Data&, ...) for data
+     * that is at hand decompressed: decompressing again costs time and memory.
+     *
      * @param dataPb The compressed data.
      * @param path The path of the file.
      * @throws InvalidDataException If the data is structurally inconsistent, e.g. empty, or larger than 2 GiB, the largest data
      *                              protobuf can serialize.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version, if it has none) is
+     *         not supported, or its pcore version is newer than the version this library implements, or of another major version.
      * @throws std::system_error If the file cannot be written.
      */
     static void writePcoreBinary(const DataPb& dataPb, const std::string& path);
@@ -115,6 +143,8 @@ namespace PCore {
      *                              if the content cannot be decoded (e.g. a truncated file or a file of another format),
      *                              or if the data is structurally inconsistent, e.g. empty.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version, if it has none) is
+     *         newer than the version this library implements, or of another major version.
      * @throws std::system_error If the file cannot be read, e.g. because it does not exist.
      */
     [[nodiscard]] static DataPb readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options = {});
@@ -135,6 +165,8 @@ namespace PCore {
      *                              decoded (e.g. truncated content or content of another format), or if the data is structurally
      *                              inconsistent, e.g. empty.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the minimum reader version of the data (or its pcore version, if it has none) is
+     *         newer than the version this library implements, or of another major version.
      */
     [[nodiscard]] static DataPb decodePcoreBinary(std::string_view bytes, const ReadPcoreBinaryOptions& options = {});
 

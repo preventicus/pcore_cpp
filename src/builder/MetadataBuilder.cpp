@@ -69,6 +69,7 @@ Metadata MetadataBuilder::build() const {
   Metadata metadata;
   metadata.timezoneOffsetInMin = timezoneOffsetInMin;
   metadata.pcoreVersion = PcoreVersion::asVersion();
+  metadata.minReaderVersion = PcoreMinReaderVersion::asVersion();
   if (hasDevice) {
     Device builtDevice = device;
     builtDevice.firmwareVersion = deviceFirmwareVersion;

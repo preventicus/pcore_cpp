@@ -53,6 +53,8 @@ namespace PCore {
      * @return The compressed data.
      * @throws InvalidDataException If the data is structurally inconsistent (e.g. empty data or mismatching lengths).
      * @throws WrongValueException If a single value is outside of its allowed range (e.g. a negative timestamp).
+     * @throws UnsupportedVersionException If the pcore version of the data is newer than the one this library implements, or of
+     *         another major version.
      */
     [[nodiscard]] static DataPb compress(const Data& data);
 
@@ -62,6 +64,8 @@ namespace PCore {
      * @param data The decompressed data.
      * @throws InvalidDataException If the data is structurally inconsistent.
      * @throws WrongValueException If a single value is outside of its allowed range.
+     * @throws UnsupportedVersionException If the pcore version of the data is newer than the one this library implements, or of
+     *         another major version.
      */
     static void compress(DataPb* dataPb, const Data& data);
   };

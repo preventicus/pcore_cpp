@@ -46,6 +46,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <system_error>
 #include <vector>
 #include "Exceptions.h"
+#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/SensorBuilder.h"
 #include "compressor/DataCompressor.h"
@@ -101,7 +102,61 @@ class PcoreFileTest : public testing::Test {
 TEST_F(PcoreFileTest, PcoreEmptyDataTest) {
   // empty data is not valid since pcore 2.1.0 and is not written
   EXPECT_THROW(PcoreFile::writePcoreBinary(DataPb(), path("emptyTest.pcore")), InvalidDataException);
+  EXPECT_THROW(PcoreFile::writePcoreBinary(Data(), path("emptyTest.pcore")), InvalidDataException);
   EXPECT_FALSE(fs::exists(path("emptyTest.pcore")));
+}
+
+TEST_F(PcoreFileTest, PcoreWriteDecompressedDataTest) {
+  // the data is compressed by writePcoreBinary itself and stamped with the implemented versions
+  auto data = TestData::buildNormalData();
+  data.metadata->pcoreVersion = Version{2, 1, 0};
+  data.metadata->minReaderVersion = std::nullopt;
+  PcoreFile::writePcoreBinary(data, path("decompressedDataTest.pcore"));
+
+  const auto dataReadPb = PcoreFile::readPcoreBinary(path("decompressedDataTest.pcore"));
+  EXPECT_TRUE(MessageDifferencer::Equals(dataReadPb, DataCompressor::compress(data)));
+  TestData::expectCurrentPcoreVersion(dataReadPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(dataReadPb.metadata().min_reader_version());
+}
+
+TEST_F(PcoreFileTest, PcoreWriteCompressedDataCompressesItAgainTest) {
+  // rule for writing of the pcore specification (no spec test cases): only data that this library has compressed itself is
+  // written, so compressed data is decompressed and compressed again. A file of version 2.1.0 is read with its version and
+  // written as a file of the implemented version.
+  const auto olderDataPb = TestData::compressedEcgDataWithVersions(Version{2, 1, 0}, std::nullopt);
+  writeRaw("olderVersionTest.pcore", olderDataPb.SerializeAsString());
+  const auto dataReadPb = PcoreFile::readPcoreBinary(path("olderVersionTest.pcore"));
+  EXPECT_TRUE(MessageDifferencer::Equals(dataReadPb, olderDataPb));
+
+  PcoreFile::writePcoreBinary(dataReadPb, path("olderVersionSavedTest.pcore"));
+  const auto savedPb = PcoreFile::readPcoreBinary(path("olderVersionSavedTest.pcore"));
+  TestData::expectCurrentPcoreVersion(savedPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(savedPb.metadata().min_reader_version());
+  EXPECT_TRUE(MessageDifferencer::Equals(savedPb.compressed_timestamps_container(), olderDataPb.compressed_timestamps_container()));
+  EXPECT_TRUE(MessageDifferencer::Equals(savedPb.sensors(0), olderDataPb.sensors(0)));
+
+  // a field that this library does not know is not written
+  auto withUnknownFieldPb = TestData::compressedEcgData();
+  withUnknownFieldPb.GetReflection()->MutableUnknownFields(&withUnknownFieldPb)->AddVarint(100, 1);
+  PcoreFile::writePcoreBinary(withUnknownFieldPb, path("unknownFieldTest.pcore"));
+  EXPECT_EQ(readRaw("unknownFieldTest.pcore"), TestData::compressedEcgData().SerializeAsString());
+}
+
+TEST_F(PcoreFileTest, PcoreWriteCompressedDataRejectedByCompressingTest) {
+  // data of a newer version may be read, but not compressed and therefore not written by this library
+  const Version implemented = PcoreVersion::asVersion();
+  const auto newerDataPb = TestData::compressedEcgDataWithVersions(Version{implemented.major, implemented.minor + 1, 0}, implemented);
+  EXPECT_NO_THROW((void)DataDecompressor::decompress(newerDataPb));
+  EXPECT_THROW(PcoreFile::writePcoreBinary(newerDataPb, path("newerVersionTest.pcore")), UnsupportedVersionException);
+  EXPECT_FALSE(fs::exists(path("newerVersionTest.pcore")));
+
+  // a file written before the channel fields existed, with two sensors of the same identification, may be read, but violates
+  // rule 10 for compressing
+  auto legacyDataPb = TestData::compressedEcgDataWithVersions(Version{2, 0, 0}, std::nullopt);
+  legacyDataPb.add_sensors()->CopyFrom(legacyDataPb.sensors(0));
+  EXPECT_NO_THROW((void)DataDecompressor::decompress(legacyDataPb));
+  EXPECT_THROW(PcoreFile::writePcoreBinary(legacyDataPb, path("legacyTest.pcore")), InvalidDataException);
+  EXPECT_FALSE(fs::exists(path("legacyTest.pcore")));
 }
 
 TEST_F(PcoreFileTest, PcoreReadEmptyFileTest) {
@@ -158,6 +213,7 @@ TEST_F(PcoreFileTest, PcoreMinimalDataTest) {
   const auto dataReadPb = PcoreFile::readPcoreBinary(path("minimalTest.pcore"));
   EXPECT_EQ(dataReadPb.SerializeAsString(), dataWritePb.SerializeAsString());
   TestData::expectCurrentPcoreVersion(dataReadPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(dataReadPb.metadata().min_reader_version());
 }
 
 TEST_F(PcoreFileTest, PcoreTruncatedFileTest) {
@@ -315,8 +371,8 @@ TEST_F(PcoreFileTest, PcoreReadTooLargeFileTest) {
 }
 
 TEST_F(PcoreFileTest, DISABLED_PcoreWriteTooLargeDataTest) {
-  // C++-specific: data of 2 GiB or more cannot be serialized by protobuf. Disabled by default, since it needs about 5 GiB of
-  // memory; run it with --gtest_also_run_disabled_tests.
+  // C++-specific: data of 2 GiB or more cannot be serialized by protobuf. Disabled by default, since it needs about 10 GiB of
+  // memory (the data is decompressed and compressed again before it is written); run it with --gtest_also_run_disabled_tests.
   constexpr size_t numberOfValues = (size_t{1} << 31) / sizeof(double) + 1;
   DataPb dataPb = TestData::buildTimestampsDataPb(0, {static_cast<uint32_t>(numberOfValues)}, {1}, {0});
   auto* valuesPb = dataPb.add_sensors()->mutable_double_values_container()->mutable_values();

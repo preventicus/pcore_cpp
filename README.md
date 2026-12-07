@@ -2,7 +2,7 @@
 
 This C++17 library reads, writes, compresses, decompresses and validates biomedical time series data (PPG, ACC, ECG) in the
 **pcore** format, a protobuf-based file format ([specification](https://github.com/preventicus/pcore)). It implements
-pcore **2.1.0** (see `.pcore-version`) and behaves like the TypeScript implementation
+pcore **2.3.0** (see `.pcore-version`) and behaves like the TypeScript implementation
 [pcore_ts](https://github.com/preventicus/pcore_ts).
 
 ## Features
@@ -28,7 +28,8 @@ Everything is in the namespace `PCore`; `#include "Pcore.h"` includes all of it.
 | `Inspector`                                               | Reads properties of protobuf data without decompressing it, validation  |
 | `DataPb`, `SensorPb`, `MetadataPb`, …                     | Protobuf types generated from the pcore definition                      |
 | `InvalidDataException`, `WrongValueException`             | Thrown when data violates the pcore validation rules (structure / value range) |
-| `PcoreVersion`                                            | The implemented version of the specification                            |
+| `UnsupportedVersionException`                             | Thrown when data needs a newer version of the library (version rule)    |
+| `PcoreVersion`, `PcoreMinReaderVersion`                   | The implemented version of the specification and its minimum reader version |
 
 ```cpp
 #include "Pcore.h"
@@ -37,7 +38,7 @@ using namespace PCore;
 
 const auto sensor = SensorBuilder().withIntValues({5, 7}).withElectrocardiogramChannel(1).build();
 const auto data = DataBuilder().withTimestamps({1000, 1010}).withSensor(sensor).build();
-PcoreFile::writePcoreBinary(DataCompressor::compress(data), "output.pcore");
+PcoreFile::writePcoreBinary(data, "output.pcore");  // compresses the data itself
 
 const auto dataPb = PcoreFile::readPcoreBinary("output.pcore");
 PcoreFile::writePcoreJson(Converter::convertToJson(dataPb, DataForm::Decompressed, 2), "output.json");
@@ -48,7 +49,8 @@ const Data decompressed = DataDecompressor::decompress(Converter::convertFromJso
 
 Data is validated wherever it enters or leaves the library: `DataCompressor::compress`, `DataDecompressor::decompress`,
 `PcoreFile::readPcoreBinary`, `PcoreFile::decodePcoreBinary`, `PcoreFile::writePcoreBinary`, `Converter::convertToJson` and `Converter::convertFromJson` throw an
-`InvalidDataException` or a `WrongValueException` for invalid data. The `get…` functions of the `Inspector` therefore do not
+`InvalidDataException` or a `WrongValueException` for invalid data, and an `UnsupportedVersionException` for data of a version
+that this library does not support (see [Versions of the data](#versions-of-the-data)). The `get…` functions of the `Inspector` therefore do not
 validate again; for a protobuf object that was built by hand, call `Inspector::validateCompressed` first.
 
 To examine a `.pcore` file that the validation rejects, switch the validation off explicitly. The file is then only decoded; a
@@ -97,6 +99,39 @@ const auto jsonPb = Converter::convertFromJson(json, {50'000'000});
 Larger input is rejected with an `InvalidDataException` before it is read or parsed. Without the option only the limit of
 protobuf applies to binary data (2 GiB) and there is no limit for JSON. Best reject large uploads already when receiving them.
 
+### Versions of the data
+
+Every compressed `Data` carries two versions in its metadata, as the specification demands ("Versioning"): `pcoreVersion`, the
+version of the specification that the writer implements, and `minReaderVersion`, the oldest version whose implementations read
+the data. When compressing, this library always writes `PcoreVersion` (2.3.0) and `PcoreMinReaderVersion` (2.1.0), whatever the
+input holds there. Decompressing passes both versions of the data on unchanged; a version that is not set stays not set.
+
+The version rule is checked before all other rules and throws an `UnsupportedVersionException`:
+
+- **Reading** (`PcoreFile::readPcoreBinary`, `PcoreFile::decodePcoreBinary`, `Converter::convertFromJson` of the compressed form,
+  `DataDecompressor::decompress`, `Converter::convertToJson`) needs a supported minimum reader version, or, for data written
+  before 2.2.0 without one, a supported pcore version. Everything that may be read can be shown as JSON, also data of an older
+  or a newer version: JSON is a view for inspection, not written data. JSON of a newer version may lack fields that this library
+  does not know and must never be saved.
+- **Compressing** (also `Converter::convertFromJson` of the decompressed form, which compresses) needs a supported pcore version.
+  Since decompressing keeps it, data of a newer version can be read and shown, but not saved again.
+- **Writing** a binary file: only data that this library has compressed itself is written, so every file carries the implemented
+  version and satisfies all rules for compressing. `PcoreFile::writePcoreBinary(const Data&, path)` compresses the data.
+  `PcoreFile::writePcoreBinary(const DataPb&, path)` decompresses and compresses it again, since a compressed object does not
+  tell where it comes from: data of an older version is written as data of the implemented version, data of a newer version is
+  rejected, and so is e.g. a file written before the `channel` fields existed with two sensors of the same identification.
+
+```cpp
+const auto dataPb = PcoreFile::readPcoreBinary("old.pcore");  // e.g. version 2.1.0, read with its version
+PcoreFile::writePcoreBinary(dataPb, "new.pcore");             // written as version 2.3.0
+```
+
+  To give out compressed data in another way, e.g. to send it, serialize the result of `DataCompressor::compress`, not data
+  that was read. Passing on exactly the bytes that were read is not writing.
+
+A version is supported if it has the same major number and at most the minor number of the implemented version; the patch number
+is not compared. Data without version and data of version 0.0.0 counts as 2.0.0.
+
 ### 64-bit integers
 
 Unix timestamps (`UnixTimestamp`, milliseconds) and integer sensor values are signed 64-bit integers. The full range is
@@ -104,7 +139,9 @@ supported; decompressed timestamps beyond `INT64_MAX` are rejected with a `Wrong
 
 ### JSON forms
 
-`Converter::convertToJson` writes one of two forms, and `Converter::convertFromJson` reads both.
+`Converter::convertToJson` writes one of two forms, and `Converter::convertFromJson` reads both. JSON is meant for inspecting,
+debugging and testing; the only exchange format of the specification is the binary `.pcore` file. The specification defines no
+JSON form for decompressed data.
 
 **`DataForm::Compressed`** is the compressed data in the [protobuf JSON format](https://protobuf.dev/programming-guides/json/).
 Every protobuf implementation can read and write it with the pcore proto file. A sensor holds its values container and its sensor
@@ -112,7 +149,7 @@ type directly, enum values are written by name, 64-bit integers as strings, and 
 
 ```json
 {
-  "metadata": { "pcoreVersion": { "major": 2, "minor": 1 } },
+  "metadata": { "pcoreVersion": { "major": 2, "minor": 2 }, "minReaderVersion": { "major": 2, "minor": 1 } },
   "compressedTimestampsContainer": { "firstUnixTimestampMs": "1000", "outerSectionsDurationsMs": [0], "innerSectionsDurationsMs": [10], "sectionsSizes": [2] },
   "sensors": [ { "intValuesContainer": { "values": ["5", "2"] }, "electrocardiogram": { "channel": 1 } } ]
 }
@@ -126,7 +163,7 @@ same as in pcore_ts). It is not a protobuf JSON format:
 
 ```json
 {
-  "metadata": { "timezoneOffsetMin": 0, "pcoreVersion": { "major": 2, "minor": 1, "patch": 0 } },
+  "metadata": { "timezoneOffsetMin": 0, "pcoreVersion": { "major": 2, "minor": 2, "patch": 0 }, "minReaderVersion": { "major": 2, "minor": 1, "patch": 0 } },
   "timestamps": [1000, 1010],
   "sensors": [ { "valuesType": "intValuesContainer", "values": [5, 7], "electrocardiogram": { "channel": 1 } } ]
 }
@@ -159,7 +196,9 @@ The checks run on every pull request on GitHub (`.github/workflows/checks.yml`):
 no diff, and `make unittest` and `make sanitize` must pass, with g++ 11 and CMake 3.24, the minimum version.
 
 To implement a new version of the specification, change the tag in `.pcore-version` and reconfigure: the proto file, the version
-stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag.
+stamped into every compressed file (`PcoreVersion`) and the spec test cases are taken from that tag. The minimum reader version
+(`PcoreMinReaderVersion`) is not part of the tag: for a new minor or major version, take it from the table "Minimum reader
+version" of the specification and enter it in `CMakeLists.txt`; until then configuring fails.
 
 ## Use in another CMake project
 

@@ -35,6 +35,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <limits>
 #include <utility>
 #include "Exceptions.h"
+#include "PcoreVersion.h"
 #include "builder/DataBuilder.h"
 #include "builder/MetadataBuilder.h"
 #include "builder/SensorBuilder.h"
@@ -71,6 +72,7 @@ TEST(DataCompressorTest, CompressesMetadataWithCurrentPcoreVersionTest) {
   const auto dataPb = DataCompressor::compress(data);
 
   TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(dataPb.metadata().min_reader_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 400);
   EXPECT_EQ(dataPb.metadata().device().name(), "xyz");
   EXPECT_EQ(dataPb.metadata().device().manufacturer(), "ABC");
@@ -81,14 +83,17 @@ TEST(DataCompressorTest, CompressesMetadataWithCurrentPcoreVersionTest) {
 }
 
 TEST(DataCompressorTest, OverwritesOutdatedPcoreVersionTest) {
-  // the MetadataBuilder already sets the current version, so only an input with another version shows that the compressor sets it
+  // the MetadataBuilder already sets the current versions, so only an input with other versions shows that the compressor sets
+  // them: an older pcore version of the same major version, and a minimum reader version, which is not considered when compressing
   auto metadata = MetadataBuilder().withTimezoneOffset(60).build();
-  metadata.pcoreVersion = Version{1, 0, 0};
+  metadata.pcoreVersion = Version{2, 1, 0};
+  metadata.minReaderVersion = Version{PcoreVersion::major + 1, 0, 0};
   const auto data = DataBuilder().withMetadata(metadata).withTimestamps({1}).withSensor(SensorBuilder().withIntValues({1}).withElectrocardiogramChannel(1).build()).build();
 
   const auto dataPb = DataCompressor::compress(data);
 
   TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(dataPb.metadata().min_reader_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 60);
   EXPECT_FALSE(dataPb.metadata().has_device());
 }
@@ -100,6 +105,7 @@ TEST(DataCompressorTest, SetsPcoreVersionWithoutMetadataTest) {
 
   ASSERT_TRUE(dataPb.has_metadata());
   TestData::expectCurrentPcoreVersion(dataPb.metadata().pcore_version());
+  TestData::expectCurrentMinReaderVersion(dataPb.metadata().min_reader_version());
   EXPECT_EQ(dataPb.metadata().timezone_offset_min(), 0);
   EXPECT_FALSE(dataPb.metadata().has_device());
 }
@@ -202,6 +208,7 @@ TEST(LowLevelCompressorTest, CompressorsClearTheirTargetTest) {
   EXPECT_EQ(metadataPb.timezone_offset_min(), 0);
   EXPECT_FALSE(metadataPb.has_device());
   TestData::expectCurrentPcoreVersion(metadataPb.pcore_version());
+  TestData::expectCurrentMinReaderVersion(metadataPb.min_reader_version());
 
   DevicePb devicePb;
   DeviceCompressor::compress(&devicePb, Device{"xyz", "ABC", "123", Version{1, 2, 3}});

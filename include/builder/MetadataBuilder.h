@@ -39,7 +39,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 namespace PCore {
   /**
    * @class MetadataBuilder
-   * @brief Builds Metadata step by step. The pcore version is set to PcoreVersion; the device is only set if a device property was given.
+   * @brief Builds Metadata step by step. The pcore version is set to PcoreVersion and the minimum reader version to
+   * PcoreMinReaderVersion, as compressing would set them; the device is only set if a device property was given.
    */
   class MetadataBuilder {
    public:

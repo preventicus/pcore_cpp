@@ -41,15 +41,16 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 namespace PCore {
   /**
    * @class MetadataCompressor
-   * @brief Writes Metadata into its protobuf message and stamps it with the implemented pcore version.
+   * @brief Writes Metadata into its protobuf message and stamps it with the implemented pcore version and its minimum reader version.
    */
   class MetadataCompressor {
    public:
     /**
      * @brief Writes metadata into metadataPb.
      *
-     * The pcore version is always set to PcoreVersion, the version of the specification that this library implements,
-     * even if no metadata is given. The device is only written if it is set.
+     * The pcore version is always set to PcoreVersion, the version of the specification that this library implements, and
+     * the minimum reader version to PcoreMinReaderVersion, even if no metadata is given and whatever the metadata holds there.
+     * The device is only written if it is set.
      * The timezone offset is not validated here but by Inspector::validateDecompressed.
      *
      * @param metadataPb The protobuf message to write into; it is cleared first.

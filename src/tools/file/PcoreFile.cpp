@@ -43,6 +43,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <system_error>
 #include <utility>
 #include "Exceptions.h"
+#include "compressor/DataCompressor.h"
+#include "decompressor/DataDecompressor.h"
 #include "tools/inspector/Inspector.h"
 
 using namespace PCore;
@@ -222,8 +224,9 @@ namespace {
   }
 }  // namespace
 
-void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
-  Inspector::validateCompressed(dataPb);
+void PcoreFile::writePcoreBinary(const Data& data, const std::string& path) {
+  // Rule for writing of the pcore specification: only data that this library has compressed itself is written
+  const auto dataPb = DataCompressor::compress(data);  // validation is done in the compress method
   // C++-specific, checked here and not by the Inspector, since only the binary form has this limit (JSON, for example, has not)
   if (dataPb.ByteSizeLong() > MAX_PROTOBUF_MESSAGE_SIZE) {
     throw InvalidDataException("PcoreFile::writePcoreBinary", "The data " + TOO_LARGE_MESSAGE);
@@ -234,6 +237,12 @@ void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) 
     throw InvalidDataException("PcoreFile::writePcoreBinary", "The data cannot be serialized");
   }
   writeFile("PcoreFile::writePcoreBinary", raw, path);
+}
+
+void PcoreFile::writePcoreBinary(const DataPb& dataPb, const std::string& path) {
+  // A compressed object does not tell whether this library has compressed it (rule for writing of the pcore specification),
+  // so it is decompressed and compressed again, with all rules for reading and compressing
+  writePcoreBinary(DataDecompressor::decompress(dataPb), path);
 }
 
 DataPb PcoreFile::readPcoreBinary(const std::string& path, const ReadPcoreBinaryOptions& options) {

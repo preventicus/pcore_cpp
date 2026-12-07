@@ -53,15 +53,21 @@ namespace PCore {
    * @brief The global data of a Data message.
    *
    * - timezoneOffsetInMin: The timezone offset of the recording in minutes.
-   * - pcoreVersion: The version of the pcore specification. When compressing, it is always set to PcoreVersion.
+   * - pcoreVersion: The version of the pcore specification that the writer implements. When compressing, it is always set to
+   *   PcoreVersion; data of a newer version is not compressed (version rule).
    * - device: The device that recorded the data, if known.
+   * - minReaderVersion: The oldest version of the pcore specification whose implementations read the data, unset in data
+   *   written before version 2.2.0. When compressing, it is always set to PcoreMinReaderVersion.
    */
   struct Metadata {
     TimezoneOffset timezoneOffsetInMin = 0;
     std::optional<Version> pcoreVersion = std::nullopt;
     std::optional<Device> device = std::nullopt;
+    std::optional<Version> minReaderVersion = std::nullopt;
 
-    bool operator==(const Metadata& other) const { return timezoneOffsetInMin == other.timezoneOffsetInMin && pcoreVersion == other.pcoreVersion && device == other.device; }
+    bool operator==(const Metadata& other) const {
+      return timezoneOffsetInMin == other.timezoneOffsetInMin && pcoreVersion == other.pcoreVersion && device == other.device && minReaderVersion == other.minReaderVersion;
+    }
     bool operator!=(const Metadata& other) const { return !(*this == other); }
   };
 }  // namespace PCore

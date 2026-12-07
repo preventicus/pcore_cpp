@@ -36,6 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include "Exceptions.h"
+#include "PcoreVersion.h"
 #include "decompressor/SensorDecompressor.h"
 #include "tools/file/PcoreFile.h"
 
@@ -101,6 +102,42 @@ namespace SpecTest {
       }
       return sensors;
     }
+
+    Version parseVersionNumbers(const Json& json) {
+      return Version{json.at("major").get<VersionMajor>(), json.at("minor").get<VersionMinor>(), json.at("patch").get<VersionPatch>()};
+    }
+
+    /*
+     * Returns a version of the metadata of an input: given as the version itself (key, e.g. "pcore_version") or as the distance
+     * to the implemented version (key + "_offset"), whose numbers are added to the numbers of PcoreVersion.
+     * std::nullopt if neither is given, or if the version is null (in "expected": the version must not be set).
+     */
+    std::optional<Version> parseVersion(const Json& json, const std::string& key) {
+      if (json.contains(key) && !json[key].is_null()) {
+        return parseVersionNumbers(json[key]);
+      }
+      if (json.contains(key + "_offset") && !json[key + "_offset"].is_null()) {
+        const auto offset = parseVersionNumbers(json[key + "_offset"]);
+        return Version{PcoreVersion::major + offset.major, PcoreVersion::minor + offset.minor, PcoreVersion::patch + offset.patch};
+      }
+      return std::nullopt;
+    }
+
+    // Whether an input has metadata: a timezone offset or one of the versions (null means "not set")
+    bool hasMetadata(const Json& json) {
+      for (const auto* key : {"timezone_offset_min", "pcore_version", "pcore_version_offset", "min_reader_version", "min_reader_version_offset"}) {
+        if (json.contains(key) && !json[key].is_null()) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    void setVersionPb(VersionPb* versionPb, const Version& version) {
+      versionPb->set_major(version.major);
+      versionPb->set_minor(version.minor);
+      versionPb->set_patch(version.patch);
+    }
   }  // namespace
 
   void PrintTo(const SpecTestCase& testCase, std::ostream* os) {
@@ -153,10 +190,22 @@ namespace SpecTest {
     return info.param.name;
   }
 
+  bool listsVersion(const Json& json, const std::string& key) {
+    return json.contains(key) || json.contains(key + "_offset");
+  }
+
+  std::optional<Version> toVersion(const Json& json, const std::string& key) {
+    return parseVersion(json, key);
+  }
+
   Data toData(const Json& json) {
     Data data;
-    if (json.contains("timezone_offset_min")) {
-      data.metadata = Metadata{json["timezone_offset_min"].get<TimezoneOffset>()};
+    if (hasMetadata(json)) {
+      Metadata metadata;
+      metadata.timezoneOffsetInMin = json.value("timezone_offset_min", TimezoneOffset{0});
+      metadata.pcoreVersion = parseVersion(json, "pcore_version");
+      metadata.minReaderVersion = parseVersion(json, "min_reader_version");
+      data.metadata = metadata;
     }
     if (json.contains("unix_timestamps")) {
       data.timestamps = json["unix_timestamps"].get<UnixTimestamps>();
@@ -169,8 +218,15 @@ namespace SpecTest {
 
   DataPb toDataPb(const Json& json) {
     DataPb dataPb;
-    if (json.contains("timezone_offset_min")) {
-      dataPb.mutable_metadata()->set_timezone_offset_min(json["timezone_offset_min"].get<int32_t>());
+    if (hasMetadata(json)) {
+      auto* metadataPb = dataPb.mutable_metadata();
+      metadataPb->set_timezone_offset_min(json.value("timezone_offset_min", int32_t{0}));
+      if (const auto pcoreVersion = parseVersion(json, "pcore_version")) {
+        setVersionPb(metadataPb->mutable_pcore_version(), *pcoreVersion);
+      }
+      if (const auto minReaderVersion = parseVersion(json, "min_reader_version")) {
+        setVersionPb(metadataPb->mutable_min_reader_version(), *minReaderVersion);
+      }
     }
     const bool hasContainer =
         json.contains("first_unix_timestamp_ms") || json.contains("sections_sizes") || json.contains("inner_sections_durations_ms") || json.contains("outer_sections_durations_ms");
@@ -209,6 +265,8 @@ namespace SpecTest {
       EXPECT_THROW(operation(), InvalidDataException);
     } else if (*expectedError == "WrongValueException") {
       EXPECT_THROW(operation(), WrongValueException);
+    } else if (*expectedError == "UnsupportedVersionException") {
+      EXPECT_THROW(operation(), UnsupportedVersionException);
     } else {
       FAIL() << "Unknown expected_error: " << *expectedError;
     }

@@ -98,6 +98,23 @@ namespace PCore {
      */
     WrongValueException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
   };
+
+  /**
+   * @class UnsupportedVersionException
+   * @brief The data needs a newer implementation: its version is not supported by the version of the pcore specification that
+   * this library implements (version rule of the specification).
+   *
+   * The data itself may be valid; the remedy is to update the library, not to repair the data.
+   */
+  class UnsupportedVersionException : public Exception {
+   public:
+    /**
+     * @brief Constructs an UnsupportedVersionException.
+     * @param functionName The name of the function that throws the exception.
+     * @param message The description of the error.
+     */
+    UnsupportedVersionException(const std::string& functionName, const std::string& message) : Exception(functionName, message) {}
+  };
 }  // namespace PCore
 
 #endif  // PCORE_CPP_EXCEPTIONS_H
